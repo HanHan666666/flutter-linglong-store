@@ -330,6 +330,12 @@ DEB、RPM 和 AppImage；它不代替编译检查，只保护产物名称、包�
 XDG/AppStream 元数据等发布契约。PR 不运行这条重型链路，完整验证只放在
 Nightly 和正式发布边界。
 
+Gitea 镜像与 GitHub 共用 Debian 10 打包脚本。容器任务设置了
+`GITEA_DOCKER_WORKSPACE` 时，脚本将 `GITHUB_WORKSPACE` 内的挂载源转换成
+Docker 守护进程看到的路径；产物仍写回检出的工作区。此模式的默认缓存位于
+`build/tmp/release-cache/`，自定义 `LINGLONG_RELEASE_CACHE_ROOT` 也须在任务
+工作区内。GitHub Runner 和本机打包沿用原来的路径及缓存设置。
+
 本地化元数据门禁必须遵守以下规则：
 
 - Stable/Nightly 名称和摘要必须在每种 ARB 中保持渠道差异。

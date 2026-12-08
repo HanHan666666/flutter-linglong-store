@@ -221,21 +221,38 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    container.listen(appSearchIndexProvider, (_, _) {});
-    await pumpEventQueue();
+    final initial = await _waitForSearchIndexData(container);
     expect(calls, 0);
-    expect(container.read(appSearchIndexProvider).requireValue, isEmpty);
+    expect(initial, isEmpty);
 
-    environment.setReady(true);
-    await pumpEventQueue(times: 50);
-    expect(calls, 1);
-    expect(
-      container.read(appSearchIndexProvider).requireValue.single.appId,
-      'org.example.demo',
-    );
-    final compact =
-        await Hive.lazyBox('cache').get('search_index_compact_v1') as String;
-    expect(decodeCompactIndex(compact).single.appId, 'org.example.demo');
+    final cache = Hive.lazyBox('cache');
+    const cacheKey = 'search_index_compact_v1';
+    // Provider 先发布索引，再异步写入 Hive；切换环境前就订阅落盘通知。
+    final written = Completer<void>();
+    final cacheSubscription = cache.watch(key: cacheKey).listen((event) {
+      if (!event.deleted && !written.isCompleted) {
+        written.complete();
+      }
+    });
+    try {
+      final refreshed = _waitForSearchIndexData(
+        container,
+        requireEntries: true,
+      );
+      environment.setReady(true);
+      final entries = await refreshed;
+      expect(calls, 1);
+      expect(entries.map((entry) => entry.appId), ['org.example.demo']);
+      await written.future.timeout(const Duration(seconds: 10));
+      final compact = await cache.get(cacheKey);
+      expect(compact, isA<String>());
+      expect(
+        decodeCompactIndex(compact as String).map((entry) => entry.appId),
+        ['org.example.demo'],
+      );
+    } finally {
+      await cacheSubscription.cancel();
+    }
   });
 
   test('缺环境仍可使用新鲜搜索缓存而不启动 CLI', () async {
@@ -256,15 +273,32 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    container.listen(appSearchIndexProvider, (_, _) {});
-    await pumpEventQueue();
-
+    final entries = await _waitForSearchIndexData(container);
     expect(calls, 0);
-    expect(
-      container.read(appSearchIndexProvider).requireValue.single.appId,
-      'org.example.cached',
-    );
+    expect(entries.map((entry) => entry.appId), ['org.example.cached']);
   });
+}
+
+/// 等实际水合或刷新完成，不用固定事件循环次数猜测磁盘和后台 isolate 的时序。
+Future<List<SearchSuggestionEntry>> _waitForSearchIndexData(
+  ProviderContainer container, {
+  bool requireEntries = false,
+}) async {
+  final result = Completer<List<SearchSuggestionEntry>>();
+  final subscription = container.listen(appSearchIndexProvider, (_, next) {
+    if (result.isCompleted) return;
+    if (next is AsyncError<List<SearchSuggestionEntry>>) {
+      result.completeError(next.error, next.stackTrace);
+    } else if (next is AsyncData<List<SearchSuggestionEntry>> &&
+        (!requireEntries || next.value.isNotEmpty)) {
+      result.complete(next.value);
+    }
+  }, fireImmediately: true);
+  try {
+    return await result.future.timeout(const Duration(seconds: 10));
+  } finally {
+    subscription.close();
+  }
 }
 
 /// 构建具备受控本机仓储和环境状态的容器，避免测试依赖机器真实配置。

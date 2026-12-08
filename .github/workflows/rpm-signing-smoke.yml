@@ -1,0 +1,129 @@
+name: RPM signing smoke test
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/nightly.yml
+      - .github/workflows/release.yml
+      - .github/workflows/rpm-signing-smoke.yml
+
+permissions:
+  contents: read
+
+jobs:
+  signing-smoke:
+    name: Sign and verify with a disposable key
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install signing tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rpm gnupg python3-yaml
+
+      - name: Exercise the Nightly and Release RPM steps
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(id -u)" -ne 0
+          rpm --version
+          workdir="$(mktemp -d "$RUNNER_TEMP/rpm-smoke.XXXXXXXX")"
+          trap 'rm -rf "$workdir"' EXIT
+          export GPG_PASSPHRASE='ci-only-disposable-key'
+          keygen_home="$workdir/keygen"
+          install -d -m 700 "$keygen_home"
+          gpg --homedir "$keygen_home" --batch --pinentry-mode loopback \
+            --passphrase "$GPG_PASSPHRASE" --quick-generate-key \
+            'RPM smoke <rpm-smoke@example.invalid>' rsa2048 sign 1d
+          GPG_KEY_ID="$(gpg --homedir "$keygen_home" --batch --with-colons \
+            --list-secret-keys | awk -F: '$1 == "fpr" && !seen++ {print $10}')"
+          test -n "$GPG_KEY_ID"
+          export GPG_KEY_ID
+          gpg --homedir "$keygen_home" --batch --pinentry-mode loopback \
+            --passphrase "$GPG_PASSPHRASE" --armor --export-secret-keys "$GPG_KEY_ID" \
+            > "$workdir/test-private.asc"
+          test -s "$workdir/test-private.asc"
+          gpgconf --homedir "$keygen_home" --kill gpg-agent
+
+          cat > "$workdir/smoke.spec" <<'SPEC'
+          Name: rpm-signing-smoke
+          Version: 1
+          Release: 1
+          Summary: Disposable signing test package
+          License: MIT
+          BuildArch: noarch
+
+          %description
+          Disposable signing test package.
+
+          %install
+          mkdir -p %{buildroot}/usr/share/rpm-signing-smoke
+          echo smoke > %{buildroot}/usr/share/rpm-signing-smoke/test.txt
+
+          %files
+          /usr/share/rpm-signing-smoke/test.txt
+          SPEC
+          rpmbuild --define "_topdir $workdir/rpmbuild" --define '_rpmformat 4' \
+            -bb "$workdir/smoke.spec"
+          unsigned="$workdir/rpmbuild/RPMS/noarch/rpm-signing-smoke-1-1.noarch.rpm"
+          test -s "$unsigned"
+
+          # Execute the actual inline steps from both workflows, rather than copies.
+          /usr/bin/python3 - "$workdir" <<'PY'
+          from pathlib import Path
+          import sys
+          import yaml
+
+          test_dir = Path(sys.argv[1])
+          for workflow in ("nightly", "release"):
+              steps = yaml.load(
+                  Path(f".github/workflows/{workflow}.yml").read_text(),
+                  Loader=yaml.BaseLoader,
+              )["jobs"][f"sign-{workflow}"]["steps"]
+              for filename, title in (
+                  ("setup", "Configure RPM macros for signing"),
+                  ("sign", f"Sign {workflow} RPM packages"),
+              ):
+                  (test_dir / f"{workflow}-{filename}.sh").write_text(
+                      next(step["run"] for step in steps if step.get("name") == title)
+                  )
+          PY
+
+          for workflow in nightly release; do
+            (
+              export HOME="$workdir/$workflow/home"
+              export GNUPGHOME="$HOME/.gnupg"
+              export RUNNER_TEMP="$workdir/$workflow/temp"
+              export GITHUB_ENV="$workdir/$workflow/github_env"
+              install -d -m 700 "$GNUPGHOME" "$RUNNER_TEMP"
+              trap 'gpgconf --kill gpg-agent' EXIT
+              gpg --batch --import "$workdir/test-private.asc"
+              cd "$workdir/$workflow"
+              mkdir artifacts
+              cp "$unsigned" artifacts/test.rpm
+              bash -eo pipefail "$workdir/$workflow-setup.sh"
+              IFS= read -r db_assignment < "$GITHUB_ENV"
+              [[ "$db_assignment" == RPM_SIGNING_DB="$RUNNER_TEMP"/* ]]
+              export RPM_SIGNING_DB="${db_assignment#RPM_SIGNING_DB=}"
+
+              verify=(rpmkeys --define '_pkgverify_level signature' --checksig)
+              if "${verify[@]}" --dbpath "$RPM_SIGNING_DB" artifacts/test.rpm; then
+                echo 'Unexpectedly accepted an unsigned RPM' >&2
+                exit 1
+              fi
+              gpgconf --kill gpg-agent
+              bash -eo pipefail "$workdir/$workflow-sign.sh"
+              "${verify[@]}" --dbpath "$RPM_SIGNING_DB" --verbose artifacts/test.rpm
+
+              empty_db="$(mktemp -d "$RUNNER_TEMP/empty.XXXXXXXX")"
+              if "${verify[@]}" --dbpath "$empty_db" artifacts/test.rpm; then
+                echo 'Unexpectedly accepted a signed RPM without its public key' >&2
+                exit 1
+              fi
+              echo "Verified $workflow: valid signature accepted; unsigned and missing key rejected."
+            )
+          done

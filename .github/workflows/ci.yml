@@ -19,6 +19,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # 与 Nightly 打包使用的 Flutter SDK 版本保持一致。
+          flutter-version: '3.47.0'
           cache: true
 
       - name: Fetch Dart dependencies

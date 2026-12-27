@@ -116,7 +116,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get analysisLogical => 'Логическое';
 
   @override
-  String get analysisDependencies => 'Окружения приложения';
+  String get analysisStorage => 'Место на диске';
+
+  @override
+  String get analysisDependencies => 'Окружение';
+
+  @override
+  String get analysisEntryHint =>
+      'Занятое место и зависимости установленной версии';
+
+  @override
+  String get analysisFootprint => 'Оценка места на диске';
+
+  @override
+  String get analysisApplication => 'Приложение';
+
+  @override
+  String get analysisExtension => 'Расширение';
 
   @override
   String get analysisEmpty => 'Нет данных анализа';

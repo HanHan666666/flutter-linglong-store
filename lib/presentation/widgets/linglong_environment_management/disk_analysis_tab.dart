@@ -11,6 +11,7 @@ import '../../../core/utils/format_utils.dart';
 import '../../../domain/models/installed_app.dart';
 import '../../../domain/models/linglong_app_analysis.dart';
 import '../app_anchored_menu.dart';
+import 'app_module_usage.dart';
 
 /// 明确接收可见状态，TabBarView 邻页预创建也不会触发扫描。
 class DiskAnalysisTab extends ConsumerStatefulWidget {
@@ -31,6 +32,9 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
   /// 原始快照变化后重算，避免 build 中排序。
   LinglongDiskUsage? _snapshot;
 
+  /// 先按本机身份缩小范围，搜索时不再反复遍历整个仓库。
+  List<LinglongModuleUsage> _scope = const [];
+
   /// 已经筛选排序的轻量列表。
   List<LinglongModuleUsage> _visible = [];
 
@@ -40,11 +44,11 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
   void initState() {
     super.initState();
     _snapshot = ref.read(linglongDiskAnalysisProvider).data;
-    _filter();
+    _scopeModules();
     ref.listenManual(linglongDiskAnalysisProvider, (previous, next) {
       if (previous?.data != next.data) {
         _snapshot = next.data;
-        if (mounted) setState(_filter);
+        if (mounted) setState(_scopeModules);
       }
     });
     _loadIfActive();
@@ -53,7 +57,7 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
   @override
   void didUpdateWidget(DiskAnalysisTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.installedApp != widget.installedApp) _filter();
+    if (oldWidget.installedApp != widget.installedApp) _scopeModules();
     if (!oldWidget.active && widget.active) _loadIfActive();
   }
 
@@ -67,26 +71,42 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
     });
   }
 
-  /// 查询、身份与排序在事件边界计算，长列表渲染保持轻量。
-  void _filter() {
+  /// 仅在快照或本地身份变化时确定模块数。筛选到一条也必须保留搜索框。
+  void _scopeModules() {
     final app = widget.installedApp;
+    final modules = _snapshot?.modules ?? const <LinglongModuleUsage>[];
+    _scope = app == null
+        ? modules
+        : modules
+              .where(
+                (module) =>
+                    module.id == app.appId &&
+                    module.version == app.version &&
+                    (app.channel == null ||
+                        app.channel!.isEmpty ||
+                        module.channel == app.channel),
+              )
+              .toList();
+    if (app != null && _scope.length <= 1) _query = '';
+    _filter();
+  }
+
+  /// 查询、排序在事件边界计算，长列表渲染保持轻量。
+  void _filter() {
     final query = _query.toLowerCase();
-    _visible = (_snapshot?.modules ?? const <LinglongModuleUsage>[]).where((
-      module,
-    ) {
-      if (app != null &&
-          (module.id != app.appId ||
-              module.version != app.version ||
-              (app.channel != null && module.channel != app.channel))) {
-        return false;
-      }
-      return query.isEmpty ||
-          module.id.toLowerCase().contains(query) ||
-          module.name.toLowerCase().contains(query);
-    }).toList();
+    _visible = _scope
+        .where(
+          (module) =>
+              query.isEmpty ||
+              module.id.toLowerCase().contains(query) ||
+              module.name.toLowerCase().contains(query) ||
+              module.module.toLowerCase().contains(query),
+        )
+        .toList();
     _visible.sort(
-      (a, b) =>
-          _sort == 'id' ? a.id.compareTo(b.id) : _size(b).compareTo(_size(a)),
+      (a, b) => _sort == 'id'
+          ? (a.id == b.id ? a.module.compareTo(b.module) : a.id.compareTo(b.id))
+          : _size(b).compareTo(_size(a)),
     );
   }
 
@@ -102,6 +122,7 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
     final state = ref.watch(linglongDiskAnalysisProvider);
     final l10n = AppLocalizations.of(context)!;
     final usage = state.data;
+    final appMode = widget.installedApp != null;
     final dimensions = {
       'actual': l10n.analysisActual,
       'exclusive': l10n.analysisExclusive,
@@ -115,30 +136,32 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
         label: l10n.a11yAnalysisArea,
         // 标题和筛选随同模块滚动，短窗口与大字体不会挤出负高度列表。
         child: CustomScrollView(
+          shrinkWrap: appMode && _scope.length <= 1,
           slivers: [
             SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.analysisSpace,
-                          style: Theme.of(context).textTheme.titleMedium,
+                  if (!appMode)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.analysisSpace,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                         ),
-                      ),
-                      A11yIconButton(
-                        icon: const Icon(Icons.refresh),
-                        semanticsLabel: l10n.a11yAnalysisRefresh,
-                        tooltip: l10n.refresh,
-                        enabled: !state.isLoading && widget.active,
-                        onTap: () => ref
-                            .read(linglongDiskAnalysisProvider.notifier)
-                            .load(force: true),
-                      ),
-                    ],
-                  ),
+                        A11yIconButton(
+                          icon: const Icon(Icons.refresh),
+                          semanticsLabel: l10n.a11yAnalysisRefresh,
+                          tooltip: l10n.refresh,
+                          enabled: !state.isLoading && widget.active,
+                          onTap: () => ref
+                              .read(linglongDiskAnalysisProvider.notifier)
+                              .load(force: true),
+                        ),
+                      ],
+                    ),
                   if (usage != null && widget.installedApp == null)
                     Wrap(
                       spacing: 24,
@@ -159,11 +182,13 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
                       label: l10n.loading,
                       child: const LinearProgressIndicator(),
                     ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.analysisAllocationNotice,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  if (!appMode) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.analysisAllocationNotice,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                   if (state.error != null)
                     AnalysisErrorPanel(
                       error: state.error!,
@@ -171,48 +196,65 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
                           .read(linglongDiskAnalysisProvider.notifier)
                           .load(force: true),
                     ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          decoration: InputDecoration(
-                            labelText: l10n.analysisSearch,
-                            isDense: true,
-                            prefixIcon: const ExcludeSemantics(
-                              child: Icon(Icons.search),
+                  if (!appMode || _scope.length > 1) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            decoration: InputDecoration(
+                              labelText: l10n.analysisSearch,
+                              isDense: true,
+                              prefixIcon: const ExcludeSemantics(
+                                child: Icon(Icons.search),
+                              ),
                             ),
+                            onChanged: (value) => setState(() {
+                              _query = value;
+                              _filter();
+                            }),
                           ),
-                          onChanged: (value) => setState(() {
-                            _query = value;
+                        ),
+                        AppAnchoredMenuButton<String>(
+                          icon: Icons.sort,
+                          tooltip: '${l10n.analysisSort}: ${dimensions[_sort]}',
+                          semanticsLabel: l10n.a11yAnalysisSort,
+                          entries: [
+                            for (final entry in dimensions.entries)
+                              AppAnchoredMenuItem(
+                                value: entry.key,
+                                label: entry.value,
+                                selected: _sort == entry.key,
+                              ),
+                          ],
+                          onSelected: (value) => setState(() {
+                            _sort = value;
                             _filter();
                           }),
                         ),
-                      ),
-                      AppAnchoredMenuButton<String>(
-                        icon: Icons.sort,
-                        tooltip: '${l10n.analysisSort}: ${dimensions[_sort]}',
-                        semanticsLabel: l10n.a11yAnalysisSort,
-                        entries: [
-                          for (final entry in dimensions.entries)
-                            AppAnchoredMenuItem(
-                              value: entry.key,
-                              label: entry.value,
-                              selected: _sort == entry.key,
-                            ),
-                        ],
-                        onSelected: (value) => setState(() {
-                          _sort = value;
-                          _filter();
-                        }),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                 ],
               ),
             ),
-            if (_visible.isEmpty)
+            if (appMode && _visible.isEmpty && state.error == null)
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 180,
+                  child: Center(
+                    child: Text(
+                      state.isLoading && usage == null
+                          ? l10n.loading
+                          : _query.isEmpty
+                          ? l10n.analysisEmpty
+                          : l10n.analysisNoMatches,
+                    ),
+                  ),
+                ),
+              )
+            else if (!appMode && _visible.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
@@ -230,6 +272,7 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
                 itemCount: _visible.length,
                 itemBuilder: (context, index) {
                   final module = _visible[index];
+                  if (appMode) return AppModuleUsage(module: module);
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Column(
@@ -272,6 +315,8 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
                   );
                 },
               ),
+            if (appMode && _visible.isNotEmpty)
+              const SliverToBoxAdapter(child: AppAllocationNotice()),
           ],
         ),
       ),

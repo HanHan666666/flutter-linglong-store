@@ -116,7 +116,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get analysisLogical => 'Logisch';
 
   @override
-  String get analysisDependencies => 'Umgebungen der Anwendung';
+  String get analysisStorage => 'Speicher';
+
+  @override
+  String get analysisDependencies => 'Umgebung';
+
+  @override
+  String get analysisEntryHint =>
+      'Speicherbelegung und Abhängigkeiten der installierten Version anzeigen';
+
+  @override
+  String get analysisFootprint => 'Geschätzter Speicherbedarf';
+
+  @override
+  String get analysisApplication => 'Anwendung';
+
+  @override
+  String get analysisExtension => 'Erweiterung';
 
   @override
   String get analysisEmpty => 'Keine Analysedaten';

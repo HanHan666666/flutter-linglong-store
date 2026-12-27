@@ -116,7 +116,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get analysisLogical => 'منطقي';
 
   @override
-  String get analysisDependencies => 'بيئات التطبيق';
+  String get analysisStorage => 'التخزين';
+
+  @override
+  String get analysisDependencies => 'بيئة التشغيل';
+
+  @override
+  String get analysisEntryHint => 'عرض استخدام القرص وتبعيات الإصدار المثبّت';
+
+  @override
+  String get analysisFootprint => 'الاستخدام التقديري للقرص';
+
+  @override
+  String get analysisApplication => 'تطبيق';
+
+  @override
+  String get analysisExtension => 'إضافة';
 
   @override
   String get analysisEmpty => 'لا توجد بيانات تحليل';

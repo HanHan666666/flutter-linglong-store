@@ -114,7 +114,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get analysisLogical => '論理';
 
   @override
-  String get analysisDependencies => 'アプリが使用する環境';
+  String get analysisStorage => 'ストレージ';
+
+  @override
+  String get analysisDependencies => '実行環境';
+
+  @override
+  String get analysisEntryHint => 'インストール済みバージョンのディスク使用量と依存関係を表示';
+
+  @override
+  String get analysisFootprint => '推定ディスク使用量';
+
+  @override
+  String get analysisApplication => 'アプリ';
+
+  @override
+  String get analysisExtension => '拡張機能';
 
   @override
   String get analysisEmpty => '分析データがありません';

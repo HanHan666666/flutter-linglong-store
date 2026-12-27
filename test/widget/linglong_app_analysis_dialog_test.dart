@@ -14,35 +14,49 @@ import 'package:linglong_store/domain/models/installed_app.dart';
 import 'package:linglong_store/domain/models/linglong_app_analysis.dart';
 import 'package:linglong_store/domain/models/linglong_cli_capabilities.dart';
 import 'package:linglong_store/domain/repositories/linglong_app_analysis_repository.dart';
+import 'package:linglong_store/presentation/pages/app_detail/app_detail_content_sections.dart';
 import 'package:linglong_store/presentation/widgets/linglong_app_analysis_dialog.dart';
 import 'package:linglong_store/presentation/widgets/app_anchored_menu.dart';
 
 /// fixture 只在测试中生成，不污染生产依赖或真实系统。
 class _Repository implements LinglongAppAnalysisRepository {
+  /// 第二个模块与主模块共用包名，检验搜索是否识别模块名。
+  _Repository({this.extraModule = false});
+  final bool extraModule;
+  int scans = 0;
+
   /// 记录实际所选本地 reference。
   final references = <String>[];
   @override
-  Future<LinglongDiskUsage> analyzeSize() async => LinglongDiskUsage(
-    modules: [
-      for (final version in ['1', '2'])
-        LinglongModuleUsage(
-          id: 'demo',
-          name: 'Example application with a long descriptive name',
-          version: version,
-          channel: 'main',
-          module: 'binary',
-          exclusiveSize: 4194304,
-          sharedSize: 16777216,
-          logicalSize: 20971520,
-          actualSize: 12582912,
-        ),
-    ],
-    calculatedExclusiveSize: 8388608,
-    calculatedSharedSize: 16777216,
-    calculatedLogicalSize: 41943040,
-    calculatedActualSize: 25165824,
-    repositoryRealSize: 33554432,
-  );
+  Future<LinglongDiskUsage> analyzeSize() async {
+    scans++;
+    return LinglongDiskUsage(
+      modules: [
+        for (final version in ['1', '2'])
+          for (final module in [
+            'binary',
+            if (extraModule && version == '1') 'develop',
+          ])
+            LinglongModuleUsage(
+              id: 'demo',
+              name: 'Example application with a long descriptive name',
+              version: version,
+              channel: 'main',
+              module: module,
+              exclusiveSize: 4194304,
+              sharedSize: 16777216,
+              logicalSize: 20971520,
+              actualSize: 12582912,
+            ),
+      ],
+      calculatedExclusiveSize: 8388608,
+      calculatedSharedSize: 16777216,
+      calculatedLogicalSize: 41943040,
+      calculatedActualSize: 25165824,
+      repositoryRealSize: 33554432,
+    );
+  }
+
   @override
   Future<List<LinglongDependencyNode>> analyzeDepends(String appRef) async {
     references.add(appRef);
@@ -71,6 +85,7 @@ Widget _app(
   Brightness brightness = Brightness.light,
   double textScale = 1,
   Key? captureKey,
+  Widget? content,
 }) => ProviderScope(
   overrides: [
     linglongAppAnalysisRepositoryProvider.overrideWithValue(repository),
@@ -107,25 +122,27 @@ Widget _app(
     supportedLocales: AppLocalizations.supportedLocales,
     home: RepaintBoundary(
       key: captureKey,
-      child: const Scaffold(
-        body: LinglongAppAnalysisDialog(
-          installedApps: [
-            InstalledApp(
-              appId: 'demo',
-              name: 'Demo',
-              version: '1',
-              channel: 'main',
-              arch: 'x86_64',
+      child: Scaffold(
+        body:
+            content ??
+            const LinglongAppAnalysisDialog(
+              installedApps: [
+                InstalledApp(
+                  appId: 'demo',
+                  name: 'Demo',
+                  version: '1',
+                  channel: 'main',
+                  arch: 'x86_64',
+                ),
+                InstalledApp(
+                  appId: 'demo',
+                  name: 'Demo',
+                  version: '2',
+                  channel: 'main',
+                  arch: 'x86_64',
+                ),
+              ],
             ),
-            InstalledApp(
-              appId: 'demo',
-              name: 'Demo',
-              version: '2',
-              channel: 'main',
-              arch: 'x86_64',
-            ),
-          ],
-        ),
       ),
     ),
   ),
@@ -160,17 +177,82 @@ void main() {
     const app = InstalledApp(appId: 'demo', name: 'Demo', version: '1');
     expect(installedAnalysisReference(app), 'demo/1');
   });
+  testWidgets('详情入口整行可点，没有可用回调时隐藏', (tester) async {
+    var count = 0;
+    final repository = _Repository();
+    Widget fixture(bool enabled) => _app(
+      repository,
+      content: AppDetailMetadataSection(
+        app: const InstalledApp(appId: 'demo', name: 'Demo', version: '3'),
+        detail: null,
+        onShowAnalysis: enabled ? () => count++ : null,
+      ),
+    );
+    await tester.pumpWidget(fixture(false));
+    expect(find.text('Space and dependencies'), findsNothing);
+    await tester.pumpWidget(fixture(true));
+    await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+    await tester.tap(find.text('Space and dependencies'));
+    expect(count, 2);
+    expect(repository.scans, 0);
+  });
+
+  testWidgets('单模块直接展示四个口径，刷新仅请求当前页', (tester) async {
+    final repository = _Repository();
+    await tester.pumpWidget(_app(repository));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(AppAnchoredMenuButton<String>), findsNothing);
+    for (final value in ['12.0 MB', '4.0 MB', '16.0 MB', '20.0 MB']) {
+      expect(find.text(value), findsOneWidget);
+    }
+    // 以文本实际绘制边界检查行尾对齐，避免两列内容挤在起点。
+    expect(
+      tester.getTopRight(find.text('4.0 MB')).dx,
+      tester.getTopRight(find.text('16.0 MB')).dx,
+    );
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    expect(repository.scans, 2);
+    expect(repository.references, isEmpty);
+  });
+
+  testWidgets('搜索模块名后仍可调整筛选，切换单模块版本清空搜索', (tester) async {
+    final repository = _Repository(extraModule: true);
+    await tester.pumpWidget(_app(repository));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'missing');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching modules'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'DEV');
+    await tester.pumpAndSettle();
+    expect(find.text('develop'), findsOneWidget);
+    expect(find.text('binary'), findsNothing);
+    expect(find.byType(AppAnchoredMenuButton<String>), findsOneWidget);
+    await tester.tap(find.byType(AppAnchoredMenuButton<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('main:demo/2/x86_64'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('binary'), findsOneWidget);
+    expect(repository.scans, 1);
+  });
+
   testWidgets('多版本依赖查询只使用所选本地身份且保留上游树', (tester) async {
     final repository = _Repository();
     await tester.pumpWidget(_app(repository));
     await tester.pumpAndSettle();
     expect(repository.references, isEmpty);
-    await tester.tap(find.text("Applications' environments"));
+    await tester.tap(find.text('Environment'));
     await tester.pumpAndSettle();
     expect(repository.references, ['main:demo/1/x86_64']);
-    expect(find.text('base'), findsOneWidget);
-    expect(find.text('runtime'), findsOneWidget);
-    expect(find.text('app'), findsOneWidget);
+    expect(find.text('Base environment'), findsOneWidget);
+    expect(find.text('Runtime'), findsOneWidget);
+    expect(find.text('Application'), findsOneWidget);
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pumpAndSettle();
+    expect(repository.references, ['main:demo/1/x86_64', 'main:demo/1/x86_64']);
+    expect(repository.scans, 1);
     await tester.tap(find.byType(AppAnchoredMenuButton<int>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('main:demo/2/x86_64'));
@@ -232,7 +314,7 @@ void main() {
     expect(tester.takeException(), isNull);
     // 短窗口保持正文可滚动访问，不通过压缩字体隐藏占用信息。
     await tester.scrollUntilVisible(
-      find.text('Example application with a long descriptive name'),
+      find.text('20.0 MB'),
       80,
       scrollable: find
           .descendant(
@@ -242,10 +324,11 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    expect(
-      find.text('Example application with a long descriptive name'),
-      findsOneWidget,
-    );
+    expect(find.text('20.0 MB'), findsOneWidget);
     await _capture(tester, scaledKey, 'll-cli-analysis-rtl-large-text');
+    await tester.tap(find.text('بيئة التشغيل'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('main:org.deepin.base/25.2/x86_64'), findsOneWidget);
   });
 }

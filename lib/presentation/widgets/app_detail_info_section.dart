@@ -88,7 +88,7 @@ class _AppDetailInfoItem extends StatelessWidget {
         Text(entry.label, style: labelStyle),
         const SizedBox(height: 6),
         if (entry.isCopyable)
-          _CopyableValue(value: entry.value)
+          AppCopyableValue(value: entry.value)
         else
           Text(entry.value),
       ],
@@ -96,8 +96,12 @@ class _AppDetailInfoItem extends StatelessWidget {
   }
 }
 
-class _CopyableValue extends StatefulWidget {
-  const _CopyableValue({required this.value});
+/// 允许用简短说明展示技术标识，悬停和复制始终保留原文。
+class AppCopyableValue extends StatefulWidget {
+  const AppCopyableValue({required this.value, this.caption, super.key});
+
+  /// 仅改变展示文本，不改变写入剪贴板的内容。
+  final String? caption;
 
   static const _buttonSize = 24.0;
   static const _buttonSpacing = 4.0;
@@ -106,10 +110,10 @@ class _CopyableValue extends StatefulWidget {
   final String value;
 
   @override
-  State<_CopyableValue> createState() => _CopyableValueState();
+  State<AppCopyableValue> createState() => _AppCopyableValueState();
 }
 
-class _CopyableValueState extends State<_CopyableValue> {
+class _AppCopyableValueState extends State<AppCopyableValue> {
   Timer? _copiedTimer;
   bool _isCopied = false;
 
@@ -127,7 +131,7 @@ class _CopyableValueState extends State<_CopyableValue> {
     setState(() => _isCopied = true);
 
     // 用短暂的对勾替代底部通知条，减少详情页阅读过程中的视觉打断。
-    _copiedTimer = Timer(_CopyableValue._copiedFeedbackDuration, () {
+    _copiedTimer = Timer(AppCopyableValue._copiedFeedbackDuration, () {
       if (!mounted) return;
       setState(() => _isCopied = false);
     });
@@ -137,36 +141,52 @@ class _CopyableValueState extends State<_CopyableValue> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final copyTooltip = l10n.copy;
+    final copyTooltip = widget.caption == null
+        ? l10n.copy
+        : '${l10n.copy} · ${widget.value}';
     final copiedTooltip = l10n.copied(widget.value);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxTextWidth = constraints.maxWidth.isFinite
             ? (constraints.maxWidth -
-                      _CopyableValue._buttonSize -
-                      _CopyableValue._buttonSpacing)
+                      AppCopyableValue._buttonSize -
+                      AppCopyableValue._buttonSpacing)
                   .clamp(0.0, double.infinity)
                   .toDouble()
             : double.infinity;
 
         return Row(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: widget.caption == null
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxTextWidth),
-              child: Text(widget.value),
+              child: widget.caption == null
+                  ? Text(widget.value)
+                  : Tooltip(
+                      message: widget.value,
+                      child: Text(
+                        widget.caption!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
             ),
-            const SizedBox(width: _CopyableValue._buttonSpacing),
+            const SizedBox(width: AppCopyableValue._buttonSpacing),
             SizedBox(
-              width: _CopyableValue._buttonSize,
-              height: _CopyableValue._buttonSize,
+              width: AppCopyableValue._buttonSize,
+              height: AppCopyableValue._buttonSize,
               child: IconButton(
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints.tightFor(
-                  width: _CopyableValue._buttonSize,
-                  height: _CopyableValue._buttonSize,
+                  width: AppCopyableValue._buttonSize,
+                  height: AppCopyableValue._buttonSize,
                 ),
                 visualDensity: VisualDensity.compact,
                 iconSize: 16,

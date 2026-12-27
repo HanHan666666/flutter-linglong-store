@@ -270,7 +270,12 @@ class _AppDetailPageState extends ConsumerState<AppDetailPage> {
                         .where((installed) => installed.appId == app.appId)
                         .toList();
                     if (localApps.isNotEmpty) {
-                      showLinglongAppAnalysisDialog(context, localApps);
+                      // 图标沿用详情页缓存，版本与查询标识始终来自本地列表。
+                      showLinglongAppAnalysisDialog(
+                        context,
+                        localApps,
+                        iconUrl: app.icon,
+                      );
                     }
                   }
                 : null,

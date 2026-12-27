@@ -298,26 +298,56 @@ abstract class AppLocalizations {
   /// No description provided for @analysisExclusive.
   ///
   /// In zh, this message translates to:
-  /// **'独占'**
+  /// **'独占空间'**
   String get analysisExclusive;
 
   /// No description provided for @analysisShared.
   ///
   /// In zh, this message translates to:
-  /// **'共享'**
+  /// **'共享空间'**
   String get analysisShared;
 
   /// No description provided for @analysisLogical.
   ///
   /// In zh, this message translates to:
-  /// **'逻辑'**
+  /// **'逻辑大小'**
   String get analysisLogical;
+
+  /// No description provided for @analysisStorage.
+  ///
+  /// In zh, this message translates to:
+  /// **'空间占用'**
+  String get analysisStorage;
 
   /// No description provided for @analysisDependencies.
   ///
   /// In zh, this message translates to:
-  /// **'应用使用的环境'**
+  /// **'运行环境'**
   String get analysisDependencies;
+
+  /// No description provided for @analysisEntryHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看已安装版本的磁盘占用和运行环境'**
+  String get analysisEntryHint;
+
+  /// No description provided for @analysisFootprint.
+  ///
+  /// In zh, this message translates to:
+  /// **'预估磁盘占用'**
+  String get analysisFootprint;
+
+  /// No description provided for @analysisApplication.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用'**
+  String get analysisApplication;
+
+  /// No description provided for @analysisExtension.
+  ///
+  /// In zh, this message translates to:
+  /// **'扩展'**
+  String get analysisExtension;
 
   /// No description provided for @analysisEmpty.
   ///
@@ -340,7 +370,7 @@ abstract class AppLocalizations {
   /// No description provided for @analysisAllocationNotice.
   ///
   /// In zh, this message translates to:
-  /// **'共享数据块按模块分摊。这些数值不代表卸载可释放的空间。'**
+  /// **'共享空间按模块分摊，卸载后释放的空间可能与估算值不同。'**
   String get analysisAllocationNotice;
 
   /// No description provided for @analysisInstalledVersion.

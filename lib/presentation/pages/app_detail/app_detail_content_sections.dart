@@ -310,16 +310,9 @@ class AppDetailMetadataSection extends StatelessWidget {
           const SizedBox(height: 12),
           AppDetailInfoSection(entries: entries),
           if (onShowAnalysis != null)
-            A11yButton(
-              semanticsLabel: AppLocalizations.of(context)!.a11yAnalysisApp,
-              onTap: onShowAnalysis!,
-              child: TextButton.icon(
-                onPressed: onShowAnalysis,
-                icon: const ExcludeSemantics(
-                  child: Icon(Icons.pie_chart_outline),
-                ),
-                label: Text(AppLocalizations.of(context)!.analysisApp),
-              ),
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: _AnalysisEntry(onTap: onShowAnalysis!),
             ),
         ],
       ),
@@ -371,6 +364,66 @@ class AppDetailErrorView extends StatelessWidget {
               label: Text(AppLocalizations.of(context)!.retry),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 与上方的商店元数据分开，明确分析针对本机已安装版本。
+class _AnalysisEntry extends StatelessWidget {
+  const _AnalysisEntry({required this.onTap});
+
+  /// 沿用详情页已有的能力检查和本地实例选择。
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    return Material(
+      color: colors.surfaceContainerLow,
+      borderRadius: AppRadius.mdRadius,
+      clipBehavior: Clip.antiAlias,
+      child: A11yButton(
+        semanticsLabel: l10n.a11yAnalysisApp,
+        semanticsValue: l10n.analysisEntryHint,
+        onTap: onTap,
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.donut_small_rounded,
+                  size: 24,
+                  color: colors.primary,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.analysisApp, style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.analysisEntryHint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

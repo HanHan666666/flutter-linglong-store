@@ -105,16 +105,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get analysisActual => '实际（分摊估算）';
 
   @override
-  String get analysisExclusive => '独占';
+  String get analysisExclusive => '独占空间';
 
   @override
-  String get analysisShared => '共享';
+  String get analysisShared => '共享空间';
 
   @override
-  String get analysisLogical => '逻辑';
+  String get analysisLogical => '逻辑大小';
 
   @override
-  String get analysisDependencies => '应用使用的环境';
+  String get analysisStorage => '空间占用';
+
+  @override
+  String get analysisDependencies => '运行环境';
+
+  @override
+  String get analysisEntryHint => '查看已安装版本的磁盘占用和运行环境';
+
+  @override
+  String get analysisFootprint => '预估磁盘占用';
+
+  @override
+  String get analysisApplication => '应用';
+
+  @override
+  String get analysisExtension => '扩展';
 
   @override
   String get analysisEmpty => '暂无分析数据';
@@ -126,7 +141,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get analysisSort => '模块排序';
 
   @override
-  String get analysisAllocationNotice => '共享数据块按模块分摊。这些数值不代表卸载可释放的空间。';
+  String get analysisAllocationNotice => '共享空间按模块分摊，卸载后释放的空间可能与估算值不同。';
 
   @override
   String get analysisInstalledVersion => '已安装版本';
@@ -2674,16 +2689,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get analysisActual => '實際（分攤估算）';
 
   @override
-  String get analysisExclusive => '獨占';
+  String get analysisExclusive => '獨占空間';
 
   @override
-  String get analysisShared => '共用';
+  String get analysisShared => '共用空間';
 
   @override
-  String get analysisLogical => '邏輯';
+  String get analysisLogical => '邏輯大小';
 
   @override
-  String get analysisDependencies => '應用程式使用的環境';
+  String get analysisStorage => '空間用量';
+
+  @override
+  String get analysisDependencies => '執行環境';
+
+  @override
+  String get analysisEntryHint => '查看已安裝版本的磁碟用量和執行環境';
+
+  @override
+  String get analysisFootprint => '預估磁碟用量';
+
+  @override
+  String get analysisApplication => '應用程式';
+
+  @override
+  String get analysisExtension => '擴充功能';
 
   @override
   String get analysisEmpty => '暫無分析資料';
@@ -2695,7 +2725,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get analysisSort => '模組排序';
 
   @override
-  String get analysisAllocationNotice => '共用資料區塊按模組分攤。這些數值不代表解除安裝可釋放的空間。';
+  String get analysisAllocationNotice => '共用空間依模組分攤，解除安裝後釋放的空間可能與估算值不同。';
 
   @override
   String get analysisInstalledVersion => '已安裝版本';

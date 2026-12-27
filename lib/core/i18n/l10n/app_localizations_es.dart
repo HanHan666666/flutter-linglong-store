@@ -117,7 +117,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get analysisLogical => 'Lógico';
 
   @override
-  String get analysisDependencies => 'Entornos de la aplicación';
+  String get analysisStorage => 'Espacio';
+
+  @override
+  String get analysisDependencies => 'Entorno';
+
+  @override
+  String get analysisEntryHint =>
+      'Ver el uso de disco y las dependencias de la versión instalada';
+
+  @override
+  String get analysisFootprint => 'Espacio estimado en disco';
+
+  @override
+  String get analysisApplication => 'Aplicación';
+
+  @override
+  String get analysisExtension => 'Extensión';
 
   @override
   String get analysisEmpty => 'Sin datos de análisis';

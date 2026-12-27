@@ -114,7 +114,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get analysisLogical => '논리';
 
   @override
-  String get analysisDependencies => '앱이 사용하는 환경';
+  String get analysisStorage => '저장 공간';
+
+  @override
+  String get analysisDependencies => '실행 환경';
+
+  @override
+  String get analysisEntryHint => '설치된 버전의 디스크 사용량 및 의존성 확인';
+
+  @override
+  String get analysisFootprint => '예상 디스크 사용량';
+
+  @override
+  String get analysisApplication => '앱';
+
+  @override
+  String get analysisExtension => '확장 기능';
 
   @override
   String get analysisEmpty => '분석 데이터 없음';

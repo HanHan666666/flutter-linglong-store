@@ -1,56 +1,31 @@
-/// 分类筛选栏的单行与多行布局。
-///
-/// 两种布局共享胶囊尺寸，避免横向列表的紧约束与 Wrap 的自然尺寸
-/// 不一致，导致展开时分类按钮突然变厚。
+/// 全部应用的分类导航。展开和吸顶共用同一列宽，收起后仍能看见当前分类。
 library;
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/accessibility/accessibility.dart';
 import '../../core/config/theme.dart';
 import '../../core/i18n/l10n/app_localizations.dart';
 import '../../domain/models/recommend_models.dart';
 
-/// 保持既有吸顶栏高度，展开仅改变分类排列的行数。
-const double _categoryHeaderExtent = 64;
+/// 按文字缩放预留高度，吸顶栏和展开面板使用相同的行高。
+double categoryRowHeight(BuildContext context) =>
+    math.max(32, MediaQuery.textScalerOf(context).scale(14) * 1.5 + 10);
 
-/// 容器边框会占用布局空间，需计入单行可用高度。
-const double _categoryContainerBorderWidth = 1;
-
-/// 扣除外层、列表各两侧的竖向间距及边框，统一两种布局的胶囊外高。
-const double _categoryChipHeight =
-    _categoryHeaderExtent -
-    AppSpacing.sm * 4 -
-    _categoryContainerBorderWidth * 2;
-
-/// 推荐页/全部应用页通用分类筛选栏
+/// 折叠后仅固定分类行，结果标题随应用列表滚动。
 class CategoryFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
-  CategoryFilterHeaderDelegate({
-    required this.categories,
-    required this.selectedIndex,
-    required this.onSelected,
-    this.showCount = false,
-    this.isExpanded = false,
-    this.onToggleExpand,
-  });
+  CategoryFilterHeaderDelegate({required this.header, required this.height});
 
-  final List<CategoryInfo> categories;
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-  final bool showCount;
+  final CategoryFilterHeaderBox header;
+  final double height;
 
-  /// 分类栏是否展开（多行 Wrap 展示所有分类）
-  final bool isExpanded;
-
-  /// 切换展开/折叠回调
-  final VoidCallback? onToggleExpand;
-
-  /// 与胶囊尺寸使用相同的高度来源，防止吸顶收缩改变按钮厚度。
   @override
-  double get minExtent => _categoryHeaderExtent;
+  double get minExtent => height;
 
-  /// 头部始终保持单行固定高度；展开内容由外层 sliver 承载。
   @override
-  double get maxExtent => _categoryHeaderExtent;
+  double get maxExtent => height;
 
   @override
   Widget build(
@@ -58,34 +33,28 @@ class CategoryFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    final showShadow = overlapsContent || shrinkOffset > 0;
-
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
-      child: CategoryFilterHeaderBox(
-        categories: categories,
-        selectedIndex: selectedIndex,
-        onSelected: onSelected,
-        showCount: showCount,
-        isExpanded: isExpanded,
-        onToggleExpand: onToggleExpand,
-        showShadow: showShadow,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          header,
+          if (overlapsContent || shrinkOffset > 0)
+            Align(
+              alignment: AlignmentDirectional.bottomCenter,
+              child: Divider(height: 1, color: context.appColors.divider),
+            ),
+        ],
       ),
     );
   }
 
   @override
-  bool shouldRebuild(covariant CategoryFilterHeaderDelegate oldDelegate) {
-    return categories != oldDelegate.categories ||
-        selectedIndex != oldDelegate.selectedIndex ||
-        showCount != oldDelegate.showCount ||
-        isExpanded != oldDelegate.isExpanded;
-  }
+  bool shouldRebuild(covariant CategoryFilterHeaderDelegate oldDelegate) =>
+      height != oldDelegate.height || header != oldDelegate.header;
 }
 
-/// 分类筛选栏可复用容器。
-///
-/// 折叠态与展开态共用同一套视觉外壳，避免展开后出现第二块重复分类面板。
+/// 只给完整的分类分配列宽，避免末尾裁切半个按钮。长译名可悬停查看。
 class CategoryFilterHeaderBox extends StatelessWidget {
   const CategoryFilterHeaderBox({
     required this.categories,
@@ -93,7 +62,6 @@ class CategoryFilterHeaderBox extends StatelessWidget {
     required this.onSelected,
     required this.showCount,
     required this.isExpanded,
-    this.showShadow = false,
     this.onToggleExpand,
     super.key,
   });
@@ -103,296 +71,269 @@ class CategoryFilterHeaderBox extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final bool showCount;
   final bool isExpanded;
-  final bool showShadow;
   final VoidCallback? onToggleExpand;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      child: AnimatedContainer(
-        key: const ValueKey('category-filter-container'),
-        duration: AppAnimation.fast,
-        curve: AppAnimation.ease,
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF8F9FB),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isDark ? const Color(0xFF3A3A3A) : const Color(0xFFE7EBF0),
-            // 与胶囊可用高度的计算保持一致。
-            width: _categoryContainerBorderWidth,
-          ),
-          boxShadow: showShadow
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
-              : AppShadows.none,
-        ),
-        child: isExpanded
-            ? _buildExpandedLayout(context)
-            : _buildCollapsedLayout(context),
-      ),
-    );
-  }
-
-  /// 折叠态：横向滚动 + 末尾展开按钮
-  Widget _buildCollapsedLayout(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Row(
-      children: [
-        Expanded(
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.sm,
-            ),
-            itemCount: categories.length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-            itemBuilder: (context, index) {
-              final category = categories[index];
-              return Tooltip(
-                message: category.name,
-                child: _CategoryChip(
-                  label: category.name,
-                  count: showCount ? category.appCount : null,
-                  isSelected: index == selectedIndex,
-                  onTap: () => onSelected(index),
-                ),
-              );
-            },
-          ),
-        ),
-        // 展开按钮仅切换外层面板，头部本身保持固定高度。
-        if (onToggleExpand != null)
-          Padding(
-            // 尾部按钮间距随文本方向镜像
-            padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
-            child: Tooltip(
-              message: isExpanded
-                  ? l10n.collapseCategories
-                  : l10n.expandCategories,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: onToggleExpand,
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Icon(
-                    isExpanded ? Icons.expand_less : Icons.expand_more,
-                    size: 20,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+    final height = categoryRowHeight(context);
+    final fontSize = MediaQuery.textScalerOf(context).scale(14);
+    final hasCounts =
+        showCount && categories.any((item) => (item.appCount ?? 0) > 0);
+    final minWidth = fontSize * (hasCounts ? 7.5 : 4) + 28;
+    final toggleLabel = isExpanded
+        ? l10n.collapseCategories
+        : l10n.expandCategories;
 
-  /// 展开态：复用顶部同一容器，直接在内部使用多行 Wrap 展示完整分类。
-  Widget _buildExpandedLayout(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.sm,
-        AppSpacing.sm,
-        AppSpacing.xs,
-        AppSpacing.sm,
+      key: const ValueKey('category-filter-container'),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: List.generate(categories.length, (index) {
-                final category = categories[index];
-                return Tooltip(
-                  message: category.name,
-                  child: _CategoryChip(
-                    label: category.name,
-                    count: showCount ? category.appCount : null,
-                    isSelected: index == selectedIndex,
-                    onTap: () => onSelected(index),
-                  ),
-                );
-              }),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final canToggle =
+              onToggleExpand != null &&
+              categories.length * (minWidth + AppSpacing.sm) >
+                  width + AppSpacing.sm;
+          // 长译文或大字号改用图标，完整操作名仍保留在提示与朗读中。
+          final showLabel =
+              width >= 560 &&
+              math.max(
+                        l10n.expandCategories.length,
+                        l10n.collapseCategories.length,
+                      ) *
+                      fontSize <=
+                  82;
+          final toggleWidth = showLabel ? 100.0 : 36.0;
+          final available =
+              width - (canToggle ? toggleWidth + AppSpacing.sm : 0);
+          final columns = math.max(
+            1,
+            ((available + AppSpacing.sm) / (minWidth + AppSpacing.sm)).floor(),
+          );
+          final cellWidth =
+              (available + AppSpacing.sm) / columns - AppSpacing.sm;
+
+          /// 展开、收起共享同一套文字样式和交互范围。
+          Widget buildChip(int index) => SizedBox(
+            width: cellWidth,
+            height: height,
+            child: _CategoryChip(
+              category: categories[index],
+              selected: index == selectedIndex,
+              showCount: showCount,
+              onTap: () => onSelected(index),
             ),
-          ),
-          if (onToggleExpand != null)
-            Padding(
-              // 内层按钮间距随文本方向镜像
-              padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
-              child: Tooltip(
-                message: AppLocalizations.of(context)!.collapse,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: onToggleExpand,
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: Icon(
-                      Icons.expand_less,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+          );
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: isExpanded
+                    ? Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: List.generate(categories.length, buildChip),
+                      )
+                    : SizedBox(
+                        height: height,
+                        child: _CategoryStrip(
+                          // 布局变动时在首帧使用新列宽计算偏移，避免旧滚动范围截断跳转。
+                          key: ValueKey((columns, cellWidth)),
+                          columns: columns,
+                          cellWidth: cellWidth,
+                          selectedIndex: selectedIndex,
+                          count: categories.length,
+                          buildChip: buildChip,
+                        ),
+                      ),
+              ),
+              if (canToggle) ...[
+                const SizedBox(width: AppSpacing.sm),
+                SizedBox(
+                  width: toggleWidth,
+                  height: height,
+                  child: Tooltip(
+                    message: toggleLabel,
+                    excludeFromSemantics: true,
+                    child: A11yButton(
+                      semanticsLabel: toggleLabel,
+                      customBorder: const StadiumBorder(),
+                      onTap: onToggleExpand!,
+                      child: ExcludeSemantics(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (showLabel)
+                              Flexible(
+                                child: Text(
+                                  toggleLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.appTextStyles.caption.copyWith(
+                                    color: context.appColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            Icon(
+                              isExpanded
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
+                              size: 18,
+                              color: context.appColors.textSecondary,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
+              ],
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-class _CategoryChip extends StatefulWidget {
+/// 选中状态只改变颜色和字重。数量单独排版，读屏一次读出完整标签。
+class _CategoryChip extends StatelessWidget {
   const _CategoryChip({
-    required this.label,
-    this.count,
-    required this.isSelected,
+    required this.category,
+    required this.selected,
+    required this.showCount,
     required this.onTap,
   });
 
-  final String label;
-  final int? count;
-  final bool isSelected;
+  final CategoryInfo category;
+  final bool selected;
+  final bool showCount;
   final VoidCallback onTap;
 
   @override
-  State<_CategoryChip> createState() => _CategoryChipState();
-}
-
-class _CategoryChipState extends State<_CategoryChip> {
-  bool _isHovered = false;
-
-  @override
   Widget build(BuildContext context) {
-    final isSelected = widget.isSelected;
-    final showBadge = widget.count != null && widget.count! > 0;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isSelected
-        ? (isDark ? const Color(0xFF5A5A5A) : const Color(0xFFD7DEE8))
-        : _isHovered
-        ? (isDark ? const Color(0xFF4A4A4A) : const Color(0xFFCBD5E1))
-        : (isDark ? const Color(0xFF3A3A3A) : const Color(0xFFE3E8EF));
-    final backgroundColor = isSelected
-        ? (isDark ? const Color(0xFF3B3B3B) : const Color(0xFFF0F4F8))
-        : _isHovered
-        ? (isDark ? const Color(0xFF353535) : Colors.white)
-        : (isDark ? const Color(0xFF2E2E2E) : const Color(0xFFFDFDFE));
-
-    return Semantics(
-      selected: isSelected,
-      label: widget.label,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _isHovered = true),
-        onExit: (_) => setState(() => _isHovered = false),
-        child: AnimatedContainer(
-          // ListView 和 Wrap 使用相同外高，不再依赖父级压缩 48px 最小高度。
-          height: _categoryChipHeight,
-          duration: AppAnimation.fast,
-          curve: AppAnimation.ease,
-          transform: Matrix4.translationValues(0, _isHovered ? -2 : 0, 0),
-          decoration: BoxDecoration(
-            color: backgroundColor,
-            borderRadius: AppRadius.fullRadius,
-            border: Border.all(color: borderColor),
-            boxShadow: AppShadows.none,
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: AppRadius.fullRadius,
-              onTap: widget.onTap,
-              hoverColor: Colors.transparent,
-              splashColor: const Color(0x14000000),
-              highlightColor: Colors.transparent,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minWidth: showBadge ? 108 : 92),
-                child: Padding(
-                  // Row 在固定高度内居中，省去竖向内边距为字号缩放和数量
-                  // 徽标留出空间，避免内容再次撑大胶囊或被压缩。
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          widget.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.visible,
-                          softWrap: false,
-                          textAlign: TextAlign.center,
-                          style: context.appTextStyles.caption.copyWith(
-                            // 分类胶囊按钮使用紧凑行高，避免中文在按钮内视觉偏上。
-                            // caption = 13px，明确用于胶囊标签
-                            height: 1,
-                            fontWeight: context.appFontWeight(
-                              isSelected ? FontWeight.w600 : FontWeight.w500,
-                            ),
-                            color: isSelected
-                                ? (isDark
-                                      ? const Color(0xFFE4E4E4)
-                                      : const Color(0xFF334155))
-                                : context.appColors.textPrimary,
-                          ),
+    final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    // 虚拟分类使用本地语言，中文保留目录原有的紧凑间距。
+    final label =
+        category.code == 'all' &&
+            Localizations.localeOf(context).languageCode != 'zh'
+        ? l10n.sidebarAllApps
+        : category.name;
+    final count = showCount ? category.appCount ?? 0 : 0;
+    final message = count > 0 ? '$label · ${l10n.appCountValue(count)}' : label;
+    return Tooltip(
+      message: message,
+      excludeFromSemantics: true,
+      child: Material(
+        color: selected
+            ? colors.primary
+            : context.appColors.surfaceContainerHighest,
+        shape: const StadiumBorder(),
+        child: A11yTab(
+          selected: selected,
+          label: message,
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    flex: 3,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.appTextStyles.bodyMedium.copyWith(
+                        fontWeight: context.appFontWeight(
+                          selected ? FontWeight.w600 : FontWeight.w400,
+                        ),
+                        color: selected ? colors.onPrimary : colors.onSurface,
+                      ),
+                    ),
+                  ),
+                  if (count > 0) ...[
+                    const SizedBox(width: 6),
+                    Flexible(
+                      flex: 2,
+                      child: Text(
+                        '$count',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.appTextStyles.tiny.copyWith(
+                          color: selected
+                              ? colors.onPrimary
+                              : context.appColors.textSecondary,
                         ),
                       ),
-                      if (showBadge) ...[
-                        const SizedBox(width: 10),
-                        AnimatedContainer(
-                          duration: AppAnimation.fast,
-                          curve: AppAnimation.ease,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? (isDark
-                                      ? const Color(0xFF3A3A3A)
-                                      : const Color(0xFFE2E8F0))
-                                : (isDark
-                                      ? const Color(0xFF313131)
-                                      : const Color(0xFFF1F5F9)),
-                            borderRadius: AppRadius.fullRadius,
-                          ),
-                          child: Text(
-                            '${widget.count}',
-                            style: context.appTextStyles.caption.copyWith(
-                              fontSize: 11,
-                              fontWeight: context.appFontWeight(
-                                FontWeight.w600,
-                              ),
-                              color: isDark
-                                  ? const Color(0xFF9A9A9A)
-                                  : const Color(0xFF475569),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 只在收起或列宽改变时定位选中项，翻页和常规重建不干扰手动横滚。
+class _CategoryStrip extends StatefulWidget {
+  const _CategoryStrip({
+    required super.key,
+    required this.columns,
+    required this.cellWidth,
+    required this.selectedIndex,
+    required this.count,
+    required this.buildChip,
+  });
+
+  final int columns;
+  final double cellWidth;
+  final int selectedIndex;
+  final int count;
+  final Widget Function(int index) buildChip;
+
+  @override
+  State<_CategoryStrip> createState() => _CategoryStripState();
+}
+
+class _CategoryStripState extends State<_CategoryStrip> {
+  /// 把选中项所在行带回视口，最后一行不足一屏时向前补齐。
+  double get _offset {
+    final first = widget.selectedIndex ~/ widget.columns * widget.columns;
+    return first.clamp(0, math.max(0, widget.count - widget.columns)) *
+        (widget.cellWidth + AppSpacing.sm);
+  }
+
+  late final _controller = ScrollController(
+    initialScrollOffset: _offset,
+    keepScrollOffset: false,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      controller: _controller,
+      scrollDirection: Axis.horizontal,
+      itemCount: widget.count,
+      separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+      itemBuilder: (_, index) => widget.buildChip(index),
     );
   }
 }

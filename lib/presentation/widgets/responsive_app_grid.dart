@@ -46,6 +46,7 @@ class ResponsiveAppGrid<T> extends ConsumerWidget {
     this.mainAxisSpacing = AppSpacing.md,
     this.crossAxisSpacing = AppSpacing.md,
     this.childAspectRatio,
+    this.mainAxisExtent,
     this.emptyTitle,
     this.emptyDescription,
     super.key,
@@ -67,6 +68,9 @@ class ResponsiveAppGrid<T> extends ConsumerWidget {
   ///
   /// 若为 null，则根据当前列数和卡片高度自动计算。
   final double? childAspectRatio;
+
+  /// 目录式布局可按字号调整行高，其他页面继续使用原有宽高比。
+  final double? mainAxisExtent;
 
   /// 空数据时的标题（简单模式下有效）。
   final String? emptyTitle;
@@ -135,6 +139,7 @@ class ResponsiveAppGrid<T> extends ConsumerWidget {
             mainAxisSpacing: mainAxisSpacing,
             crossAxisSpacing: crossAxisSpacing,
             childAspectRatio: aspectRatio,
+            mainAxisExtent: mainAxisExtent,
           ),
           delegate: SliverChildBuilderDelegate((context, index) {
             return _ResponsiveGridCell<T>(

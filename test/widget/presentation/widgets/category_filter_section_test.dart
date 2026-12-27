@@ -68,4 +68,42 @@ void main() {
     expect(find.text('分类 11'), findsOneWidget);
     expect(find.byIcon(Icons.expand_less), findsOneWidget);
   });
+
+  testWidgets('窄屏大字号下收起分类保留选中项，RTL 展开按钮位于行尾', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var expanded = false;
+    await tester.pumpWidget(
+      createTestApp(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
+            child: CustomScrollView(
+              slivers: [
+                CategoryFilterSection(
+                  categories: buildCategories(15),
+                  selectedIndex: 14,
+                  onSelected: (_) {},
+                  showCount: true,
+                  onToggleExpand: () => expanded = true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final selected = find.text('分类 14').hitTestable();
+    final toggle = find.byIcon(Icons.expand_more);
+    expect(selected, findsOneWidget);
+    expect(
+      tester.getCenter(toggle).dx,
+      lessThan(tester.getCenter(selected).dx),
+    );
+    await tester.tap(toggle);
+    expect(expanded, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 }

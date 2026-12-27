@@ -155,6 +155,43 @@ void main() {
       },
     );
 
+    testWidgets('滚动后展开分类会回到顶部，收起后保留所选分类与结果总数', (tester) async {
+      final api = MockAppApiService();
+      when(api.getDisCategoryList()).thenAnswer(
+        (_) async => _buildCategoryResponse([
+          for (var i = 1; i <= 21; i++)
+            CategoryDTO(categoryId: '$i', categoryName: '分类$i'),
+        ]),
+      );
+      when(api.getSearchAppList(any)).thenAnswer((invocation) async {
+        final request =
+            invocation.positionalArguments.single as SearchAppListRequest;
+        return _buildSearchResponse([
+          for (var i = 0; i < 30; i++)
+            AppListItemDTO(appId: '$i', appName: '应用$i'),
+        ], total: request.categoryId == '21' ? 52 : 128);
+      });
+      await tester.binding.setSurfaceSize(const Size(941, 530));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_buildTestApp(api));
+      await tester.pumpAndSettle();
+      expect(find.text('128 个'), findsOneWidget);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -390));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.expand_more));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('分类21').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.expand_less));
+      await tester.pumpAndSettle();
+      expect(find.text('分类21').hitTestable(), findsNWidgets(2));
+      expect(find.text('52 个'), findsOneWidget);
+      expect(find.text('应用0').hitTestable(), findsOneWidget);
+      await tester.binding.setSurfaceSize(const Size(440, 530));
+      await tester.pumpAndSettle();
+      expect(find.text('分类21').hitTestable(), findsNWidgets(2));
+    });
+
     testWidgets('initial load uses getSearchAppList not getWelcomeAppList', (
       tester,
     ) async {

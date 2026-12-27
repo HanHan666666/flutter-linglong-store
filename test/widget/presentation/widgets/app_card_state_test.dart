@@ -8,6 +8,41 @@ import '../../../test_utils.dart';
 
 void main() {
   group('AppCard state handling', () {
+    testWidgets('目录中大字号、长文案和安装按钮可共存，点击按钮只执行主操作', (tester) async {
+      GlobalKey? source;
+      var details = 0;
+      await tester.pumpWidget(
+        createTestApp(
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),
+            child: Center(
+              child: SizedBox(
+                width: 288,
+                height: 106,
+                child: AppCard(
+                  type: AppCardType.grid,
+                  appId: 'test',
+                  name: '很长很长的应用名称',
+                  description: '用于检查截断和提示的说明文字',
+                  buttonState: InstallButtonState.notInstalled,
+                  onTap: () => details++,
+                  onPrimaryPressed: (key) => source = key,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final l10n = AppLocalizations.of(tester.element(find.byType(AppCard)))!;
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text(l10n.install));
+      await tester.pump();
+      expect(details, 0);
+      expect(source!.currentContext!.size, const Size.square(52));
+      await tester.tap(find.text('很长很长的应用名称'));
+      expect(details, 1);
+    });
+
     testWidgets('disables primary button when state is pending', (
       tester,
     ) async {

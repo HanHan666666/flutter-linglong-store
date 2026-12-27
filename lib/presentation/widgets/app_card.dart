@@ -101,14 +101,15 @@ class _AppCardState extends State<AppCard> {
     }
 
     final l10n = AppLocalizations.of(context)!;
+    if (widget.type == AppCardType.grid) return _buildGridCard(context, l10n);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardRadius = AppRadius.mdRadius;
     // hover 边框是品牌蓝的半透明弱高亮，按 docs/48 §7.6 改为对
     // scheme.primary 做同样的透明度运算，随系统强调色流动。
     final cardBorderColor = _isHovered
-        ? Theme.of(context).colorScheme.primary.withValues(
-            alpha: isDark ? 0.34 : 0.18,
-          )
+        ? Theme.of(
+            context,
+          ).colorScheme.primary.withValues(alpha: isDark ? 0.34 : 0.18)
         : context.appColors.cardBorder;
 
     return MouseRegion(
@@ -175,6 +176,172 @@ class _AppCardState extends State<AppCard> {
                     ],
                   ],
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 全部应用以图标和标题定位，分隔线从文字起点延伸，保留列间留白。
+  Widget _buildGridCard(BuildContext context, AppLocalizations l10n) {
+    final description = widget.description?.trim() ?? '';
+    const iconSize = 52.0;
+    const inset = AppSpacing.sm;
+    return Material(
+      type: MaterialType.transparency,
+      child: A11yCard(
+        semanticsLabel: l10n.a11yAppCard(
+          widget.name,
+          '',
+          _resolveStatusText(l10n, widget.buttonState),
+        ),
+        onTap: widget.onTap,
+        customBorder: RoundedRectangleBorder(borderRadius: AppRadius.mdRadius),
+        child: Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            PositionedDirectional(
+              start: inset + iconSize + AppSpacing.md,
+              end: inset,
+              bottom: 0,
+              child: Divider(height: 1, color: context.appColors.divider),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: inset),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: AppIcon(
+                      key: _iconKey,
+                      iconUrl: widget.iconUrl,
+                      size: iconSize,
+                      borderRadius: 10,
+                      appName: widget.name,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Tooltip(
+                      message: [
+                        widget.name,
+                        if (description.isNotEmpty) description,
+                      ].join('\n'),
+                      excludeFromSemantics: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            widget.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.appTextStyles.body.copyWith(
+                              fontWeight: context.appFontWeight(
+                                FontWeight.w500,
+                              ),
+                              color: context.appColors.textPrimary,
+                            ),
+                          ),
+                          if (description.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              description,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: context.appTextStyles.caption.copyWith(
+                                color: context.appColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  // 长译名和安装进度不能把应用标题挤出网格。
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 108),
+                    child: _buildPrimaryButton(context),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 安装按钮用浅底，更新保留强调色；同一列的常用操作保持一致的宽度。
+  Widget _buildGridAction(
+    BuildContext context,
+    String label,
+    String semanticsLabel,
+    bool enabled,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+    final installing = widget.buttonState == InstallButtonState.installing;
+    final update = widget.buttonState == InstallButtonState.update;
+    final open =
+        widget.buttonState == InstallButtonState.open ||
+        widget.buttonState == InstallButtonState.installed;
+    // 品牌回退色在深色背景上偏暗，向文字色混入少量亮度以保持小字号可读。
+    final accent = Color.lerp(
+      colors.primary,
+      colors.onSurface,
+      colors.brightness == Brightness.dark ? .42 : .18,
+    )!;
+    final foreground = update
+        ? colors.onPrimary
+        : open
+        ? colors.onSurface
+        : accent;
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Material(
+        color: update ? colors.primary : colors.surfaceContainerHighest,
+        shape: const StadiumBorder(),
+        child: A11yButton(
+          semanticsLabel: semanticsLabel,
+          semanticsValue: installing ? label : null,
+          enabled: enabled,
+          onTap: _handlePrimaryPressed,
+          customBorder: const StadiumBorder(),
+          child: ExcludeSemantics(
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 60, minHeight: 30),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (installing) ...[
+                    SizedBox.square(
+                      dimension: 14,
+                      child: CircularProgressIndicator(
+                        value: widget.progress > 0 ? widget.progress : null,
+                        strokeWidth: 2,
+                        color: foreground,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.appTextStyles.bodyMedium.copyWith(
+                        letterSpacing: 0,
+                        color: foreground,
+                        fontWeight: context.appFontWeight(FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -327,6 +494,10 @@ class _AppCardState extends State<AppCard> {
       InstallButtonState.uninstall => l10n.a11yUninstallApp(widget.name),
     };
 
+    if (widget.type == AppCardType.grid) {
+      return _buildGridAction(context, label, semanticsLabel, isPrimaryEnabled);
+    }
+
     if (widget.buttonState == InstallButtonState.open ||
         widget.buttonState == InstallButtonState.installed) {
       return A11yButton(
@@ -371,8 +542,9 @@ class _AppCardState extends State<AppCard> {
             // onPrimary 固定为纯白，前景外观不变（docs/48 §7.5）。
             backgroundColor: Theme.of(context).colorScheme.primary,
             foregroundColor: Theme.of(context).colorScheme.onPrimary,
-            disabledBackgroundColor: Theme.of(context).colorScheme.primary
-                .withValues(alpha: 0.65),
+            disabledBackgroundColor: Theme.of(
+              context,
+            ).colorScheme.primary.withValues(alpha: 0.65),
             disabledForegroundColor: Theme.of(context).colorScheme.onPrimary,
           ),
           child: isLoading

@@ -1,5 +1,11 @@
+/// 全部应用目录。分类导航常驻，标题、数量和应用条目始终对应同一批结果。
+library;
+
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../core/config/routes.dart';
 import '../../../application/providers/all_apps_provider.dart';
@@ -45,7 +51,10 @@ class _AllAppsPageState extends ConsumerState<AllAppsPage>
   bool get isLoadingMore => ref.read(allAppsProvider).isLoadingMore;
 
   @override
-  bool get hasMore => ref.read(allAppsProvider).data?.apps.hasMore ?? false;
+  bool get hasMore {
+    final state = ref.read(allAppsProvider);
+    return state.error == null && (state.data?.apps.hasMore ?? false);
+  }
 
   @override
   VoidCallback get onLoadMore =>
@@ -81,6 +90,13 @@ class _AllAppsPageState extends ConsumerState<AllAppsPage>
     onVisibilityChanged(false);
   }
 
+  /// 展开时吸顶栏会变成普通 sliver，先回到顶部防止面板落在可视区外。
+  void _backToTop() {
+    if (_scrollController.hasClients && _scrollController.offset > 0) {
+      _scrollController.jumpTo(0);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -94,13 +110,18 @@ class _AllAppsPageState extends ConsumerState<AllAppsPage>
   }
 
   Widget _buildBody(AllAppsState state, AppLocalizations l10n) {
-    // 加载中状态
-    if (state.isLoading && state.data == null) {
-      return _buildLoadingState(l10n);
+    final data = state.data;
+    if (state.isLoading && data == null) {
+      return const CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: CategoryFilterSkeleton(itemCount: 8)),
+          _DirectorySkeleton(),
+        ],
+      );
     }
 
     // 错误状态
-    if (state.error != null && state.data == null) {
+    if (state.error != null && data == null) {
       return ErrorState.generic(
         description: state.error,
         onRetry: () => ref.read(allAppsProvider.notifier).loadData(),
@@ -108,7 +129,7 @@ class _AllAppsPageState extends ConsumerState<AllAppsPage>
     }
 
     // 空数据状态
-    if (state.data == null) {
+    if (data == null) {
       return EmptyState.noData(
         title: l10n.noApps,
         description: l10n.errorNetworkDetail,
@@ -128,56 +149,201 @@ class _AllAppsPageState extends ConsumerState<AllAppsPage>
           slivers: [
             // 分类筛选栏
             CategoryFilterSection(
-              categories: state.data!.categories,
+              categories: data.categories,
               selectedIndex: state.selectedCategoryIndex,
               onSelected: (index) {
+                _backToTop();
                 ref.read(allAppsProvider.notifier).selectCategory(index);
               },
               showCount: true,
               isExpanded: _isCategoryExpanded,
-              onToggleExpand: () => setState(() {
-                _isCategoryExpanded = !_isCategoryExpanded;
-              }),
+              onToggleExpand: () {
+                _backToTop();
+                setState(() => _isCategoryExpanded = !_isCategoryExpanded);
+              },
             ),
-
-            // 应用卡片网格
-            SliverPadding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              sliver: _AppsGrid(apps: state.data!.apps.items),
-            ),
-            // 分页 footer 必须独立成整行 sliver，不能占用卡片格子。
-            PaginationFooterSliver(
-              isLoadingMore: state.isLoadingMore,
-              hasMore: state.data!.apps.hasMore,
-              hasItems: state.data!.apps.items.isNotEmpty,
-            ),
+            if (state.isLoading)
+              const _DirectorySkeleton()
+            else if (state.error != null)
+              SliverToBoxAdapter(
+                child: ErrorState.generic(
+                  description: state.error,
+                  onRetry: () => ref.read(allAppsProvider.notifier).loadData(),
+                ),
+              )
+            else ...[
+              SliverToBoxAdapter(
+                child: _ResultHeading(
+                  title: state.selectedCategoryIndex == 0
+                      ? l10n.allApps
+                      : data.categories[state.selectedCategoryIndex].name,
+                  total: data.apps.total,
+                ),
+              ),
+              SliverPadding(
+                padding: _gridPadding,
+                sliver: _AppsGrid(apps: data.apps.items),
+              ),
+              PaginationFooterSliver(
+                isLoadingMore: state.isLoadingMore,
+                hasMore: data.apps.hasMore,
+                hasItems: data.apps.items.isNotEmpty,
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildLoadingState(AppLocalizations l10n) {
+/// 空出两行文字的高度，系统大字号下网格和加载占位一起增长。
+double _rowHeight(BuildContext context) {
+  final scaler = MediaQuery.textScalerOf(context);
+  return math.max(88, (scaler.scale(16) + scaler.scale(13)) * 1.5 + 26);
+}
+
+const _gridPadding = EdgeInsets.symmetric(horizontal: AppSpacing.lg);
+const _columnSpacing = AppSpacing.lg;
+
+/// 数量来自当前搜索结果的总数，不随补页跳动。
+class _ResultHeading extends StatelessWidget {
+  const _ResultHeading({required this.title, required this.total});
+
+  final String title;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
     return Semantics(
-      label: l10n.loading,
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: Column(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          0,
+        ),
+        child: Row(
           children: [
-            // 分类骨架屏
-            const CategoryFilterSkeleton(itemCount: 8, chipWidth: 96),
-            const SizedBox(height: AppSpacing.lg),
-            // 应用网格骨架屏
-            _buildAppsSkeleton(),
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.appTextStyles.title3.copyWith(
+                  color: context.appColors.textPrimary,
+                ),
+              ),
+            ),
+            if (total > 0) ...[
+              const SizedBox(width: AppSpacing.md),
+              Flexible(
+                child: Text(
+                  AppLocalizations.of(context)!.appCountValue(total),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.appTextStyles.caption.copyWith(
+                    color: context.appColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildAppsSkeleton() {
-    return const AppGridShimmer();
+/// 占位与正常网格使用相同断点、列距和图标大小，切换分类时保留可操作导航。
+class _DirectorySkeleton extends StatelessWidget {
+  const _DirectorySkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: _gridPadding,
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final columns = ResponsiveAppGrid.calculateCrossAxisCount(
+            constraints.crossAxisExtent,
+          );
+          return SliverToBoxAdapter(
+            child: Semantics(
+              label: AppLocalizations.of(context)!.loading,
+              child: Shimmer.fromColors(
+                baseColor: context.appColors.skeletonBackground,
+                highlightColor: context.appColors.skeletonHighlight,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 12),
+                    const _Placeholder(width: 128, height: 20),
+                    const SizedBox(height: 4),
+                    GridView.builder(
+                      primary: false,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: _columnSpacing,
+                        mainAxisExtent: _rowHeight(context),
+                      ),
+                      itemCount: columns * 5,
+                      itemBuilder: (_, _) => const Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                        ),
+                        child: Row(
+                          children: [
+                            _Placeholder(width: 52, height: 52),
+                            SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _Placeholder(width: 76, height: 14),
+                                  SizedBox(height: 8),
+                                  FractionallySizedBox(
+                                    widthFactor: .85,
+                                    child: _Placeholder(height: 12),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            _Placeholder(width: 60, height: 30),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
+}
+
+/// 骨架各部分共享同一个渐变动画。
+class _Placeholder extends StatelessWidget {
+  const _Placeholder({this.width, required this.height});
+  final double? width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: AppRadius.mdRadius,
+    ),
+  );
 }
 
 /// 应用网格（已迁移到共享 ResponsiveAppGrid）
@@ -190,8 +356,12 @@ class _AppsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return ResponsiveAppGrid<RecommendAppInfo>(
       items: apps,
+      mainAxisSpacing: 0,
+      mainAxisExtent: _rowHeight(context),
+      crossAxisSpacing: _columnSpacing,
       itemBuilder: (ref, index, app, cardState) {
         return AppCard(
+          type: AppCardType.grid,
           appId: app.appId,
           name: app.name,
           description: app.description,

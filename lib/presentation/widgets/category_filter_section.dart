@@ -8,7 +8,7 @@ import 'category_filter_header.dart';
 
 /// 分类筛选区公共封装。
 ///
-/// 统一推荐页与全部应用页的 sliver 接线；展开态交给页面主滚动容器承载。
+/// 折叠态吸顶；展开态交给页面主滚动容器承载。
 class CategoryFilterSection extends StatelessWidget {
   const CategoryFilterSection({
     required this.categories,
@@ -29,32 +29,20 @@ class CategoryFilterSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isExpanded) {
-      // 展开时直接复用顶部同一容器，避免额外插入第二块独立分类面板。
-      return SliverToBoxAdapter(
-        child: ColoredBox(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          child: CategoryFilterHeaderBox(
-            categories: categories,
-            selectedIndex: selectedIndex,
-            onSelected: onSelected,
-            showCount: showCount,
-            isExpanded: true,
-            onToggleExpand: onToggleExpand,
-          ),
-        ),
-      );
-    }
-
+    final header = CategoryFilterHeaderBox(
+      categories: categories,
+      selectedIndex: selectedIndex,
+      onSelected: onSelected,
+      showCount: showCount,
+      isExpanded: isExpanded,
+      onToggleExpand: onToggleExpand,
+    );
+    if (isExpanded) return SliverToBoxAdapter(child: header);
     return SliverPersistentHeader(
       pinned: true,
       delegate: CategoryFilterHeaderDelegate(
-        categories: categories,
-        selectedIndex: selectedIndex,
-        onSelected: onSelected,
-        showCount: showCount,
-        isExpanded: false,
-        onToggleExpand: onToggleExpand,
+        header: header,
+        height: categoryRowHeight(context) + AppSpacing.md * 2,
       ),
     );
   }
@@ -80,7 +68,7 @@ class CategoryFilterSkeleton extends StatelessWidget {
         baseColor: context.appColors.skeletonBackground,
         highlightColor: context.appColors.skeletonHighlight,
         child: SizedBox(
-          height: 56,
+          height: categoryRowHeight(context) + AppSpacing.md * 2,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -88,10 +76,9 @@ class CategoryFilterSkeleton extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
             itemBuilder: (_, _) {
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 child: Container(
                   width: chipWidth,
-                  height: 40,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: AppRadius.fullRadius,

@@ -18,12 +18,15 @@ class A11yButton extends StatelessWidget {
   const A11yButton({
     super.key,
     required this.child,
+    this.customBorder,
     required this.onTap,
     required this.semanticsLabel,
     this.semanticsValue,
     this.enabled = true,
   });
 
+  /// 让焦点、悬停和按压反馈贴合实际轮廓，避免圆角外出现矩形底色。
+  final ShapeBorder? customBorder;
   final Widget child;
   final VoidCallback onTap;
   final String semanticsLabel;
@@ -37,7 +40,11 @@ class A11yButton extends StatelessWidget {
       label: semanticsLabel,
       value: semanticsValue,
       enabled: enabled,
-      child: InkWell(onTap: enabled ? onTap : null, child: child),
+      child: InkWell(
+        customBorder: customBorder,
+        onTap: enabled ? onTap : null,
+        child: child,
+      ),
     );
   }
 }
@@ -232,11 +239,14 @@ class A11yCard extends StatelessWidget {
   const A11yCard({
     super.key,
     required this.child,
+    this.customBorder,
     required this.semanticsLabel,
     this.semanticsHint,
     this.onTap,
   });
 
+  /// 让焦点、悬停和按压反馈贴合实际轮廓，避免圆角外出现矩形底色。
+  final ShapeBorder? customBorder;
   final Widget child;
   final String semanticsLabel;
   final String? semanticsHint;
@@ -247,7 +257,9 @@ class A11yCard extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       hint: semanticsHint,
-      child: onTap != null ? InkWell(onTap: onTap, child: child) : child,
+      child: onTap != null
+          ? InkWell(customBorder: customBorder, onTap: onTap, child: child)
+          : child,
     );
   }
 }

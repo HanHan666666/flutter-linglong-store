@@ -34,10 +34,10 @@ Flutter 官方 stable 归档仅发布 x86_64 的 Linux SDK，spec 内按 `%ifarc
 
 | 架构 | 引导方式 | 一致性保障 |
 |------|----------|-----------|
-| x86_64 | `Source1` 声明官方归档 URL，rpmbuild 制作 srpm 时自动下载，`%prep` 内 sha256 校验 | `%global flutter_sha256` |
+| x86_64 | `%prep` 内按架构 `curl` 下载官方归档并做 sha256 校验后解压 | `%global flutter_sha256` |
 | aarch64 | shallow clone `flutter/flutter` 版本 tag，首次执行 `bin/flutter` 时按宿主架构下载 dart-sdk | `%global flutter_commit`，`git rev-parse` 比对 |
 
-`Source1` 仅在 x86_64 声明，aarch64 构建不会下载无法使用的 x86_64 归档。
+不在 spec 头部使用 `%ifarch` 声明 `Source1`（避免 Copr 生成 SRPM 阶段与 chroot 架构求值不一致导致 `SOURCES/` 缺少归档，见 #33），从而保持 SRPM 架构无关且 `aarch64` 不会下载无用的 x86_64 归档。
 
 ### 3.2 编译与安装
 

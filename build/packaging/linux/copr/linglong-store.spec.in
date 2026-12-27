@@ -31,11 +31,10 @@ URL: @PROJECT_URL@
 # Source0 指向本仓库 release 发布的自包含源码归档（含预渲染元数据），
 # 由渲染器按本次发版号填充具体 URL。
 Source0: @SOURCE0_URL@
-# Source1 仅在 x86_64 声明：rpmbuild 制作 srpm 时自动下载官方 SDK 归档；
-# aarch64 分支不引用该源，避免下载无法使用的 x86_64 归档。
-%ifarch x86_64
-Source1: %{flutter_url}
-%endif
+# 不再通过 %ifarch 条件声明 Source1：Copr 生成 SRPM 阶段与目标 chroot 架构
+# 脱节，条件 Source 会导致 x86_64 编译阶段在 SOURCES/ 中找不到归档（#33）。
+# x86_64 的官方 SDK 归档改为在 %prep 内按架构直接下载并做 sha256 校验，
+# 保持 SRPM 架构无关且避免 aarch64 拉取无用的 x86_64 归档。
 
 # 产物布局与官方二进制 RPM 保持一致：/opt 主目录 + wrapper，因此沿用
 # AutoReqProv: no + 手写运行时依赖，避免对 /opt 内捆绑 .so 自动生成噪声依赖。
@@ -51,7 +50,7 @@ ExclusiveArch: x86_64 aarch64
 
 # Flutter Linux 桌面工具链的系统依赖（官方发布容器内已内置同等能力）。
 BuildRequires: gtk3-devel, clang, cmake, ninja-build, pkgconf-pkg-config
-BuildRequires: git, tar, xz, unzip
+BuildRequires: curl, git, tar, xz, unzip
 
 %description
 @DESCRIPTION@
@@ -60,13 +59,15 @@ BuildRequires: git, tar, xz, unzip
 %setup -q
 
 # SDK 引导按架构分流，统一安装到 %{_builddir}/flutter-sdk：
-#   x86_64  —— 校验 sha256 后解压官方 stable 归档；
+#   x86_64  —— 直接下载官方 stable 归档，校验 sha256 后解压（避免条件 Source1 在 Copr SRPM 阶段丢失）；
 #   aarch64 —— shallow clone 官方仓库 tag，并以 commit 锚点防 tag 漂移，
 #              首次执行 bin/flutter 时会按宿主架构自行下载 dart-sdk。
 %ifarch x86_64
-echo "%{flutter_sha256}  %{SOURCE1}" | sha256sum -c -
+curl -fSL --retry 3 --retry-delay 2 -o "%{_builddir}/%{flutter_archive}" "%{flutter_url}"
+echo "%{flutter_sha256}  %{_builddir}/%{flutter_archive}" | sha256sum -c -
 mkdir -p "%{_builddir}/flutter-sdk"
-tar -xJf "%{SOURCE1}" -C "%{_builddir}/flutter-sdk" --strip-components=1
+tar -xJf "%{_builddir}/%{flutter_archive}" -C "%{_builddir}/flutter-sdk" --strip-components=1
+rm -f "%{_builddir}/%{flutter_archive}"
 %else
 git clone --depth 1 --branch "%{flutter_version}" \
   https://github.com/flutter/flutter.git "%{_builddir}/flutter-sdk"

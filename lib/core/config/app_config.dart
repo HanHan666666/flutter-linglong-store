@@ -51,7 +51,10 @@ class AppConfig {
   static const int defaultTimeoutSeconds = 30;
 
   /// 图片缓存大小（字节）
-  static const int imageCacheSizeBytes = 64 * 1024 * 1024; // 64MB
+  /// 常规列表图标仅占 ~1~4 MB，32MB / 150 张足够覆盖 6~8 屏列表复用，
+  /// 同时把浏览多张高清截图详情页时的内存峰值上限减半。
+  static const int imageCacheSizeBytes = 32 * 1024 * 1024; // 32MB
+  static const int imageCacheMaxEntries = 150;
 
   /// 安装文档 URL
   /// 可通过编译时环境变量覆盖：-DINSTALL_DOC_URL=https://...

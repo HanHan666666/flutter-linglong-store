@@ -24,10 +24,11 @@ import 'core/storage/preferences_service.dart';
 void main(List<String> arguments) async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 应用图片缓存限额（Flutter 默认 100MB/1000张，压缩到 64MB/200张）
+  // 应用图片缓存限额（Flutter 默认 100MB/1000张，收紧到 32MB/150张）
   PaintingBinding.instance.imageCache.maximumSizeBytes =
       AppConfig.imageCacheSizeBytes;
-  PaintingBinding.instance.imageCache.maximumSize = 200;
+  PaintingBinding.instance.imageCache.maximumSize =
+      AppConfig.imageCacheMaxEntries;
 
   // 初始化日志（同步执行）。
   // AppLogger 内部会自动创建当前应用数据目录的 logs/ 子目录，

@@ -51,10 +51,20 @@ class ScreenshotPreviewLightbox extends StatefulWidget {
       _ScreenshotPreviewLightboxState();
 }
 
+int _lightboxMainCacheWidth(double viewportWidth, double dpr) =>
+    (viewportWidth * dpr * 0.84).clamp(0, _kLightboxMaxDecodeWidth).toInt();
+
+int _lightboxThumbCacheWidth(double dpr) => (82 * dpr.clamp(1.0, 2.0)).toInt();
+
+int _lightboxThumbCacheHeight(double dpr) => (60 * dpr.clamp(1.0, 2.0)).toInt();
+
 class _ScreenshotPreviewLightboxState extends State<ScreenshotPreviewLightbox> {
   late final PageController _pageController;
   late int _currentIndex;
   final FocusNode _focusNode = FocusNode();
+  int? _lastMainCacheWidth;
+  int? _lastThumbCacheWidth;
+  int? _lastThumbCacheHeight;
 
   @override
   void initState() {
@@ -69,7 +79,35 @@ class _ScreenshotPreviewLightboxState extends State<ScreenshotPreviewLightbox> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final viewportWidth = MediaQuery.sizeOf(context).width;
+    _lastMainCacheWidth = _lightboxMainCacheWidth(viewportWidth, dpr);
+    _lastThumbCacheWidth = _lightboxThumbCacheWidth(dpr);
+    _lastThumbCacheHeight = _lightboxThumbCacheHeight(dpr);
+  }
+
+  @override
   void dispose() {
+    // 关闭灯箱时精准淘汰大尺寸截图与底部缩略条解码位图，释放峰值内存。
+    for (final url in widget.screenshots) {
+      if (url.isEmpty) continue;
+      if (_lastMainCacheWidth != null && _lastMainCacheWidth! > 0) {
+        ResizeImage.resizeIfNeeded(
+          _lastMainCacheWidth,
+          null,
+          NetworkImage(url),
+        ).evict();
+      }
+      if (_lastThumbCacheWidth != null && _lastThumbCacheHeight != null) {
+        ResizeImage.resizeIfNeeded(
+          _lastThumbCacheWidth,
+          _lastThumbCacheHeight,
+          NetworkImage(url),
+        ).evict();
+      }
+    }
     _pageController.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -314,12 +352,10 @@ class _ImageStage extends StatelessWidget {
                     fit: BoxFit.contain,
                     // 按窗口宽度 × DPR 估算解码宽度，但设置绝对上限防止
                     // 4K/HiDPI 场景单张位图占据数十 MB 内存。
-                    cacheWidth:
-                        (MediaQuery.sizeOf(context).width *
-                                MediaQuery.devicePixelRatioOf(context) *
-                                0.84)
-                            .clamp(0, _kLightboxMaxDecodeWidth)
-                            .toInt(),
+                    cacheWidth: _lightboxMainCacheWidth(
+                      MediaQuery.sizeOf(context).width,
+                      MediaQuery.devicePixelRatioOf(context),
+                    ),
                     errorBuilder: (_, _, _) => Center(
                       child: ExcludeSemantics(
                         child: Icon(
@@ -434,16 +470,12 @@ class _ThumbnailBar extends StatelessWidget {
                     fit: BoxFit.cover,
                     // 缩略条逻辑尺寸 82×60，按 DPR 解码保证 HiDPI 下清晰；
                     // 封顶 2x 防止高倍缩放屏过量解码（缩略图无需更高精度）。
-                    cacheWidth:
-                        (82 *
-                                MediaQuery.devicePixelRatioOf(context)
-                                    .clamp(1.0, 2.0))
-                            .toInt(),
-                    cacheHeight:
-                        (60 *
-                                MediaQuery.devicePixelRatioOf(context)
-                                    .clamp(1.0, 2.0))
-                            .toInt(),
+                    cacheWidth: _lightboxThumbCacheWidth(
+                      MediaQuery.devicePixelRatioOf(context),
+                    ),
+                    cacheHeight: _lightboxThumbCacheHeight(
+                      MediaQuery.devicePixelRatioOf(context),
+                    ),
                     errorBuilder: (_, _, _) => Container(
                       width: 82,
                       height: 60,

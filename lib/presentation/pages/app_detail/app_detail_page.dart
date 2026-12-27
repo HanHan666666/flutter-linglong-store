@@ -53,6 +53,8 @@ class _AppDetailPageState extends ConsumerState<AppDetailPage> {
     debugLabel: 'app-detail-install-source',
   );
   late final AppDetailPageActions _actions;
+  double _lastDevicePixelRatio = 1.0;
+  List<String> _loadedScreenshotUrls = const [];
 
   @override
   void initState() {
@@ -67,8 +69,28 @@ class _AppDetailPageState extends ConsumerState<AppDetailPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _lastDevicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+  }
+
+  @override
+  void dispose() {
+    if (_loadedScreenshotUrls.isNotEmpty) {
+      evictDetailScreenshotThumbnails(
+        _loadedScreenshotUrls,
+        devicePixelRatio: _lastDevicePixelRatio,
+      );
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final detailState = ref.watch(appDetailProvider(widget.appId));
+    if (detailState.screenshots.isNotEmpty) {
+      _loadedScreenshotUrls = detailState.screenshotUrls;
+    }
 
     // 已安装版本按当前应用 select：Set 需要值相等包装，避免 installedApps
     // 每次刷新都因新建集合而触发重建。

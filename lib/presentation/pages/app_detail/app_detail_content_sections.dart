@@ -35,6 +35,31 @@ bool shouldShowDescriptionExpandButton({
   return textPainter.didExceedMaxLines;
 }
 
+/// 计算详情页截图缩略图解码宽度（物理像素）。
+int detailScreenshotThumbCacheWidth(double devicePixelRatio) =>
+    (280 * devicePixelRatio).toInt();
+
+/// 计算详情页截图缩略图解码高度（物理像素）。
+int detailScreenshotThumbCacheHeight(double devicePixelRatio) =>
+    (180 * devicePixelRatio).toInt();
+
+/// 退出详情页时精准淘汰截图缩略图缓存，保留列表应用图标缓存。
+void evictDetailScreenshotThumbnails(
+  Iterable<String> urls, {
+  required double devicePixelRatio,
+}) {
+  final cacheWidth = detailScreenshotThumbCacheWidth(devicePixelRatio);
+  final cacheHeight = detailScreenshotThumbCacheHeight(devicePixelRatio);
+  for (final url in urls) {
+    if (url.isEmpty) continue;
+    ResizeImage.resizeIfNeeded(
+      cacheWidth,
+      cacheHeight,
+      NetworkImage(url),
+    ).evict();
+  }
+}
+
 /// 展示应用截图横向列表。
 class AppDetailScreenshotsSection extends StatelessWidget {
   /// 创建截图区域。
@@ -93,12 +118,12 @@ class AppDetailScreenshotsSection extends StatelessWidget {
                           width: 280,
                           height: 180,
                           fit: BoxFit.cover,
-                          cacheWidth:
-                              (280 * MediaQuery.devicePixelRatioOf(context))
-                                  .toInt(),
-                          cacheHeight:
-                              (180 * MediaQuery.devicePixelRatioOf(context))
-                                  .toInt(),
+                          cacheWidth: detailScreenshotThumbCacheWidth(
+                            MediaQuery.devicePixelRatioOf(context),
+                          ),
+                          cacheHeight: detailScreenshotThumbCacheHeight(
+                            MediaQuery.devicePixelRatioOf(context),
+                          ),
                           errorBuilder: (_, _, _) => Container(
                             width: 280,
                             height: 180,

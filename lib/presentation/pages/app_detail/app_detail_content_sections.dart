@@ -30,9 +30,14 @@ bool shouldShowDescriptionExpandButton({
     text: TextSpan(text: text, style: style),
     textDirection: textDirection,
     maxLines: maxLines,
-  )..layout(maxWidth: maxWidth);
-
-  return textPainter.didExceedMaxLines;
+  );
+  try {
+    textPainter.layout(maxWidth: maxWidth);
+    return textPainter.didExceedMaxLines;
+  } finally {
+    // 立即释放底层原生 Skia Paragraph 资源，避免等待 Finalizer GC。
+    textPainter.dispose();
+  }
 }
 
 /// 计算详情页截图缩略图解码宽度（物理像素）。

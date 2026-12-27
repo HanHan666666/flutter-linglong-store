@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 
 import '../storage/app_xdg_paths.dart';
@@ -23,11 +25,13 @@ class AppLogger {
     final logFilePath = AppXdgPaths.resolveCurrentLogFilePath();
 
     _logger = Logger(
+      // Release 模式下普通日志不捕获 StackTrace.current（避免高频日志产生大量
+      // 堆栈字符串分配与正则解析开销），仅 error/fatal 保留 8 层堆栈用于排障。
       printer: PrettyPrinter(
-        methodCount: 2,
+        methodCount: kReleaseMode ? 0 : 2,
         errorMethodCount: 8,
         lineLength: 120,
-        colors: true,
+        colors: !kReleaseMode,
         printEmojis: true,
         dateTimeFormat: DateTimeFormat.onlyTimeAndSinceStart,
       ),
@@ -111,6 +115,7 @@ class _RollingFileOutput extends LogOutput {
   final int maxHistoryFiles;
 
   IOSink? _sink;
+  int _writtenBytes = 0;
 
   _RollingFileOutput({
     required this.filePath,
@@ -135,10 +140,13 @@ class _RollingFileOutput extends LogOutput {
 
     for (final line in event.lines) {
       sink.writeln(line);
+      // 内存累加已写字节数，避免每条日志都同步调用 existsSync/lengthSync 阻塞主线程。
+      _writtenBytes += utf8.encode(line).length + 1;
     }
 
-    // 写入后检查文件大小，超限则滚动
-    _checkRotation();
+    if (_writtenBytes >= maxFileSize) {
+      _rotate();
+    }
   }
 
   @override
@@ -148,16 +156,20 @@ class _RollingFileOutput extends LogOutput {
     _sink = null;
   }
 
-  /// 打开文件追加写入流
+  /// 打开文件追加写入流并同步初始文件大小
   void _openSink() {
-    _sink = File(filePath).openWrite(mode: FileMode.append);
+    final file = File(filePath);
+    _writtenBytes = file.existsSync() ? file.lengthSync() : 0;
+    _sink = file.openWrite(mode: FileMode.append);
   }
 
-  /// 检查当前日志文件大小，超限时执行滚动轮转
-  void _checkRotation() {
+  /// 达到容量上限时执行滚动轮转
+  void _rotate() {
     final file = File(filePath);
-    if (!file.existsSync()) return;
-    if (file.lengthSync() < maxFileSize) return;
+    if (!file.existsSync()) {
+      _writtenBytes = 0;
+      return;
+    }
 
     // 先关闭当前写入流
     _sink?.close();

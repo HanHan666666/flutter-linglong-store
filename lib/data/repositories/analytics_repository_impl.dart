@@ -71,11 +71,16 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
       ),
     );
 
-    final response = await dio.get<Map<String, dynamic>>(_kClientIpUrl);
-    final data = response.data;
-    final value = data?['ip']?.toString() ?? data?['query']?.toString();
-    final trimmed = value?.trim();
-    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+    try {
+      final response = await dio.get<Map<String, dynamic>>(_kClientIpUrl);
+      final data = response.data;
+      final value = data?['ip']?.toString() ?? data?['query']?.toString();
+      final trimmed = value?.trim();
+      return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+    } finally {
+      // 显式释放临时 Dio 持有的 HttpClient 连接池，避免后台滞留空闲 socket。
+      dio.close();
+    }
   }
 
   // ----------------------------------------------------------------

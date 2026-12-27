@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/providers/app_uninstall_provider.dart';
 import '../../application/services/app_uninstall_service.dart';
@@ -10,6 +9,7 @@ import '../../domain/models/uninstall_result.dart';
 import '../widgets/app_data_dialog.dart';
 import '../widgets/download_manager_dialog.dart';
 import '../widgets/uninstall_blocked_dialog.dart';
+import 'linglong_environment_access.dart';
 
 /// 统一的卸载流程辅助类
 ///
@@ -32,9 +32,20 @@ class AppUninstallFlow {
   static Future<bool> run(
     BuildContext context,
     InstalledApp app, {
+    required WidgetRef ref,
+    AppUninstallService? service,
     bool includeVersion = true,
   }) async {
     if (!context.mounted) return false;
+
+    // 所有卸载入口共享环境检查，跳过启动提醒仅允许浏览，不能授权本机操作。
+    if (!await ensureLinglongEnvironment(context, ref) || !context.mounted) {
+      return false;
+    }
+
+    if (service != null) {
+      return await _run(context, app, service, includeVersion);
+    }
 
     // 卸载服务依赖自动释放的 Ref，弹窗确认及收尾期间须保持订阅。
     final subscription = ProviderScope.containerOf(

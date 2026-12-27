@@ -116,23 +116,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analysisLogical => 'Logical';
 
   @override
-  String get analysisStorage => 'Storage';
-
-  @override
   String get analysisDependencies => 'Environment';
-
-  @override
-  String get analysisEntryHint =>
-      'View disk usage and dependencies for the installed version';
-
-  @override
-  String get analysisFootprint => 'Estimated disk usage';
-
-  @override
-  String get analysisApplication => 'Application';
-
-  @override
-  String get analysisExtension => 'Extension';
 
   @override
   String get analysisEmpty => 'No analysis data';
@@ -2716,6 +2700,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String repairElapsedTime(String elapsed) {
     return 'Elapsed $elapsed';
   }
+
+  @override
+  String get envBrowseNotice =>
+      'You can continue browsing the store, searching for apps, and viewing details. Installing, running, and managing local apps or app updates requires a working Linglong environment.';
+
+  @override
+  String get continueBrowsing => 'Continue browsing';
+
+  @override
+  String get envRequiredTitle => 'Linglong environment required';
+
+  @override
+  String get envRequiredDescription =>
+      'This feature requires a local Linglong environment. Install or repair it to manage installed apps and app updates. You can still browse the store, search for apps, and view details.';
+
+  @override
+  String get configureLinglongEnvironment => 'Install or repair environment';
+
+  @override
+  String get envInstallationInProgressNotice =>
+      'Installation is in progress. Please wait until it finishes. This notice cannot be closed during installation.';
+
+  @override
+  String get a11yContinueBrowsing =>
+      'Close the environment notice and continue browsing the store';
+
+  @override
+  String get a11yConfigureLinglongEnvironment =>
+      'Install or repair the Linglong environment';
+
+  @override
+  String get a11yManualLinglongEnvironmentInstallation =>
+      'Open the manual Linglong installation guide';
+
+  @override
+  String get a11yRecheckLinglongEnvironment =>
+      'Check the Linglong environment again';
+
+  @override
+  String get a11yCopyLinglongEnvironmentDiagnostic =>
+      'Copy Linglong environment diagnostics';
+
+  @override
+  String get a11yOpenLinglongInstallLogDirectory =>
+      'Open the Linglong installation log folder';
+
+  @override
+  String get a11yRestartLinglongPackageManagerService =>
+      'Restart the Linglong package manager service';
+
+  @override
+  String get analysisStorage => 'Storage';
+
+  @override
+  String get analysisEntryHint =>
+      'View disk usage and dependencies for the installed version';
+
+  @override
+  String get analysisFootprint => 'Estimated disk usage';
+
+  @override
+  String get analysisApplication => 'Application';
+
+  @override
+  String get analysisExtension => 'Extension';
 
   @override
   String get localFiles => 'Local data';

@@ -367,21 +367,17 @@ jobs:
           printf '%s' "$GPG_PASSPHRASE" > ~/.gnupg/rpm-gpg-passphrase
           chmod 600 ~/.gnupg/rpm-gpg-passphrase
           gpg --batch --list-secret-keys --keyid-format LONG "$GPG_KEY_ID"
-          # rpm -K verifies against the rpmdb keyring, so import the matching public key too.
-          gpg --batch --armor --export "$GPG_KEY_ID" > /tmp/rpm-signing-public-key.asc
-          rpm --import /tmp/rpm-signing-public-key.asc
+          rpm_db=$(mktemp -d "$RUNNER_TEMP/rpm-signing.XXXXXXXX")
+          printf 'RPM_SIGNING_DB=%s\n' "$rpm_db" >> "$GITHUB_ENV"
+          gpg --batch --armor --export "$GPG_KEY_ID" > "$rpm_db/public-key.asc"
+          test -s "$rpm_db/public-key.asc"
+          rpmkeys --dbpath "$rpm_db" --import "$rpm_db/public-key.asc"
           cat > ~/.rpmmacros <<EOF
-          %_signature gpg
-          %_gpg_name ${GPG_KEY_ID}
+          %_openpgp_sign gpg
+          %_openpgp_sign_id ${GPG_KEY_ID}
           %_gpg_path ${HOME}/.gnupg
-          %__gpg /usr/bin/gpg
           %_gpg_digest_algo sha256
-          %__gpg_sign_cmd %{__gpg} \
-            --batch --no-verbose --no-armor --no-secmem-warning \
-            --pinentry-mode loopback --passphrase-file %{_gpg_path}/rpm-gpg-passphrase \
-            %{?_gpg_digest_algo:--digest-algo %{_gpg_digest_algo}} \
-            --local-user "%{_gpg_name}" \
-            --detach-sign --sign --output %{__signature_filename} %{__plaintext_filename}
+          %_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback --passphrase-file %{shescape:%{_gpg_path}/rpm-gpg-passphrase}
           EOF
 
       - name: Sign release tarballs
@@ -419,7 +415,7 @@ jobs:
           for rpm in *.rpm; do
             if [[ -f "$rpm" ]]; then
               echo "Verifying $rpm..."
-              rpm -K "$rpm"
+              rpmkeys --dbpath "$RPM_SIGNING_DB" --define '_pkgverify_level signature' --checksig "$rpm"
             fi
           done
 

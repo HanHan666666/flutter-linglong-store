@@ -23,6 +23,7 @@ class A11yButton extends StatelessWidget {
     required this.semanticsLabel,
     this.semanticsValue,
     this.enabled = true,
+    this.wrapWithInkWell = true,
   });
 
   /// 让焦点、悬停和按压反馈贴合实际轮廓，避免圆角外出现矩形底色。
@@ -33,6 +34,12 @@ class A11yButton extends StatelessWidget {
   final String? semanticsValue;
   final bool enabled;
 
+  /// 是否在内部额外包裹 [InkWell]。
+  ///
+  /// 当 [child] 本身已是 Material 按钮（如 [FilledButton]、[OutlinedButton]）
+  /// 时应设为 false，避免生成双层 InkWell、重复 FocusNode 与多余动画控制器。
+  final bool wrapWithInkWell;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -40,11 +47,13 @@ class A11yButton extends StatelessWidget {
       label: semanticsLabel,
       value: semanticsValue,
       enabled: enabled,
-      child: InkWell(
-        customBorder: customBorder,
-        onTap: enabled ? onTap : null,
-        child: child,
-      ),
+      child: wrapWithInkWell
+          ? InkWell(
+              customBorder: customBorder,
+              onTap: enabled ? onTap : null,
+              child: child,
+            )
+          : child,
     );
   }
 }

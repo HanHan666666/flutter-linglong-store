@@ -192,6 +192,9 @@ class AppIcon extends StatelessWidget {
         fit: BoxFit.cover,
         memCacheWidth: effectiveMemCacheWidth,
         maxWidthDiskCache: effectiveDiskCacheWidth,
+        // 桌面端小图标禁用淡入淡出过渡，消除大量短命动画对象并提升滚动瞬显手感。
+        fadeInDuration: Duration.zero,
+        fadeOutDuration: Duration.zero,
         placeholder: (context, url) => _buildPlaceholder(context, bgColor!),
         errorWidget: (context, url, error) =>
             _buildErrorWidget(context, bgColor!),

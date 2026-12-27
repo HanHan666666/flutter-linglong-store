@@ -115,20 +115,20 @@ class _AppCardState extends State<AppCard> {
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
+      // 不向 A11yCard 重复传 onTap，由内层单层 InkWell 统一承接点击与圆角水波，
+      // 并以轻量 DecoratedBox 替代每卡常驻 AnimationController 的 AnimatedContainer。
       child: A11yCard(
         semanticsLabel: l10n.a11yAppCard(
           widget.name,
           '', // version 信息在卡片中不展示
           _resolveStatusText(l10n, widget.buttonState),
         ),
-        onTap: widget.onTap,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: widget.onTap,
             borderRadius: cardRadius,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 color: context.appColors.cardBackground,
                 borderRadius: cardRadius,
@@ -504,6 +504,7 @@ class _AppCardState extends State<AppCard> {
         semanticsLabel: semanticsLabel,
         onTap: _handlePrimaryPressed,
         enabled: isPrimaryEnabled,
+        wrapWithInkWell: false,
         child: SizedBox(
           height: 28,
           child: OutlinedButton(
@@ -528,6 +529,7 @@ class _AppCardState extends State<AppCard> {
       semanticsLabel: semanticsLabel,
       onTap: _handlePrimaryPressed,
       enabled: isPrimaryEnabled,
+      wrapWithInkWell: false,
       child: SizedBox(
         height: 28,
         child: FilledButton(

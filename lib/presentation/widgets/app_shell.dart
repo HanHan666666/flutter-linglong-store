@@ -357,18 +357,21 @@ class _PrimaryIndexedStack extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    // 使用 TickerMode + ExcludeFocus + IgnorePointer 完整隔离非激活页面
-    // 避免隐藏页面偷走焦点、动画 ticker 继续运行等问题
+    // 使用 TickerMode + ExcludeFocus + IgnorePointer + ExcludeSemantics 完整隔离
+    // 非激活页面，避免隐藏页面偷走焦点、Ticker 继续运行，或持续同步数千个 ATK 语义节点。
     return TickerMode(
       enabled: isActive,
       child: ExcludeFocus(
         excluding: !isActive,
         child: IgnorePointer(
           ignoring: !isActive,
-          child: ShellBranchVisibilityScope(
-            activeRoute: activeRoute,
-            currentRoute: route,
-            child: _buildPrimaryPage(route),
+          child: ExcludeSemantics(
+            excluding: !isActive,
+            child: ShellBranchVisibilityScope(
+              activeRoute: activeRoute,
+              currentRoute: route,
+              child: _buildPrimaryPage(route),
+            ),
           ),
         ),
       ),

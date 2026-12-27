@@ -152,6 +152,7 @@ class _InstallButtonState extends State<InstallButton> {
       semanticsLabel: semanticsLabel,
       onTap: widget.onPressed ?? () {},
       enabled: enabled && !widget.disabled,
+      wrapWithInkWell: false,
       child: ConstrainedBox(
         constraints: _getButtonConstraints(),
         child: SizedBox(
@@ -188,6 +189,7 @@ class _InstallButtonState extends State<InstallButton> {
       semanticsLabel: semanticsLabel,
       onTap: widget.onPressed ?? () {},
       enabled: enabled && !widget.disabled,
+      wrapWithInkWell: false,
       child: ConstrainedBox(
         constraints: _getButtonConstraints(),
         child: SizedBox(
@@ -227,6 +229,7 @@ class _InstallButtonState extends State<InstallButton> {
       semanticsLabel: semanticsLabel,
       onTap: widget.onPressed ?? () {},
       enabled: enabled && !widget.disabled,
+      wrapWithInkWell: false,
       child: ConstrainedBox(
         constraints: _getButtonConstraints(),
         child: SizedBox(

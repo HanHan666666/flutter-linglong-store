@@ -141,13 +141,18 @@ class ResponsiveAppGrid<T> extends ConsumerWidget {
             childAspectRatio: aspectRatio,
             mainAxisExtent: mainAxisExtent,
           ),
-          delegate: SliverChildBuilderDelegate((context, index) {
-            return _ResponsiveGridCell<T>(
-              item: items[index],
-              index: index,
-              itemBuilder: itemBuilder,
-            );
-          }, childCount: items.length),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              return _ResponsiveGridCell<T>(
+                item: items[index],
+                index: index,
+                itemBuilder: itemBuilder,
+              );
+            },
+            childCount: items.length,
+            // 网格卡片无内部保活状态，关闭自动 KeepAlive 包装减少每格节点开销。
+            addAutomaticKeepAlives: false,
+          ),
         );
       },
     );

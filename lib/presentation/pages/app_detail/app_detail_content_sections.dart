@@ -1,6 +1,6 @@
 /// 应用详情页的稳定内容区域。
 ///
-/// 该文件承载截图、描述、应用信息和加载错误展示，只接收 Domain 模型和回调，
+/// 该文件承载描述、应用信息和加载错误展示，只接收 Domain 模型和回调，
 /// 不读取 Riverpod，也不执行安装、卸载或网络副作用。
 library;
 
@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import '../../../core/config/theme.dart';
 import '../../../core/accessibility/accessibility.dart';
 import '../../../core/i18n/l10n/app_localizations.dart';
-import '../../../core/utils/format_utils.dart';
 import '../../../domain/models/app_detail.dart';
 import '../../../domain/models/installed_app.dart';
 import '../../widgets/app_detail_info_section.dart';
@@ -21,6 +20,7 @@ bool shouldShowDescriptionExpandButton({
   required TextStyle? style,
   required TextDirection textDirection,
   int maxLines = 3,
+  TextScaler textScaler = TextScaler.noScaling,
 }) {
   if (text.trim().isEmpty || maxWidth <= 0) {
     return false;
@@ -30,6 +30,7 @@ bool shouldShowDescriptionExpandButton({
     text: TextSpan(text: text, style: style),
     textDirection: textDirection,
     maxLines: maxLines,
+    textScaler: textScaler,
   );
   try {
     textPainter.layout(maxWidth: maxWidth);
@@ -37,119 +38,6 @@ bool shouldShowDescriptionExpandButton({
   } finally {
     // 立即释放底层原生 Skia Paragraph 资源，避免等待 Finalizer GC。
     textPainter.dispose();
-  }
-}
-
-/// 计算详情页截图缩略图解码宽度（物理像素）。
-int detailScreenshotThumbCacheWidth(double devicePixelRatio) =>
-    (280 * devicePixelRatio).toInt();
-
-/// 计算详情页截图缩略图解码高度（物理像素）。
-int detailScreenshotThumbCacheHeight(double devicePixelRatio) =>
-    (180 * devicePixelRatio).toInt();
-
-/// 退出详情页时精准淘汰截图缩略图缓存，保留列表应用图标缓存。
-void evictDetailScreenshotThumbnails(
-  Iterable<String> urls, {
-  required double devicePixelRatio,
-}) {
-  final cacheWidth = detailScreenshotThumbCacheWidth(devicePixelRatio);
-  final cacheHeight = detailScreenshotThumbCacheHeight(devicePixelRatio);
-  for (final url in urls) {
-    if (url.isEmpty) continue;
-    ResizeImage.resizeIfNeeded(
-      cacheWidth,
-      cacheHeight,
-      NetworkImage(url),
-    ).evict();
-  }
-}
-
-/// 展示应用截图横向列表。
-class AppDetailScreenshotsSection extends StatelessWidget {
-  /// 创建截图区域。
-  const AppDetailScreenshotsSection({
-    required this.screenshots,
-    required this.onOpenPreview,
-    super.key,
-  });
-
-  /// 详情接口返回的截图。
-  final List<AppScreenshot> screenshots;
-
-  /// 打开指定截图索引的灯箱回调。
-  final ValueChanged<int> onOpenPreview;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    if (screenshots.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Semantics(
-      label: l10n.a11yScreenshotArea,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Text(
-                l10n.screenShots,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: context.appFontWeight(FontWeight.w700),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 180,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                itemCount: screenshots.length,
-                itemBuilder: (context, index) {
-                  final screenshot = screenshots[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: GestureDetector(
-                      onTap: () => onOpenPreview(index),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          screenshot.url,
-                          width: 280,
-                          height: 180,
-                          fit: BoxFit.cover,
-                          cacheWidth: detailScreenshotThumbCacheWidth(
-                            MediaQuery.devicePixelRatioOf(context),
-                          ),
-                          cacheHeight: detailScreenshotThumbCacheHeight(
-                            MediaQuery.devicePixelRatioOf(context),
-                          ),
-                          errorBuilder: (_, _, _) => Container(
-                            width: 280,
-                            height: 180,
-                            color: Colors.grey[300],
-                            child: const Icon(
-                              Icons.image,
-                              size: 48,
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
 
@@ -180,13 +68,20 @@ class AppDetailDescriptionSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final rawDescription = detail?.detailDescription?.isNotEmpty == true
-        ? detail!.detailDescription!
-        : (detail?.description ?? app.description ?? l10n.noDescription);
-    final description = rawDescription.replaceAll(
-      RegExp(r'<br\s*/?>', caseSensitive: false),
-      '\n',
-    );
+    // 清理导入时尾部的换行，正文内部的段落仍然保留。
+    final description =
+        [detail?.detailDescription, detail?.description, app.description]
+            .whereType<String>()
+            .map(
+              (text) => text
+                  .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+                  .trim(),
+            )
+            .firstWhere(
+              (text) => text.isNotEmpty,
+              orElse: () => l10n.noDescription,
+            );
+    final bodyStyle = theme.textTheme.bodyMedium?.copyWith(height: 1.7);
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
@@ -195,7 +90,8 @@ class AppDetailDescriptionSection extends StatelessWidget {
           final shouldShowExpandButton = shouldShowDescriptionExpandButton(
             text: description,
             maxWidth: constraints.maxWidth,
-            style: theme.textTheme.bodyMedium,
+            style: bodyStyle,
+            textScaler: MediaQuery.textScalerOf(context),
             textDirection: Directionality.of(context),
           );
 
@@ -209,21 +105,13 @@ class AppDetailDescriptionSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              AnimatedCrossFade(
-                firstChild: Text(
-                  description,
-                  style: theme.textTheme.bodyMedium,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                secondChild: Text(
-                  description,
-                  style: theme.textTheme.bodyMedium,
-                ),
-                crossFadeState: isExpanded
-                    ? CrossFadeState.showSecond
-                    : CrossFadeState.showFirst,
-                duration: const Duration(milliseconds: 200),
+              Text(
+                description,
+                style: bodyStyle,
+                maxLines: isExpanded ? null : 3,
+                overflow: isExpanded
+                    ? TextOverflow.clip
+                    : TextOverflow.ellipsis,
               ),
               if (shouldShowExpandButton) ...[
                 const SizedBox(height: 8),
@@ -240,7 +128,7 @@ class AppDetailDescriptionSection extends StatelessWidget {
   }
 }
 
-/// 展示应用包信息、运行时、开发者和许可证。
+/// 展示应用包标识、仓库、运行时和许可证。
 class AppDetailMetadataSection extends StatelessWidget {
   /// 创建应用信息区域。
   const AppDetailMetadataSection({
@@ -261,66 +149,37 @@ class AppDetailMetadataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formattedAppSize = app.size == null
-        ? null
-        : FormatUtils.formatFileSizeValue(app.size);
+    // 版本、大小、分类、开发者与架构已在头部展示，技术字段保留完整标识。
+    final l10n = AppLocalizations.of(context)!;
     final entries = <AppDetailInfoEntry>[
       AppDetailInfoEntry(
-        label: AppLocalizations.of(context)!.packageName,
+        label: l10n.packageName,
         value: app.appId,
         span: AppDetailInfoSpan.full,
         isCopyable: true,
       ),
-      AppDetailInfoEntry(
-        label: AppLocalizations.of(context)!.version,
-        value: app.version,
-      ),
-      if (app.arch != null)
-        AppDetailInfoEntry(
-          label: AppLocalizations.of(context)!.architecture,
-          value: app.arch!,
-        ),
-      if (app.channel != null)
-        AppDetailInfoEntry(
-          label: AppLocalizations.of(context)!.channelLabel,
-          value: app.channel!,
-        ),
-      if (formattedAppSize != null)
-        AppDetailInfoEntry(
-          label: AppLocalizations.of(context)!.size,
-          value: formattedAppSize,
-        ),
-      if (app.kind != null)
-        AppDetailInfoEntry(
-          label: AppLocalizations.of(context)!.appType,
-          value: app.kind!,
-        ),
-      if (detail?.developerName != null)
-        AppDetailInfoEntry(
-          label: AppLocalizations.of(context)!.developer,
-          value: detail!.developerName!,
-        ),
-      if (detail?.categoryName != null)
-        AppDetailInfoEntry(
-          label: AppLocalizations.of(context)!.categoryLabel,
-          value: detail!.categoryName!,
-        ),
+      if (app.repoName?.isNotEmpty == true)
+        AppDetailInfoEntry(label: l10n.repoSource, value: app.repoName!),
+      if (app.channel?.isNotEmpty == true)
+        AppDetailInfoEntry(label: l10n.channelLabel, value: app.channel!),
+      if (app.kind?.isNotEmpty == true)
+        AppDetailInfoEntry(label: l10n.appType, value: app.kind!),
       if (app.runtime != null)
         AppDetailInfoEntry(
-          label: AppLocalizations.of(context)!.runtime,
+          label: l10n.runtime,
           value: app.runtime!,
           span: AppDetailInfoSpan.full,
           isCopyable: true,
         ),
       if (detail?.license != null)
         AppDetailInfoEntry(
-          label: AppLocalizations.of(context)!.license,
+          label: l10n.license,
           value: detail!.license!,
           span: AppDetailInfoSpan.full,
         ),
       if (detail?.homePage != null)
         AppDetailInfoEntry(
-          label: AppLocalizations.of(context)!.homepage,
+          label: l10n.homepage,
           value: detail!.homePage!,
           span: AppDetailInfoSpan.full,
         ),
@@ -332,7 +191,7 @@ class AppDetailMetadataSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context)!.appInfo,
+            l10n.appInfo,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: context.appFontWeight(FontWeight.w700),
             ),

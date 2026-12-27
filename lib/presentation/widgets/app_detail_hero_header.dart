@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../../core/accessibility/a11y_semantics.dart';
 import '../../core/config/theme.dart';
 import '../../core/i18n/l10n/app_localizations.dart';
+import '../../core/utils/format_utils.dart';
 import '../../domain/models/app_detail.dart';
 import '../../domain/models/installed_app.dart';
 import 'app_detail_secondary_actions.dart';
@@ -34,6 +35,8 @@ class AppDetailHeroHeader extends StatelessWidget {
     required this.onUninstall,
     required this.onShare,
     this.description,
+    this.category,
+    this.developer,
     this.tags = const [],
     this.onTagPressed,
     this.downloadSpeed,
@@ -63,6 +66,12 @@ class AppDetailHeroHeader extends StatelessWidget {
 
   /// 页面层提供的简短描述。
   final String? description;
+
+  /// 与版本、大小一起展示，帮助安装前判断应用用途和来源。
+  final String? category;
+
+  /// 开发者名称取自当前商店详情，缺失时不预留空列。
+  final String? developer;
 
   /// 页面层归一后的标签列表，保留 name + language 以支持标签搜索联动。
   final List<AppTag> tags;
@@ -106,7 +115,7 @@ class AppDetailHeroHeader extends StatelessWidget {
   static const double _infoActionSpacing = 24;
 
   /// 信息区至少保留可阅读宽度；应用名字号较大，允许继续使用两行省略。
-  static const double _minInfoWidth = 240;
+  static const double _minInfoWidth = 264;
 
   /// 覆盖 hero 主按钮的 184px 最大宽度，避免不同任务状态改变换行条件。
   static const double _minActionWidth = 184;
@@ -115,50 +124,41 @@ class AppDetailHeroHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Container(
-        key: const Key('app-detail-hero-header'),
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outlineVariant,
-          ),
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // 只计算常量空间预算，不测量整棵子树。字体缩放增加信息区预算，
-            // 操作区默认紧凑占位，悬浮展开时最多使用信息区之外的剩余空间。
-            final bodyFontSize =
-                Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14;
-            final infoScale =
-                MediaQuery.textScalerOf(context).scale(bodyFontSize) /
-                bodyFontSize;
-            final maxActionWidth =
-                constraints.maxWidth -
-                _iconSize -
-                _iconInfoSpacing -
-                _minInfoWidth * infoScale -
-                _infoActionSpacing;
-            final useWideLayout = maxActionWidth >= _minActionWidth;
-            final headerBody = useWideLayout
-                ? _buildWideLayout(context, maxActionWidth: maxActionWidth)
-                : _buildCompactLayout(context);
+      key: const Key('app-detail-hero-header'),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // 只计算常量空间预算，不测量整棵子树。字体缩放增加信息区预算，
+          // 操作区默认紧凑占位，悬浮展开时最多使用信息区之外的剩余空间。
+          final bodyFontSize =
+              Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14;
+          final infoScale =
+              MediaQuery.textScalerOf(context).scale(bodyFontSize) /
+              bodyFontSize;
+          final maxActionWidth =
+              constraints.maxWidth -
+              _iconSize -
+              _iconInfoSpacing -
+              _minInfoWidth * infoScale -
+              _infoActionSpacing;
+          final useWideLayout = maxActionWidth >= _minActionWidth;
+          final headerBody = useWideLayout
+              ? _buildWideLayout(context, maxActionWidth: maxActionWidth)
+              : _buildCompactLayout(context);
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                headerBody,
-                if (_hasStatusMessage) ...[
-                  const SizedBox(height: 16),
-                  _buildStatusBar(context),
-                ],
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              headerBody,
+              const SizedBox(height: 20),
+              _AppFacts(app: app, category: category, developer: developer),
+              if (_hasStatusMessage) ...[
+                const SizedBox(height: 16),
+                _buildStatusBar(context),
               ],
-            );
-          },
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -172,7 +172,7 @@ class AppDetailHeroHeader extends StatelessWidget {
     required double maxActionWidth,
   }) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         _buildIcon(),
         const SizedBox(width: _iconInfoSpacing),
@@ -226,8 +226,7 @@ class AppDetailHeroHeader extends StatelessWidget {
   /// 构建应用身份信息。
   Widget _buildInfo(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final trimmedDescription = description?.trim();
+    final trimmedDescription = (description ?? app.description)?.trim();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,7 +240,7 @@ class AppDetailHeroHeader extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         if (trimmedDescription != null && trimmedDescription.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             trimmedDescription,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -252,28 +251,16 @@ class AppDetailHeroHeader extends StatelessWidget {
           ),
         ],
         if (tags.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           _buildTags(context),
         ],
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 6,
-          children: [
-            _buildMetaText(context, '${l10n.version} ${app.version}'),
-            if (app.repoName?.isNotEmpty == true)
-              _buildMetaText(context, app.repoName!, emphasized: true),
-            if (app.arch?.isNotEmpty == true)
-              _buildMetaText(context, app.arch!),
-          ],
-        ),
       ],
     );
   }
 
   /// 构建应用标签。
   ///
-  /// 每个标签只在原有紧凑胶囊外增加点击与无障碍语义，不改变详情页既有尺寸和排版。
+  /// 标签背景使用 Material 绘制，确保鼠标和键盘反馈都沿胶囊轮廓显示。
   /// 点击时透传完整 name+language 身份，由页面层统一接入标签搜索路由。
   Widget _buildTags(BuildContext context) {
     final theme = Theme.of(context);
@@ -285,50 +272,31 @@ class AppDetailHeroHeader extends StatelessWidget {
       runSpacing: 6,
       children: tags
           .map(
-            (tag) => A11yButton(
-              semanticsLabel: l10n.a11ySearchByTag(tag.name),
-              enabled: canPress,
-              onTap: () => onTagPressed?.call(tag),
-              child: Container(
-                key: ValueKey('app-detail-tag-${tag.name}-${tag.language}'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  borderRadius: AppRadius.fullRadius,
-                ),
-                child: Text(
-                  tag.name,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onPrimaryContainer,
+            (tag) => Material(
+              color: theme.colorScheme.primaryContainer,
+              shape: const StadiumBorder(),
+              child: A11yButton(
+                customBorder: const StadiumBorder(),
+                semanticsLabel: l10n.a11ySearchByTag(tag.name),
+                enabled: canPress,
+                onTap: () => onTagPressed?.call(tag),
+                child: Container(
+                  key: ValueKey('app-detail-tag-${tag.name}-${tag.language}'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  child: Text(
+                    tag.name,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
                   ),
                 ),
               ),
             ),
           )
           .toList(growable: false),
-    );
-  }
-
-  /// 构建一条头部元信息。
-  Widget _buildMetaText(
-    BuildContext context,
-    String text, {
-    bool emphasized = false,
-  }) {
-    final theme = Theme.of(context);
-
-    return Text(
-      text,
-      style: theme.textTheme.bodyMedium?.copyWith(
-        color: emphasized
-            ? theme.colorScheme.primary
-            : theme.colorScheme.onSurfaceVariant,
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
     );
   }
 
@@ -354,14 +322,16 @@ class AppDetailHeroHeader extends StatelessWidget {
             size: ButtonSize.hero,
           ),
         ),
-        const SizedBox(height: 12),
-        AppDetailSecondaryActions(
-          isVisible: showInstalledActions,
-          alignment: alignEnd ? WrapAlignment.end : WrapAlignment.start,
-          onCreateShortcut: onCreateShortcut,
-          onUninstall: onUninstall,
-          onShare: onShare,
-        ),
+        if (showInstalledActions) ...[
+          const SizedBox(height: 8),
+          AppDetailSecondaryActions(
+            isVisible: showInstalledActions,
+            alignment: alignEnd ? WrapAlignment.end : WrapAlignment.start,
+            onCreateShortcut: onCreateShortcut,
+            onUninstall: onUninstall,
+            onShare: onShare,
+          ),
+        ],
       ],
     );
   }
@@ -514,6 +484,120 @@ class AppDetailHeroHeader extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 将安装前最常用的信息集中呈现，窄窗口和大字体下分行，避免截断版本号。
+class _AppFacts extends StatelessWidget {
+  const _AppFacts({
+    required this.app,
+    required this.category,
+    required this.developer,
+  });
+
+  /// 版本和体积跟随详情中的待安装包。
+  final InstalledApp app;
+
+  /// 分类和开发者均为仓库可选字段。
+  final String? category;
+  final String? developer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final size = FormatUtils.formatFileSizeValue(app.size);
+    final facts = <(IconData, String, String?)>[
+      (Icons.layers_outlined, l10n.version, app.version),
+      if (size != '--') (Icons.data_usage_rounded, l10n.size, size),
+      (Icons.grid_view_rounded, l10n.categoryLabel, category),
+      (Icons.person_outline_rounded, l10n.developer, developer),
+      (Icons.memory_rounded, l10n.architecture, app.arch),
+    ]..removeWhere((fact) => fact.$3?.trim().isNotEmpty != true);
+    if (facts.isEmpty) return const SizedBox.shrink();
+
+    return Material(
+      color: colors.surfaceContainerLow,
+      borderRadius: AppRadius.mdRadius,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // 按实际字号为一组数据留出空间，尾行也均分，不留下孤立的空格。
+            final capacity =
+                (constraints.maxWidth /
+                        MediaQuery.textScalerOf(context).scale(144))
+                    .floor()
+                    .clamp(1, facts.length);
+            final rows = (facts.length / capacity).ceil();
+            final columns = (facts.length / rows).ceil();
+            return Column(
+              children: [
+                for (var start = 0; start < facts.length; start += columns) ...[
+                  if (start > 0) const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      for (final (index, fact)
+                          in facts.skip(start).take(columns).indexed) ...[
+                        if (index > 0)
+                          SizedBox(
+                            height: 32,
+                            child: VerticalDivider(
+                              width: 1,
+                              color: colors.outlineVariant,
+                            ),
+                          ),
+                        Expanded(
+                          child: _fact(context, fact.$1, fact.$2, fact.$3!),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  /// 概览标题允许换行，数值沿各自列的中心线对齐。
+  Widget _fact(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value,
+  ) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ExcludeSemantics(child: Icon(icon, size: 16, color: muted)),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  label,
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleSmall,
+          ),
+        ],
       ),
     );
   }

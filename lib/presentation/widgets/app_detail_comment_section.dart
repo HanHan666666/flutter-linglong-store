@@ -113,9 +113,9 @@ class _AppDetailCommentSectionState extends State<AppDetailCommentSection> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: theme.colorScheme.outlineVariant),
+                    // 与应用概览使用同一层级，连续评论之间只保留间距。
+                    color: theme.colorScheme.surfaceContainerLow,
+                    borderRadius: AppRadius.mdRadius,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,16 +123,27 @@ class _AppDetailCommentSectionState extends State<AppDetailCommentSection> {
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: metaItems
-                            .map(
-                              (item) => Text(
-                                item,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          ExcludeSemantics(
+                            child: Icon(
+                              Icons.account_circle_outlined,
+                              size: 18,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          Text(
+                            anonymousLabel,
+                            style: theme.textTheme.labelLarge,
+                          ),
+                          for (final item in metaItems.skip(1))
+                            Text(
+                              item,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
-                            )
-                            .toList(),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 8),
                       Text(comment.remark, style: theme.textTheme.bodyMedium),

@@ -24,6 +24,8 @@ class AppDetailHeaderSection extends StatelessWidget {
     required this.downloadSpeed,
     required this.showInstalledActions,
     required this.description,
+    this.category,
+    this.developer,
     required this.tags,
     required this.statusMessage,
     required this.onTagPressed,
@@ -55,6 +57,10 @@ class AppDetailHeaderSection extends StatelessWidget {
 
   /// 详情接口提供的简短描述。
   final String? description;
+
+  /// 分类和开发者仅在商店详情加载完成后可用。
+  final String? category;
+  final String? developer;
 
   /// 保留 name 和 language 的应用标签。
   final List<AppTag> tags;
@@ -92,6 +98,8 @@ class AppDetailHeaderSection extends StatelessWidget {
           : null,
       showInstalledActions: showInstalledActions,
       description: description,
+      category: category,
+      developer: developer,
       tags: tags,
       onTagPressed: onTagPressed,
       statusMessage: statusMessage,

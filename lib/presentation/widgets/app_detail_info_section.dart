@@ -36,7 +36,10 @@ class AppDetailInfoSection extends StatelessWidget {
       builder: (context, constraints) {
         const spacing = 24.0;
         const runSpacing = 16.0;
-        final columnCount = _resolveColumnCount(constraints.maxWidth);
+        final columnCount = _resolveColumnCount(
+          constraints.maxWidth /
+              (MediaQuery.textScalerOf(context).scale(14) / 14),
+        );
         final compactWidth = columnCount == 1
             ? constraints.maxWidth
             : (constraints.maxWidth - spacing * (columnCount - 1)) /
@@ -78,19 +81,29 @@ class _AppDetailInfoItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelStyle = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]);
+    final theme = Theme.of(context);
+    final labelStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // 一个语言环境内保持值列起点一致。中文预留四个字，其余语言允许更长标签换行。
+    final language = Localizations.localeOf(context).languageCode;
+    final labelWidth =
+        MediaQuery.textScalerOf(context).scale(13) *
+        (language == 'zh' ? 4.2 : 7);
+
+    return Row(
       children: [
-        Text(entry.label, style: labelStyle),
-        const SizedBox(height: 6),
-        if (entry.isCopyable)
-          AppCopyableValue(value: entry.value)
-        else
-          Text(entry.value),
+        SizedBox(
+          width: labelWidth,
+          child: Text(entry.label, style: labelStyle),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: entry.isCopyable
+              ? AppCopyableValue(value: entry.value)
+              : Text(entry.value, style: theme.textTheme.bodyMedium),
+        ),
       ],
     );
   }

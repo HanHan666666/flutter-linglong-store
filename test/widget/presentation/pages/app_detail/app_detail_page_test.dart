@@ -23,6 +23,7 @@ import 'package:linglong_store/domain/models/installed_app.dart';
 import 'package:linglong_store/domain/models/running_app.dart';
 import 'package:linglong_store/domain/models/uninstall_result.dart';
 import 'package:linglong_store/presentation/pages/app_detail/app_detail_page.dart';
+import 'package:linglong_store/presentation/pages/app_detail/app_detail_screenshots_section.dart';
 import 'package:linglong_store/presentation/widgets/install_to_download_flyout.dart';
 
 Finder _filledButtonWithText(String text) {
@@ -36,6 +37,117 @@ void main() {
   setUpAll(() async {
     await AppLogger.init();
   });
+
+  testWidgets('首屏只展示一次应用名和关键字段，滚动后导航栏接替大标题', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(944, 440));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final state = _detailState(versions: const []);
+    await tester.pumpWidget(
+      _buildTestApp(
+        appId: state.app!.appId,
+        detailState: state.copyWith(
+          app: state.app!.copyWith(size: '52428800', repoName: 'stable'),
+          appDetail: state.appDetail!.copyWith(
+            categoryName: '系统工具',
+            developerName: '示例开发者',
+            detailDescription: '说明<br><br>',
+          ),
+        ),
+        installedApps: const [],
+        uninstallService: _RecordingUninstallService(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Demo'), findsOneWidget);
+    expect(find.text('应用详情'), findsOneWidget);
+    expect(find.text('屏幕截图'), findsNothing);
+    expect(find.text('说明'), findsOneWidget);
+    for (final value in ['2.0.0', '50.00 MB', '系统工具', '示例开发者', 'x86_64']) {
+      expect(find.text(value), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(value)).dy,
+        lessThan(tester.getTopLeft(find.text('应用介绍')).dy),
+      );
+    }
+    expect(
+      tester.getTopLeft(find.text('stable')).dx,
+      closeTo(tester.getTopLeft(find.text(state.app!.appId)).dx, 0.1),
+    );
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -180),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Demo')),
+      findsOneWidget,
+    );
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 300),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('应用详情'), findsOneWidget);
+  });
+
+  for (final rtl in [false, true]) {
+    testWidgets('截图随窗口从三列变两列，翻页和键盘预览保留原始索引 RTL=$rtl', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      int? selected;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(rtl ? 'ar' : 'zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: AppDetailScreenshotsSection(
+              screenshots: [
+                for (var i = 0; i < 3; i++)
+                  dm.AppScreenshot(url: 'https://example.invalid/$i'),
+              ],
+              onOpenPreview: (index) => selected = index,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Finder thumbnail(int index) =>
+          find.byKey(ValueKey('app-detail-screenshot-$index'));
+      final first = tester.getRect(thumbnail(0));
+      final last = tester.getRect(thumbnail(2));
+      expect(first.width, closeTo((1280 - 32 - 28) / 3, 0.1));
+      expect(rtl ? last.left : first.left, closeTo(16, 0.1));
+      expect(rtl ? first.right : last.right, closeTo(1264, 0.1));
+      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+
+      await tester.binding.setSurfaceSize(const Size(680, 640));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+      await tester.pumpAndSettle();
+      final visible = tester.getRect(thumbnail(2));
+      expect(rtl ? visible.left : visible.right, closeTo(rtl ? 16 : 664, 0.1));
+      // 将焦点交给实际 InkWell，确保 Enter 与点击都可打开灯箱。
+      final focus = find.descendant(
+        of: thumbnail(2),
+        matching: find.byType(Focus),
+      );
+      Focus.of(
+        tester.element(
+          find.descendant(of: focus, matching: find.byType(SizedBox)).last,
+        ),
+      ).requestFocus();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(selected, 2);
+      await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(thumbnail(0));
+      expect(selected, 0);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   group('AppDetailPage version actions', () {
     testWidgets('runtime info row exposes copy action', (tester) async {

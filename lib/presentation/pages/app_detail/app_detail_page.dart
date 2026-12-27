@@ -27,6 +27,7 @@ import 'app_detail_content_sections.dart';
 import 'app_detail_header_section.dart';
 import 'app_detail_page_actions.dart';
 import 'app_detail_page_logic.dart';
+import 'app_detail_screenshots_section.dart';
 import 'app_detail_version_section.dart';
 
 export 'app_detail_content_sections.dart'
@@ -49,6 +50,9 @@ class AppDetailPage extends ConsumerStatefulWidget {
 
 class _AppDetailPageState extends ConsumerState<AppDetailPage> {
   String? _selectedCommentVersion;
+
+  /// 只在大标题滚出视口时切换导航标题，避免滚动帧触发整页重建。
+  final _showAppName = ValueNotifier(false);
   final GlobalKey _installSourceKey = GlobalKey(
     debugLabel: 'app-detail-install-source',
   );
@@ -76,6 +80,7 @@ class _AppDetailPageState extends ConsumerState<AppDetailPage> {
 
   @override
   void dispose() {
+    _showAppName.dispose();
     if (_loadedScreenshotUrls.isNotEmpty) {
       evictDetailScreenshotThumbnails(
         _loadedScreenshotUrls,
@@ -164,9 +169,22 @@ class _AppDetailPageState extends ConsumerState<AppDetailPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Semantics(
-          label: l10n.a11yAppDetailPage,
-          child: Text(detailState.app?.name ?? l10n.appDetailTitle),
+        toolbarHeight: 48,
+        titleSpacing: Navigator.canPop(context) ? 4 : 24,
+        scrolledUnderElevation: 0,
+        title: ValueListenableBuilder<bool>(
+          valueListenable: _showAppName,
+          builder: (context, showName, _) => Semantics(
+            label: l10n.a11yAppDetailPage,
+            child: Text(
+              showName
+                  ? detailState.app?.name ?? l10n.appDetailTitle
+                  : l10n.appDetailTitle,
+              style: Theme.of(context).textTheme.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ),
       ),
       body: _buildBody(
@@ -223,37 +241,40 @@ class _AppDetailPageState extends ConsumerState<AppDetailPage> {
       fallbackVersion: app.version,
     );
 
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppDetailHeaderSection(
-            app: app,
-            installSourceKey: _installSourceKey,
-            buttonState: buttonState,
-            installTask: installTask,
-            downloadSpeed: downloadSpeed,
-            showInstalledActions: hasInstalledInstance,
-            description: detailState.appDetail?.description,
-            tags: detailState.appDetail?.tags ?? const [],
-            statusMessage: installTaskStatusMessage,
-            onTagPressed: context.goToTagSearch,
-            onPrimaryPressed: () {
-              _actions.handlePrimaryAction(
-                context,
-                app: app,
-                buttonState: buttonState,
-                installSourceKey: _installSourceKey,
-              );
-            },
-            onCancel: () => _actions.cancelInstall(app),
-            onCreateShortcut: () => _actions.createShortcut(context, app),
-            onUninstall: () {
-              _actions.showHeaderUninstallDialog(context, app);
-            },
-            onShare: () => _actions.shareApp(context, app),
-          ),
-          const Divider(height: 1),
+    // 限制超宽窗口的阅读行长，各区域和细分隔线共用内容边距。
+    const separator = Divider(height: 1, indent: 16, endIndent: 16);
+    final contents = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppDetailHeaderSection(
+          app: app,
+          installSourceKey: _installSourceKey,
+          buttonState: buttonState,
+          installTask: installTask,
+          downloadSpeed: downloadSpeed,
+          showInstalledActions: hasInstalledInstance,
+          description: detailState.appDetail?.description,
+          category: detailState.appDetail?.categoryName,
+          developer: detailState.appDetail?.developerName,
+          tags: detailState.appDetail?.tags ?? const [],
+          statusMessage: installTaskStatusMessage,
+          onTagPressed: context.goToTagSearch,
+          onPrimaryPressed: () {
+            _actions.handlePrimaryAction(
+              context,
+              app: app,
+              buttonState: buttonState,
+              installSourceKey: _installSourceKey,
+            );
+          },
+          onCancel: () => _actions.cancelInstall(app),
+          onCreateShortcut: () => _actions.createShortcut(context, app),
+          onUninstall: () {
+            _actions.showHeaderUninstallDialog(context, app);
+          },
+          onShare: () => _actions.shareApp(context, app),
+        ),
+        if (detailState.screenshots.isNotEmpty) ...[
           AppDetailScreenshotsSection(
             screenshots: detailState.screenshots,
             onOpenPreview: (initialIndex) {
@@ -264,107 +285,124 @@ class _AppDetailPageState extends ConsumerState<AppDetailPage> {
               );
             },
           ),
-          const Divider(height: 1),
-          AppDetailDescriptionSection(
-            app: app,
-            detail: detailState.appDetail,
-            isExpanded: detailState.isDescriptionExpanded,
-            onToggleExpanded: () {
-              ref
-                  .read(appDetailProvider(widget.appId).notifier)
-                  .toggleDescription();
-            },
-          ),
-          const Divider(height: 1),
-          AppDetailMetadataSection(
-            app: app,
-            detail: detailState.appDetail,
-            // 查询时从本地安装列表取全部真实版本，不复用远端详情身份。
-            onShowAnalysis:
-                hasInstalledInstance &&
-                    ref
-                        .watch(linglongCliCapabilitiesProvider)
-                        .supportsDiskAnalysis
-                ? () {
-                    final localApps = ref
-                        .read(installedAppsProvider)
-                        .apps
-                        .where((installed) => installed.appId == app.appId)
-                        .toList();
-                    if (localApps.isNotEmpty) {
-                      // 图标沿用详情页缓存，版本与查询标识始终来自本地列表。
-                      showLinglongAppAnalysisDialog(
-                        context,
-                        localApps,
-                        iconUrl: app.icon,
-                      );
-                    }
+          separator,
+        ],
+        AppDetailDescriptionSection(
+          app: app,
+          detail: detailState.appDetail,
+          isExpanded: detailState.isDescriptionExpanded,
+          onToggleExpanded: () {
+            ref
+                .read(appDetailProvider(widget.appId).notifier)
+                .toggleDescription();
+          },
+        ),
+        separator,
+        AppDetailMetadataSection(
+          app: app,
+          detail: detailState.appDetail,
+          // 查询时从本地安装列表取全部真实版本，不复用远端详情身份。
+          onShowAnalysis:
+              hasInstalledInstance &&
+                  ref
+                      .watch(linglongCliCapabilitiesProvider)
+                      .supportsDiskAnalysis
+              ? () {
+                  final localApps = ref
+                      .read(installedAppsProvider)
+                      .apps
+                      .where((installed) => installed.appId == app.appId)
+                      .toList();
+                  if (localApps.isNotEmpty) {
+                    // 图标沿用详情页缓存，版本与查询标识始终来自本地列表。
+                    showLinglongAppAnalysisDialog(
+                      context,
+                      localApps,
+                      iconUrl: app.icon,
+                    );
                   }
-                : null,
+                }
+              : null,
+        ),
+        separator,
+        AppDetailCommentsPanel(
+          comments: detailState.comments,
+          versionOptions: commentVersionOptions,
+          selectedVersion: selectedCommentVersion,
+          isLoading: detailState.isLoadingComments,
+          canSubmitComment: hasInstalledInstance,
+          errorMessage: detailState.commentsError,
+          onVersionChanged: (value) {
+            setState(() {
+              _selectedCommentVersion = value;
+            });
+          },
+          onRetry: () {
+            ref.read(appDetailProvider(widget.appId).notifier).retryComments();
+          },
+          onSubmit: (remark, version) => _actions.submitComment(
+            context,
+            appId: widget.appId,
+            remark: remark,
+            version: version,
           ),
-          const Divider(height: 1),
-          AppDetailCommentsPanel(
-            comments: detailState.comments,
-            versionOptions: commentVersionOptions,
-            selectedVersion: selectedCommentVersion,
-            isLoading: detailState.isLoadingComments,
-            canSubmitComment: hasInstalledInstance,
-            errorMessage: detailState.commentsError,
-            onVersionChanged: (value) {
-              setState(() {
-                _selectedCommentVersion = value;
-              });
-            },
-            onRetry: () {
-              ref
-                  .read(appDetailProvider(widget.appId).notifier)
-                  .retryComments();
-            },
-            onSubmit: (remark, version) => _actions.submitComment(
+        ),
+        separator,
+        AppDetailVersionSection(
+          app: app,
+          versions: detailState.versions,
+          isLoading: detailState.isLoadingVersions,
+          errorMessage: detailState.versionsError,
+          isExpanded: detailState.isVersionListExpanded,
+          activeTasksForApp: activeTasksForApp,
+          installedVersions: installedVersions,
+          onToggleExpanded: () {
+            ref
+                .read(appDetailProvider(widget.appId).notifier)
+                .toggleVersionList();
+          },
+          onRetry: () {
+            ref.read(appDetailProvider(widget.appId).notifier).retryVersions();
+          },
+          onInstallVersion: (version) {
+            _actions.installVersion(
               context,
-              appId: widget.appId,
-              remark: remark,
+              app: app,
               version: version,
+              installSourceKey: _installSourceKey,
+            );
+          },
+          onUninstallVersion: (version) {
+            _actions.uninstallVersion(
+              context,
+              currentApp: app,
+              detail: detailState.appDetail,
+              version: version,
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+    return NotificationListener<ScrollUpdateNotification>(
+      onNotification: (notification) {
+        if (notification.depth == 0 &&
+            notification.metrics.axis == Axis.vertical) {
+          _showAppName.value = notification.metrics.pixels > 64;
+        }
+        return false;
+      },
+      child: SingleChildScrollView(
+        child: Align(
+          alignment: AlignmentDirectional.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1328),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: contents,
             ),
           ),
-          const Divider(height: 1),
-          AppDetailVersionSection(
-            app: app,
-            versions: detailState.versions,
-            isLoading: detailState.isLoadingVersions,
-            errorMessage: detailState.versionsError,
-            isExpanded: detailState.isVersionListExpanded,
-            activeTasksForApp: activeTasksForApp,
-            installedVersions: installedVersions,
-            onToggleExpanded: () {
-              ref
-                  .read(appDetailProvider(widget.appId).notifier)
-                  .toggleVersionList();
-            },
-            onRetry: () {
-              ref
-                  .read(appDetailProvider(widget.appId).notifier)
-                  .retryVersions();
-            },
-            onInstallVersion: (version) {
-              _actions.installVersion(
-                context,
-                app: app,
-                version: version,
-                installSourceKey: _installSourceKey,
-              );
-            },
-            onUninstallVersion: (version) {
-              _actions.uninstallVersion(
-                context,
-                currentApp: app,
-                detail: detailState.appDetail,
-                version: version,
-              );
-            },
-          ),
-          const SizedBox(height: 24),
-        ],
+        ),
       ),
     );
   }

@@ -183,13 +183,17 @@ void _expectPrimaryBesideIcon(WidgetTester tester, {bool rtl = false}) {
   final primary = tester.getRect(
     find.byKey(const Key('app-detail-hero-primary-action')),
   );
-  expect(primary.top, closeTo(icon.top, 0.1));
+  // 单个安装按钮或整组已安装操作都以大图标的中心线为轴。
+  final panel = tester.getRect(
+    find.byKey(const Key('app-detail-hero-action-panel')),
+  );
+  expect(panel.center.dy, closeTo(icon.center.dy, 0.1));
   if (rtl) {
     expect(primary.right, lessThan(icon.left));
-    expect(primary.left, closeTo(header.left + 21, 0.1));
+    expect(primary.left, closeTo(header.left + 16, 0.1));
   } else {
     expect(primary.left, greaterThan(icon.right));
-    expect(primary.right, closeTo(header.right - 21, 0.1));
+    expect(primary.right, closeTo(header.right - 16, 0.1));
   }
 }
 

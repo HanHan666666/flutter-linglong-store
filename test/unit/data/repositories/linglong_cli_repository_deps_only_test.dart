@@ -9,7 +9,6 @@ import 'package:linglong_store/core/platform/privileged_helper/privileged_helper
 import 'package:linglong_store/core/platform/privileged_helper/privileged_helper_protocol.dart';
 import 'package:linglong_store/data/repositories/linglong_cli_repository_impl.dart';
 import 'package:linglong_store/domain/models/install_progress.dart';
-import 'package:linglong_store/domain/models/install_task.dart';
 import 'package:linglong_store/domain/models/linglong_cli_capabilities.dart';
 
 void main() {

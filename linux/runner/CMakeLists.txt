@@ -23,6 +23,8 @@ add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
   "system_notification_channel.cc"
+  "app_data.cc"
+  "app_data_channel.cc"
   "system_accent_color_channel.cc"
   "system_accent_color_portal.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
@@ -153,4 +155,22 @@ if(LINGLONG_BUILD_ACCENT_COLOR_TESTS)
   target_compile_options(linglong_store_accent_color_tests PRIVATE -Wall -Werror)
   target_link_libraries(linglong_store_accent_color_tests
                         PRIVATE PkgConfig::ACCENT_COLOR_GLIB)
+endif()
+
+# --- 应用私有数据隔离单测：默认不构建，由脚本显式开启 ---
+# 只编译 app_data.cc（纯 POSIX + GLib，禁止依赖 flutter/GTK），
+# 使用隔离临时家目录验证路径安全边界与回收站原子语义。
+option(LINGLONG_BUILD_APP_DATA_TESTS
+       "Build app private data isolation unit tests" OFF)
+if(LINGLONG_BUILD_APP_DATA_TESTS)
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(APP_DATA_GLIB REQUIRED IMPORTED_TARGET glib-2.0)
+  add_executable(linglong_store_app_data_tests
+    app_data.cc
+    app_data_tests.cc
+  )
+  target_compile_features(linglong_store_app_data_tests PUBLIC cxx_std_17)
+  target_compile_options(linglong_store_app_data_tests PRIVATE -Wall -Werror)
+  target_link_libraries(linglong_store_app_data_tests
+                        PRIVATE PkgConfig::APP_DATA_GLIB)
 endif()

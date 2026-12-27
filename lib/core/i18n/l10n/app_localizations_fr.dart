@@ -2839,6 +2839,78 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get localFiles => 'Données locales';
+
+  @override
+  String get localCache => 'Cache de l’application';
+
+  @override
+  String get localPrefs => 'Préférences';
+
+  @override
+  String get localState => 'État enregistré';
+
+  @override
+  String get localContent => 'Données de l’application';
+
+  @override
+  String get localHistory => 'Données des applications désinstallées';
+
+  @override
+  String get localEmpty => 'Aucune donnée privée à nettoyer en toute sécurité';
+
+  @override
+  String get localKeep => 'Les données locales sont conservées par défaut.';
+
+  @override
+  String get localSelect => 'Sélectionnez les éléments à mettre à la corbeille';
+
+  @override
+  String get localPrivateWarning =>
+      'La sélection peut inclure des identifiants, des fichiers personnels ou des conversations.';
+
+  @override
+  String get localTrash => 'Mettre à la corbeille';
+
+  @override
+  String get localUninstall => 'Désinstaller et nettoyer';
+
+  @override
+  String get localForce => 'Forcer l’arrêt, désinstaller et nettoyer';
+
+  @override
+  String get localMoved =>
+      'Éléments mis à la corbeille. Videz-la pour libérer de l’espace.';
+
+  @override
+  String get localPartial =>
+      'Certains éléments ont été mis à la corbeille. Les autres sont conservés.';
+
+  @override
+  String get localRetained => 'Données conservées. Actualisez et réessayez.';
+
+  @override
+  String get localBusy =>
+      'Application en cours ou installation modifiée. Données conservées.';
+
+  @override
+  String get localVersions =>
+      'Les données partagées sont conservées pour les autres versions.';
+
+  @override
+  String get localUnavailable =>
+      'Vérification des données locales indisponible';
+
+  @override
+  String get localClosed =>
+      'Fermez l’application. Seul son cache privé peut être vidé tant qu’elle est installée.';
+
+  @override
+  String localAsk(String name) {
+    return 'Désinstaller $name ?';
+  }
+
+  @override
   String get upgradeDepsOnly => 'Mettre à jour uniquement les dépendances';
 
   @override

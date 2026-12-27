@@ -1739,6 +1739,34 @@
       }
     }
   },
+  "localFiles": "本地数据",
+  "localCache": "应用缓存",
+  "localPrefs": "偏好设置",
+  "localState": "使用记录",
+  "localContent": "应用数据",
+  "localHistory": "已卸载应用的残留数据",
+  "localEmpty": "未发现可安全清理的私有数据",
+  "localKeep": "默认保留本地数据。",
+  "localSelect": "选择要移入回收站的项目",
+  "localPrivateWarning": "所选项目可能包含登录信息、个人文件或聊天记录。",
+  "localTrash": "移入回收站",
+  "localUninstall": "卸载并清理",
+  "localForce": "强制关闭、卸载并清理",
+  "localMoved": "所选数据已移入回收站。清空回收站后才会释放空间。",
+  "localPartial": "部分数据已移入回收站，其余已保留。",
+  "localRetained": "无法安全移入回收站，数据已保留。请刷新后重试。",
+  "localBusy": "应用仍在使用或安装状态已变化，数据已保留。",
+  "localVersions": "多个版本共用本地数据，已为其他版本保留。",
+  "localUnavailable": "暂时无法检查本地数据",
+  "localClosed": "请先关闭应用。已安装时仅可清理私有缓存。",
+  "localAsk": "卸载「{name}」？",
+  "@localAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "upgradeDepsOnly": "仅更新依赖",
   "upgradeAllDeps": "更新全部应用的依赖",
   "upgradeAllDepsConfirmTitle": "更新全部应用的依赖",

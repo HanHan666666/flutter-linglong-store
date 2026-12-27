@@ -2893,6 +2893,76 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get localFiles => 'البيانات المحلية';
+
+  @override
+  String get localCache => 'ذاكرة التطبيق المؤقتة';
+
+  @override
+  String get localPrefs => 'التفضيلات';
+
+  @override
+  String get localState => 'الحالة المحفوظة';
+
+  @override
+  String get localContent => 'بيانات التطبيق';
+
+  @override
+  String get localHistory => 'بيانات التطبيقات المزالة';
+
+  @override
+  String get localEmpty => 'لا توجد بيانات خاصة يمكن تنظيفها بأمان';
+
+  @override
+  String get localKeep => 'يتم الاحتفاظ بالبيانات المحلية تلقائيًا.';
+
+  @override
+  String get localSelect => 'اختر ما تريد نقله إلى المهملات';
+
+  @override
+  String get localPrivateWarning =>
+      'قد يشمل التحديد بيانات الدخول أو ملفات شخصية أو محادثات.';
+
+  @override
+  String get localTrash => 'نقل إلى المهملات';
+
+  @override
+  String get localUninstall => 'إزالة وتنظيف';
+
+  @override
+  String get localForce => 'فرض الإغلاق والإزالة والتنظيف';
+
+  @override
+  String get localMoved =>
+      'نُقلت البيانات إلى المهملات. أفرغ المهملات لتحرير المساحة.';
+
+  @override
+  String get localPartial => 'نُقل بعض العناصر إلى المهملات واحتُفظ بالباقي.';
+
+  @override
+  String get localRetained =>
+      'تم الاحتفاظ بالبيانات. حدّث القائمة وحاول مجددًا.';
+
+  @override
+  String get localBusy =>
+      'التطبيق قيد الاستخدام أو تغيّرت حالة التثبيت. تم الاحتفاظ بالبيانات.';
+
+  @override
+  String get localVersions => 'ستُحفظ البيانات المشتركة للإصدارات الأخرى.';
+
+  @override
+  String get localUnavailable => 'تعذّر فحص البيانات المحلية';
+
+  @override
+  String get localClosed =>
+      'أغلق التطبيق أولاً. يمكن تنظيف ذاكرته المؤقتة الخاصة فقط ما دام مثبّتًا.';
+
+  @override
+  String localAsk(String name) {
+    return 'إزالة ⁨$name⁩؟';
+  }
+
+  @override
   String get upgradeDepsOnly => 'تحديث التبعيات فقط';
 
   @override

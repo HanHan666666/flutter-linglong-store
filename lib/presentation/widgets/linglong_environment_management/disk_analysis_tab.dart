@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import '../app_data_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../application/providers/linglong_app_analysis_provider.dart';
@@ -317,6 +318,8 @@ class _DiskAnalysisTabState extends ConsumerState<DiskAnalysisTab> {
               ),
             if (appMode && _visible.isNotEmpty)
               const SliverToBoxAdapter(child: AppAllocationNotice()),
+            if (appMode)
+              SliverToBoxAdapter(child: AppDataEntry(app: widget.installedApp)),
           ],
         ),
       ),

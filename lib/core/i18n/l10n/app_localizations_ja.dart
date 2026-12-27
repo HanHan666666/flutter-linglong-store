@@ -2632,6 +2632,71 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get localFiles => 'ローカルデータ';
+
+  @override
+  String get localCache => 'アプリのキャッシュ';
+
+  @override
+  String get localPrefs => '環境設定';
+
+  @override
+  String get localState => '保存された状態';
+
+  @override
+  String get localContent => 'アプリデータ';
+
+  @override
+  String get localHistory => '削除したアプリのデータ';
+
+  @override
+  String get localEmpty => '安全に消去できる専用データはありません';
+
+  @override
+  String get localKeep => '既定ではローカルデータを残します。';
+
+  @override
+  String get localSelect => 'ゴミ箱に移す項目を選択';
+
+  @override
+  String get localPrivateWarning => 'ログイン情報、個人ファイル、チャット履歴が含まれる可能性があります。';
+
+  @override
+  String get localTrash => 'ゴミ箱に移す';
+
+  @override
+  String get localUninstall => 'アンインストールして消去';
+
+  @override
+  String get localForce => '強制終了し、アンインストールして消去';
+
+  @override
+  String get localMoved => 'ゴミ箱に移しました。空にすると容量が解放されます。';
+
+  @override
+  String get localPartial => '一部をゴミ箱に移し、残りは保持しました。';
+
+  @override
+  String get localRetained => 'データは保持されました。更新して再試行してください。';
+
+  @override
+  String get localBusy => '使用中またはインストール状態が変わったため、データを保持しました。';
+
+  @override
+  String get localVersions => '他のバージョンと共有するデータを保持します。';
+
+  @override
+  String get localUnavailable => 'ローカルデータを確認できません';
+
+  @override
+  String get localClosed => '先にアプリを終了してください。インストール中は専用キャッシュのみ消去できます。';
+
+  @override
+  String localAsk(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
   String get upgradeDepsOnly => '依存関係のみ更新';
 
   @override

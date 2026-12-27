@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../application/services/app_uninstall_service.dart';
-import '../../../core/i18n/l10n/app_localizations.dart';
-import '../../../core/utils/app_notification_helpers.dart';
-import '../../../domain/models/installed_app.dart';
-import '../../../domain/models/uninstall_result.dart';
-import '../widgets/confirm_dialog.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../application/providers/app_uninstall_provider.dart';
+import '../../application/services/app_uninstall_service.dart';
+import '../../core/i18n/l10n/app_localizations.dart';
+import '../../core/utils/app_notification_helpers.dart';
+import '../../domain/models/installed_app.dart';
+import '../../domain/models/uninstall_result.dart';
+import '../widgets/app_data_dialog.dart';
 import '../widgets/download_manager_dialog.dart';
 import '../widgets/uninstall_blocked_dialog.dart';
 
@@ -15,7 +17,7 @@ import '../widgets/uninstall_blocked_dialog.dart';
 /// 1. 检查活跃安装/更新任务 -> 显示拦截弹窗
 /// 2. 检查运行中实例 -> 显示对应的确认弹窗
 /// 3. 调用 [AppUninstallService.executeUninstall] 执行
-/// 4. 返回结果供调用方展示提示
+/// 4. 统一反馈卸载与回收结果
 class AppUninstallFlow {
   /// 执行完整卸载流程
   ///
@@ -29,12 +31,30 @@ class AppUninstallFlow {
   /// 返回 `true` 表示卸载成功，`false` 表示取消或失败。
   static Future<bool> run(
     BuildContext context,
-    InstalledApp app,
-    AppUninstallService service, {
+    InstalledApp app, {
     bool includeVersion = true,
   }) async {
     if (!context.mounted) return false;
 
+    // 卸载服务依赖自动释放的 Ref，弹窗确认及收尾期间须保持订阅。
+    final subscription = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).listen(appUninstallServiceProvider, (_, _) {});
+    try {
+      return await _run(context, app, subscription.read(), includeVersion);
+    } finally {
+      subscription.close();
+    }
+  }
+
+  /// 保留运行中强制关闭确认，清理只接在卸载成功分支。
+  static Future<bool> _run(
+    BuildContext context,
+    InstalledApp app,
+    AppUninstallService service,
+    bool includeVersion,
+  ) async {
     // 1. 检查活跃任务拦截
     final blockingTask = service.getActiveBlockingTask();
     if (blockingTask != null) {
@@ -56,30 +76,45 @@ class AppUninstallFlow {
       return false;
     }
 
-    // 2. 检查运行中实例
-    final runningInstances = service.getRunningInstances(app.appId);
-    final bool? confirmed;
-    if (runningInstances.isNotEmpty) {
-      confirmed = await ConfirmDialog.showUninstallRunning(
-        context,
-        appName: app.name,
-      );
-    } else {
-      confirmed = await ConfirmDialog.showUninstall(context, appName: app.name);
-    }
-
-    if (confirmed != true || !context.mounted) return false;
-
-    // 3. 执行卸载
-    final result = await service.executeUninstall(
-      app,
-      includeVersion: includeVersion,
+    final outcome = await showDialog<AppDataOutcome>(
+      context: context,
+      builder: (_) => AppDataDialog(
+        app: app,
+        running: service.getRunningInstances(app.appId).isNotEmpty,
+        uninstall: () async {
+          final task = service.getActiveBlockingTask();
+          if (task != null) {
+            return UninstallResultBlockedByInstall(task.$1, task.$2);
+          }
+          return service.executeUninstall(app, includeVersion: includeVersion);
+        },
+      ),
     );
-
-    // 4. 处理结果：成功返回 true；取消/拦截返回 false 且不提示；
-    //    kill 失败或卸载异常时向前端通知中心推送错误信息。
+    final result = outcome?.uninstall;
     if (result is UninstallResultSuccess) {
+      if (context.mounted) {
+        final message = AppLocalizations.of(
+          context,
+        )!.uninstallSuccess(app.name.isEmpty ? app.appId : app.name);
+        if (outcome?.cleanup case final cleanup?) {
+          notifyDataResult(context, cleanup, uninstalled: message);
+        } else {
+          showAppSuccess(context, message);
+        }
+      }
       return true;
+    }
+    if (result is UninstallResultBlockedByInstall && context.mounted) {
+      final action = await showUninstallBlockedDialog(
+        context,
+        activeTaskName: result.activeTaskName,
+        fallbackAppId: result.appId,
+      );
+      if (context.mounted &&
+          action == UninstallBlockedAction.openDownloadManager) {
+        await showDownloadManagerDialog(context);
+      }
+      return false;
     }
 
     if (result is UninstallResultKillFailed && context.mounted) {

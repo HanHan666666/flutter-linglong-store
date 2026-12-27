@@ -2718,6 +2718,76 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get localFiles => 'Local data';
+
+  @override
+  String get localCache => 'App cache';
+
+  @override
+  String get localPrefs => 'Preferences';
+
+  @override
+  String get localState => 'Saved state';
+
+  @override
+  String get localContent => 'App data';
+
+  @override
+  String get localHistory => 'Data from uninstalled apps';
+
+  @override
+  String get localEmpty => 'No private data eligible for cleanup';
+
+  @override
+  String get localKeep => 'Local data is kept by default.';
+
+  @override
+  String get localSelect => 'Select what to move to Trash';
+
+  @override
+  String get localPrivateWarning =>
+      'Selected items may include sign-ins, personal files or chats.';
+
+  @override
+  String get localTrash => 'Move to Trash';
+
+  @override
+  String get localUninstall => 'Uninstall and clean up';
+
+  @override
+  String get localForce => 'Force quit, uninstall and clean up';
+
+  @override
+  String get localMoved => 'Moved to Trash. Empty Trash to free up space.';
+
+  @override
+  String get localPartial =>
+      'Some items were moved to Trash. The rest were kept.';
+
+  @override
+  String get localRetained =>
+      'Data kept. Refresh and try moving it to Trash again.';
+
+  @override
+  String get localBusy => 'App in use or installation changed. Data kept.';
+
+  @override
+  String get localVersions =>
+      'Local data is shared and kept for other versions.';
+
+  @override
+  String get localUnavailable => 'Unable to check local data';
+
+  @override
+  String get localClosed =>
+      'Close the app first. Only its private cache can be cleared while installed.';
+
+  @override
+  String localAsk(String name) {
+    return 'Uninstall $name?';
+  }
+
+  @override
   String get upgradeDepsOnly => 'Update dependencies only';
 
   @override

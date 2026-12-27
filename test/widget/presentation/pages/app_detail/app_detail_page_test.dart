@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:linglong_store/application/providers/app_data_provider.dart';
 import 'package:linglong_store/application/providers/app_detail_provider.dart';
+import 'package:linglong_store/application/services/app_data_service.dart';
+import 'package:linglong_store/core/platform/app_data_gateway.dart';
+import 'package:linglong_store/domain/models/app_local_data.dart';
 import 'package:linglong_store/application/providers/app_uninstall_provider.dart';
 import 'package:linglong_store/application/providers/global_provider.dart';
 import 'package:linglong_store/application/providers/install_queue_provider.dart';
@@ -1198,6 +1202,14 @@ Widget _buildTestApp({
       updateAppsProvider.overrideWith(() => _StaticUpdateApps(updateAppsState)),
       installQueueProvider.overrideWith(() => effectiveInstallQueue),
       appUninstallServiceProvider.overrideWithValue(uninstallService),
+      appDataServiceProvider.overrideWithValue(
+        AppDataService(
+          gateway: const _EmptyAppDataGateway(),
+          readInstalled: () async => installedApps,
+          readRunning: () async => const <String>{},
+          hasTask: (_) => false,
+        ),
+      ),
       globalAppProvider.overrideWith(_ChineseGlobalApp.new),
     ],
     child: MaterialApp(
@@ -1372,4 +1384,15 @@ class _RecordingUninstallService extends AppUninstallService {
     executedIncludeVersion.add(includeVersion);
     return UninstallResultSuccess();
   }
+}
+
+/// 详情页测试用空私有数据网关，避免在测试环境触发原生 MethodChannel 挂起。
+class _EmptyAppDataGateway implements AppDataGateway {
+  const _EmptyAppDataGateway();
+
+  @override
+  Future<List<LocalDataItem>> scan(String? id) async => const [];
+
+  @override
+  Future<bool> trash(LocalDataItem item, bool installed) async => false;
 }

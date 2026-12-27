@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../application/providers/app_uninstall_provider.dart';
 import '../../../application/providers/application_card_state_provider.dart';
 import '../../../application/providers/installed_apps_provider.dart';
 import '../../../application/providers/running_process_provider.dart';
@@ -10,7 +9,6 @@ import '../../../core/config/shell_primary_route.dart';
 import '../../../core/config/shell_branch_visibility.dart';
 import '../../../core/config/theme.dart';
 import '../../../core/i18n/l10n/app_localizations.dart';
-import '../../../core/utils/app_notification_helpers.dart';
 import '../../../core/utils/version_compare.dart';
 import '../../../domain/models/installed_app.dart';
 import '../../helpers/app_uninstall_flow.dart';
@@ -116,16 +114,7 @@ class _MyAppsPageState extends ConsumerState<MyAppsPage>
 
   /// 卸载应用（使用统一的卸载流程）
   Future<void> _uninstallApp(InstalledApp app) async {
-    final service = ref.read(appUninstallServiceProvider);
-    final success = await AppUninstallFlow.run(context, app, service);
-    if (!mounted) return;
-
-    if (success) {
-      showAppSuccess(
-        context,
-        AppLocalizations.of(context)!.uninstallSuccess(app.name),
-      );
-    }
+    await AppUninstallFlow.run(context, app);
   }
 
   @override

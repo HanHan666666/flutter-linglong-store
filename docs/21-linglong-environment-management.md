@@ -347,6 +347,22 @@ WantedBy=multi-user.target
 - 执行迁移前二次确认。
 - 执行后展示结果、截断输出和日志目录入口。
 
+## 应用私有数据与卸载残留清理（#39）
+
+### 数据边界与安全约束
+
+- 仅允许以普通用户身份访问当前用户真实 `$HOME/.linglong/<appId>/{cache,config,state,data}` 四个明确私有目录，绝不使用 root 权限，不扫描宿主机 `~/.config` / `~/.cache` / `~/.local/share` 模糊匹配路径，也不触碰 `~/.linglong/<appId>/private` 与 `app.yaml`。
+- 原生 Linux 通道 `linglong_store/app_data`（`linux/runner/app_data.cc`、`linux/runner/app_data_channel.cc`）通过 `openat2(RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_XDEV)` 自顶向下打开目录描述符，只统计元数据大小与 SHA-256 变更指纹（`stamp`），不读取文件内容；遇到符号链接、硬链接、跨挂载点、其他用户归属或目录在预览后变更时一律拒绝清理。
+- 回收严格遵循 Freedesktop Trash 规范（`$XDG_DATA_HOME/Trash`，要求与家目录同卷），先独占写入 `.trashinfo` 并 `fsync`，再使用 `renameat2` 移入回收站；回收站不可用或跨卷失败时保留原文件，**严禁静默降级为永久删除**。
+- 已安装应用仅开放清理 `cache`，并通过 `renameat2(..., RENAME_EXCHANGE)` 原子交换出空 `cache` 目录，维持玲珑容器下次启动时的私有缓存挂载规则。
+- 执行清理前必须通过 `ll-cli` 实时复核安装列表（含底层服务 `includeBaseService: true`）、运行中实例与活跃安装队列，绝不信任 UI 乐观缓存；同一 `appId` 存在多个已安装版本时禁止清理共用数据。
+
+### 三个统一入口
+
+1. **卸载确认弹窗（`AppUninstallFlow` / `AppDataDialog`）**：默认保留本地数据，异步扫描不阻塞普通卸载；未发现有效私有数据时隐藏清理区域；勾选配置/使用记录/应用数据时展示个人数据风险提示；卸载失败或用户取消时绝不清理；卸载成功且部分/全部数据未能移入回收站时独立提示结果，不覆盖卸载成功反馈，并明确提示“清空回收站后才会释放空间”。
+2. **应用详情「空间与依赖」本地数据卡片（`AppDataEntry`）**：存在非空私有数据时以分组明细卡片展示各目录占用（与安装包估算占用分开统计），点击可打开缓存管理弹窗仅清理私有缓存。
+3. **玲珑环境管理「保存位置」历史残留入口（`StorageManagementTab`）**：按需枚举已不在当前安装列表、无运行实例且无活跃任务的遗留私有目录，支持逐项勾选移入回收站。
+
 ## 性能与响应
 
 - 权限修复、本地数据修复和保存位置迁移都可能耗时较长，必须异步执行。
@@ -375,4 +391,6 @@ WantedBy=multi-user.target
 /home/hao/Flutter/flutter-stable/bin/flutter test test/unit/application/providers/linglong_environment_management_provider_test.dart
 /home/hao/Flutter/flutter-stable/bin/flutter test test/widget/presentation/widgets/linglong_environment_management_dialog_test.dart
 /home/hao/Flutter/flutter-stable/bin/flutter test test/widget/presentation/pages/setting_page_test.dart
+./build/scripts/test-app-data.sh
+/home/hao/Flutter/flutter-stable/bin/flutter test test/unit/application/services/app_data_service_test.dart test/widget/app_data_dialog_test.dart
 ```

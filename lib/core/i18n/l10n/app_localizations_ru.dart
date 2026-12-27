@@ -2827,6 +2827,77 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get localFiles => 'Локальные данные';
+
+  @override
+  String get localCache => 'Кэш приложения';
+
+  @override
+  String get localPrefs => 'Настройки';
+
+  @override
+  String get localState => 'Сохранённое состояние';
+
+  @override
+  String get localContent => 'Данные приложения';
+
+  @override
+  String get localHistory => 'Данные удалённых приложений';
+
+  @override
+  String get localEmpty => 'Нет личных данных для безопасной очистки';
+
+  @override
+  String get localKeep => 'Локальные данные по умолчанию сохраняются.';
+
+  @override
+  String get localSelect => 'Выберите, что переместить в корзину';
+
+  @override
+  String get localPrivateWarning =>
+      'Могут быть выбраны данные входа, личные файлы или переписка.';
+
+  @override
+  String get localTrash => 'В корзину';
+
+  @override
+  String get localUninstall => 'Удалить и очистить';
+
+  @override
+  String get localForce => 'Завершить принудительно, удалить и очистить';
+
+  @override
+  String get localMoved =>
+      'Данные в корзине. Очистите её для освобождения места.';
+
+  @override
+  String get localPartial =>
+      'Часть данных перемещена в корзину, остальные сохранены.';
+
+  @override
+  String get localRetained =>
+      'Данные сохранены. Обновите список и повторите попытку.';
+
+  @override
+  String get localBusy =>
+      'Приложение занято или установка изменилась. Данные сохранены.';
+
+  @override
+  String get localVersions => 'Общие данные сохранятся для других версий.';
+
+  @override
+  String get localUnavailable => 'Не удалось проверить локальные данные';
+
+  @override
+  String get localClosed =>
+      'Закройте приложение. Пока оно установлено, можно очистить только его кэш.';
+
+  @override
+  String localAsk(String name) {
+    return 'Удалить «$name»?';
+  }
+
+  @override
   String get upgradeDepsOnly => 'Обновить только зависимости';
 
   @override

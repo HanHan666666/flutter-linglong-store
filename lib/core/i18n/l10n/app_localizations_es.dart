@@ -2753,6 +2753,78 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get localFiles => 'Datos locales';
+
+  @override
+  String get localCache => 'Caché de la aplicación';
+
+  @override
+  String get localPrefs => 'Preferencias';
+
+  @override
+  String get localState => 'Estado guardado';
+
+  @override
+  String get localContent => 'Datos de la aplicación';
+
+  @override
+  String get localHistory => 'Datos de aplicaciones desinstaladas';
+
+  @override
+  String get localEmpty =>
+      'No hay datos privados que se puedan limpiar de forma segura';
+
+  @override
+  String get localKeep => 'Se conservan los datos locales por defecto.';
+
+  @override
+  String get localSelect => 'Elige qué mover a la papelera';
+
+  @override
+  String get localPrivateWarning =>
+      'La selección puede incluir credenciales, archivos personales o chats.';
+
+  @override
+  String get localTrash => 'Mover a la papelera';
+
+  @override
+  String get localUninstall => 'Desinstalar y limpiar';
+
+  @override
+  String get localForce => 'Forzar cierre, desinstalar y limpiar';
+
+  @override
+  String get localMoved => 'En la papelera. Vacíala para liberar espacio.';
+
+  @override
+  String get localPartial =>
+      'Algunos elementos se movieron a la papelera. El resto se conservó.';
+
+  @override
+  String get localRetained =>
+      'Datos conservados. Actualiza y vuelve a intentarlo.';
+
+  @override
+  String get localBusy =>
+      'Aplicación en uso o instalación modificada. Datos conservados.';
+
+  @override
+  String get localVersions =>
+      'Se conservan los datos compartidos con otras versiones.';
+
+  @override
+  String get localUnavailable => 'No se pueden comprobar los datos locales';
+
+  @override
+  String get localClosed =>
+      'Cierra la aplicación. Solo puedes limpiar su caché privada mientras está instalada.';
+
+  @override
+  String localAsk(String name) {
+    return '¿Desinstalar $name?';
+  }
+
+  @override
   String get upgradeDepsOnly => 'Actualizar solo dependencias';
 
   @override

@@ -2590,6 +2590,71 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get localFiles => '本地数据';
+
+  @override
+  String get localCache => '应用缓存';
+
+  @override
+  String get localPrefs => '偏好设置';
+
+  @override
+  String get localState => '使用记录';
+
+  @override
+  String get localContent => '应用数据';
+
+  @override
+  String get localHistory => '已卸载应用的残留数据';
+
+  @override
+  String get localEmpty => '未发现可安全清理的私有数据';
+
+  @override
+  String get localKeep => '默认保留本地数据。';
+
+  @override
+  String get localSelect => '选择要移入回收站的项目';
+
+  @override
+  String get localPrivateWarning => '所选项目可能包含登录信息、个人文件或聊天记录。';
+
+  @override
+  String get localTrash => '移入回收站';
+
+  @override
+  String get localUninstall => '卸载并清理';
+
+  @override
+  String get localForce => '强制关闭、卸载并清理';
+
+  @override
+  String get localMoved => '所选数据已移入回收站。清空回收站后才会释放空间。';
+
+  @override
+  String get localPartial => '部分数据已移入回收站，其余已保留。';
+
+  @override
+  String get localRetained => '无法安全移入回收站，数据已保留。请刷新后重试。';
+
+  @override
+  String get localBusy => '应用仍在使用或安装状态已变化，数据已保留。';
+
+  @override
+  String get localVersions => '多个版本共用本地数据，已为其他版本保留。';
+
+  @override
+  String get localUnavailable => '暂时无法检查本地数据';
+
+  @override
+  String get localClosed => '请先关闭应用。已安装时仅可清理私有缓存。';
+
+  @override
+  String localAsk(String name) {
+    return '卸载「$name」？';
+  }
+
+  @override
   String get upgradeDepsOnly => '仅更新依赖';
 
   @override
@@ -5222,6 +5287,71 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String repairElapsedTime(String elapsed) {
     return '已執行 $elapsed';
+  }
+
+  @override
+  String get localFiles => '本機資料';
+
+  @override
+  String get localCache => '應用程式快取';
+
+  @override
+  String get localPrefs => '偏好設定';
+
+  @override
+  String get localState => '使用紀錄';
+
+  @override
+  String get localContent => '應用程式資料';
+
+  @override
+  String get localHistory => '已解除安裝的應用程式資料';
+
+  @override
+  String get localEmpty => '未找到能安全清理的私有資料';
+
+  @override
+  String get localKeep => '預設保留本機資料。';
+
+  @override
+  String get localSelect => '選取要移至垃圾桶的項目';
+
+  @override
+  String get localPrivateWarning => '所選項目可能包含登入資訊、個人檔案或聊天記錄。';
+
+  @override
+  String get localTrash => '移至垃圾桶';
+
+  @override
+  String get localUninstall => '解除安裝並清理';
+
+  @override
+  String get localForce => '強制關閉、解除安裝並清理';
+
+  @override
+  String get localMoved => '所選資料已移至垃圾桶。清空垃圾桶後才會釋放空間。';
+
+  @override
+  String get localPartial => '部分資料已移至垃圾桶，其餘已保留。';
+
+  @override
+  String get localRetained => '無法安全移至垃圾桶，資料已保留。請重新整理後再試。';
+
+  @override
+  String get localBusy => '應用程式仍在使用或安裝狀態已變更，資料已保留。';
+
+  @override
+  String get localVersions => '多個版本共用本機資料，將為其他版本保留。';
+
+  @override
+  String get localUnavailable => '暫時無法檢查本機資料';
+
+  @override
+  String get localClosed => '請先關閉應用程式。安裝期間只能清理私有快取。';
+
+  @override
+  String localAsk(String name) {
+    return '解除安裝「$name」？';
   }
 
   @override

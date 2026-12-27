@@ -4688,6 +4688,132 @@ abstract class AppLocalizations {
   /// **'已运行 {elapsed}'**
   String repairElapsedTime(String elapsed);
 
+  /// No description provided for @localFiles.
+  ///
+  /// In zh, this message translates to:
+  /// **'本地数据'**
+  String get localFiles;
+
+  /// No description provided for @localCache.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用缓存'**
+  String get localCache;
+
+  /// No description provided for @localPrefs.
+  ///
+  /// In zh, this message translates to:
+  /// **'偏好设置'**
+  String get localPrefs;
+
+  /// No description provided for @localState.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用记录'**
+  String get localState;
+
+  /// No description provided for @localContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用数据'**
+  String get localContent;
+
+  /// No description provided for @localHistory.
+  ///
+  /// In zh, this message translates to:
+  /// **'已卸载应用的残留数据'**
+  String get localHistory;
+
+  /// No description provided for @localEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'未发现可安全清理的私有数据'**
+  String get localEmpty;
+
+  /// No description provided for @localKeep.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认保留本地数据。'**
+  String get localKeep;
+
+  /// No description provided for @localSelect.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择要移入回收站的项目'**
+  String get localSelect;
+
+  /// No description provided for @localPrivateWarning.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选项目可能包含登录信息、个人文件或聊天记录。'**
+  String get localPrivateWarning;
+
+  /// No description provided for @localTrash.
+  ///
+  /// In zh, this message translates to:
+  /// **'移入回收站'**
+  String get localTrash;
+
+  /// No description provided for @localUninstall.
+  ///
+  /// In zh, this message translates to:
+  /// **'卸载并清理'**
+  String get localUninstall;
+
+  /// No description provided for @localForce.
+  ///
+  /// In zh, this message translates to:
+  /// **'强制关闭、卸载并清理'**
+  String get localForce;
+
+  /// No description provided for @localMoved.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选数据已移入回收站。清空回收站后才会释放空间。'**
+  String get localMoved;
+
+  /// No description provided for @localPartial.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分数据已移入回收站，其余已保留。'**
+  String get localPartial;
+
+  /// No description provided for @localRetained.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法安全移入回收站，数据已保留。请刷新后重试。'**
+  String get localRetained;
+
+  /// No description provided for @localBusy.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用仍在使用或安装状态已变化，数据已保留。'**
+  String get localBusy;
+
+  /// No description provided for @localVersions.
+  ///
+  /// In zh, this message translates to:
+  /// **'多个版本共用本地数据，已为其他版本保留。'**
+  String get localVersions;
+
+  /// No description provided for @localUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法检查本地数据'**
+  String get localUnavailable;
+
+  /// No description provided for @localClosed.
+  ///
+  /// In zh, this message translates to:
+  /// **'请先关闭应用。已安装时仅可清理私有缓存。'**
+  String get localClosed;
+
+  /// No description provided for @localAsk.
+  ///
+  /// In zh, this message translates to:
+  /// **'卸载「{name}」？'**
+  String localAsk(String name);
+
   /// No description provided for @upgradeDepsOnly.
   ///
   /// In zh, this message translates to:

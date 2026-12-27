@@ -2805,6 +2805,78 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get localFiles => 'Lokale Daten';
+
+  @override
+  String get localCache => 'App-Cache';
+
+  @override
+  String get localPrefs => 'Einstellungen';
+
+  @override
+  String get localState => 'Gespeicherter Zustand';
+
+  @override
+  String get localContent => 'App-Daten';
+
+  @override
+  String get localHistory => 'Daten deinstallierter Apps';
+
+  @override
+  String get localEmpty => 'Keine sicher entfernbaren privaten Daten';
+
+  @override
+  String get localKeep => 'Lokale Daten bleiben standardmäßig erhalten.';
+
+  @override
+  String get localSelect => 'Zum Verschieben in den Papierkorb auswählen';
+
+  @override
+  String get localPrivateWarning =>
+      'Die Auswahl kann Anmeldedaten, persönliche Dateien oder Chats enthalten.';
+
+  @override
+  String get localTrash => 'In den Papierkorb';
+
+  @override
+  String get localUninstall => 'Deinstallieren und bereinigen';
+
+  @override
+  String get localForce => 'Beenden erzwingen, deinstallieren und bereinigen';
+
+  @override
+  String get localMoved =>
+      'In den Papierkorb verschoben. Leere ihn, um Speicher freizugeben.';
+
+  @override
+  String get localPartial =>
+      'Einige Elemente wurden in den Papierkorb verschoben, der Rest blieb erhalten.';
+
+  @override
+  String get localRetained =>
+      'Daten behalten. Aktualisieren und erneut versuchen.';
+
+  @override
+  String get localBusy =>
+      'App in Gebrauch oder Installation geändert. Daten behalten.';
+
+  @override
+  String get localVersions =>
+      'Lokale Daten bleiben für andere Versionen erhalten.';
+
+  @override
+  String get localUnavailable => 'Lokale Daten nicht prüfbar';
+
+  @override
+  String get localClosed =>
+      'App zuerst schließen. Nur der private Cache kann geleert werden.';
+
+  @override
+  String localAsk(String name) {
+    return '$name deinstallieren?';
+  }
+
+  @override
   String get upgradeDepsOnly => 'Nur Abhängigkeiten aktualisieren';
 
   @override

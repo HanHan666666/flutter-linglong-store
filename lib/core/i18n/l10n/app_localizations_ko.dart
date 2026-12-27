@@ -2628,6 +2628,72 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get localFiles => '로컬 데이터';
+
+  @override
+  String get localCache => '앱 캐시';
+
+  @override
+  String get localPrefs => '환경 설정';
+
+  @override
+  String get localState => '저장된 상태';
+
+  @override
+  String get localContent => '앱 데이터';
+
+  @override
+  String get localHistory => '삭제한 앱의 데이터';
+
+  @override
+  String get localEmpty => '안전하게 정리할 전용 데이터가 없습니다';
+
+  @override
+  String get localKeep => '기본적으로 로컬 데이터를 유지합니다.';
+
+  @override
+  String get localSelect => '휴지통으로 이동할 항목 선택';
+
+  @override
+  String get localPrivateWarning =>
+      '선택 항목에 로그인 정보, 개인 파일 또는 대화 기록이 포함될 수 있습니다.';
+
+  @override
+  String get localTrash => '휴지통으로 이동';
+
+  @override
+  String get localUninstall => '삭제 및 정리';
+
+  @override
+  String get localForce => '강제 종료 후 삭제 및 정리';
+
+  @override
+  String get localMoved => '휴지통으로 이동했습니다. 휴지통을 비우면 공간이 확보됩니다.';
+
+  @override
+  String get localPartial => '일부만 휴지통으로 이동하고 나머지는 유지했습니다.';
+
+  @override
+  String get localRetained => '데이터를 유지했습니다. 새로 고침 후 다시 시도하세요.';
+
+  @override
+  String get localBusy => '사용 중이거나 설치 상태가 바뀌어 데이터를 유지했습니다.';
+
+  @override
+  String get localVersions => '다른 버전과 공유하는 데이터를 유지합니다.';
+
+  @override
+  String get localUnavailable => '로컬 데이터를 확인할 수 없습니다';
+
+  @override
+  String get localClosed => '앱을 먼저 닫으세요. 설치된 앱은 전용 캐시만 정리할 수 있습니다.';
+
+  @override
+  String localAsk(String name) {
+    return '$name 앱을 삭제할까요?';
+  }
+
+  @override
   String get upgradeDepsOnly => '의존성만 업데이트';
 
   @override

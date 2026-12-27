@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import '../app_data_dialog.dart';
 
 import '../../../application/providers/linglong_environment_management_provider.dart';
 import '../../../core/i18n/l10n/app_localizations.dart';
@@ -77,6 +78,7 @@ class StorageManagementTab extends StatelessWidget {
           icon: const Icon(Icons.drive_file_move_outline, size: 18),
           label: Text(l10n.envMoveStorageAction),
         ),
+        const AppDataEntry(),
         if (analysis?.runningAppCount case final count? when count > 0) ...[
           const SizedBox(height: 12),
           EnvironmentManagementInfoPanel(

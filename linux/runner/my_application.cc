@@ -14,6 +14,7 @@
 #include "flutter/generated_plugin_registrant.h"
 #include "system_accent_color_channel.h"
 #include "system_notification_channel.h"
+#include "app_data_channel.h"
 
 #ifdef FLUTTER_SDK_NEEDS_IMPELLER_SWITCH_DECLARATION
 // 龙芯 SDK 的引擎导出关闭接口却遗漏公开头文件声明；沿用 Flutter 3.47 的
@@ -28,6 +29,7 @@ struct _MyApplication {
   FlMethodChannel* native_theme_channel;
   FlMethodChannel* linux_renderer_channel;
   FlMethodChannel* system_notification_channel;
+  FlMethodChannel* app_data_channel;
   FlEventChannel* system_accent_color_channel;
   guint idle_trim_source_id;
 };
@@ -538,6 +540,7 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
   setup_native_theme_channel(self, view);
   setup_linux_renderer_channel(self, view);
+  self->app_data_channel = app_data_channel_new(view);
   self->system_notification_channel =
       system_notification_channel_new(view, application);
   // 系统强调色 EventChannel：只负责创建与释放，D-Bus 逻辑全部封装在
@@ -596,6 +599,7 @@ static void my_application_dispose(GObject* object) {
   g_clear_object(&self->native_theme_channel);
   g_clear_object(&self->linux_renderer_channel);
   g_clear_object(&self->system_notification_channel);
+  g_clear_object(&self->app_data_channel);
   g_clear_object(&self->system_accent_color_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }

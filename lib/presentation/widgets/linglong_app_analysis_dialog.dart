@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/providers/linglong_app_analysis_provider.dart';
+import '../../application/providers/app_data_provider.dart';
 import '../../core/accessibility/accessibility.dart';
 import '../../core/config/theme.dart';
 import '../../core/i18n/l10n/app_localizations.dart';
@@ -179,6 +180,7 @@ class _LinglongAppAnalysisDialogState
                           enabled: !busy,
                           onTap: () {
                             if (_tab == 0) {
+                              ref.invalidate(appDataPreviewProvider(app.appId));
                               ref
                                   .read(linglongDiskAnalysisProvider.notifier)
                                   .load(force: true);

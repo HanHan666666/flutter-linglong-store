@@ -12,7 +12,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../../application/providers/app_detail_provider.dart';
 import '../../../application/providers/application_dependency_providers.dart'
     show linglongCliRepositoryProvider;
-import '../../../application/providers/app_uninstall_provider.dart';
 import '../../../application/providers/global_provider.dart';
 import '../../../application/providers/installed_apps_provider.dart';
 import '../../../application/providers/install_queue_provider.dart';
@@ -413,19 +412,6 @@ class AppDetailPageActions {
     InstalledApp app, {
     bool includeVersion = true,
   }) async {
-    final service = ref.read(appUninstallServiceProvider);
-    final success = await AppUninstallFlow.run(
-      context,
-      app,
-      service,
-      includeVersion: includeVersion,
-    );
-    if (!context.mounted) return;
-    if (success) {
-      showAppSuccess(
-        context,
-        AppLocalizations.of(context)!.uninstallSuccess(app.name),
-      );
-    }
+    await AppUninstallFlow.run(context, app, includeVersion: includeVersion);
   }
 }

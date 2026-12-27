@@ -2,6 +2,9 @@
 
 #include <cstring>
 #include <string.h>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
@@ -26,6 +29,7 @@ struct _MyApplication {
   FlMethodChannel* linux_renderer_channel;
   FlMethodChannel* system_notification_channel;
   FlEventChannel* system_accent_color_channel;
+  guint idle_trim_source_id;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -47,8 +51,20 @@ constexpr char kRendererDecisionCpuFallback[] = "cpuFallback";
 constexpr char kRendererDecisionDefault[] = "default";
 constexpr char kRendererConfigDirectoryName[] = "startup";
 constexpr char kRendererConfigFileName[] = "renderer_preferences.ini";
-constexpr const char* kCpuVendorWhitelist[] = {"GenuineIntel", "AuthenticAMD"};
-constexpr const char* kCpuModelWhitelistHints[] = {"Intel", "AMD"};
+// 仅 Intel、AMD 与高通（Qualcomm）CPU 允许默认走 GPU 加速，其余 CPU
+// 统一自动回退到软件渲染，降低非主流 GPU/驱动栈下的黑屏和花屏风险。
+constexpr const char* kCpuVendorWhitelist[] = {"GenuineIntel", "AuthenticAMD",
+                                               "Qualcomm"};
+constexpr const char* kCpuModelWhitelistHints[] = {
+    "Intel", "AMD", "Qualcomm", "Snapdragon", "Oryon", "Kryo"};
+// ARM64 Linux /proc/cpuinfo 常缺省 vendor_id 与 model name，高通芯片通过
+// ARM 架构规范中的 CPU implementer 0x51 识别。
+constexpr const char* kCpuImplementerWhitelist[] = {"0x51"};
+// 限制 Mesa llvmpipe 软件光栅线程数，避免多核设备上按核数拉起 24+ 线程
+// 造成数 GB 虚拟地址与大量 glibc arena 碎片。
+constexpr char kLlvmpipeMaxThreads[] = "4";
+// 窗口最小化/隐藏后延迟触发 malloc_trim 的秒数，避免短时切换抖动。
+constexpr guint kIdleTrimDelaySeconds = 30;
 
 struct RendererStartupState {
   gboolean is_cpu_whitelisted = TRUE;
@@ -140,9 +156,17 @@ gboolean contains_ascii_case_insensitive(const gchar* haystack,
   return strstr(lowered_haystack, lowered_needle) != nullptr;
 }
 
-gboolean is_cpu_whitelisted(const gchar* vendor, const gchar* model) {
+gboolean is_cpu_whitelisted(const gchar* vendor, const gchar* model,
+                            const gchar* implementer) {
   for (const gchar* allowed_vendor : kCpuVendorWhitelist) {
     if (vendor != nullptr && g_strcmp0(vendor, allowed_vendor) == 0) {
+      return TRUE;
+    }
+  }
+
+  for (const gchar* allowed_implementer : kCpuImplementerWhitelist) {
+    if (implementer != nullptr &&
+        g_ascii_strcasecmp(implementer, allowed_implementer) == 0) {
       return TRUE;
     }
   }
@@ -151,6 +175,51 @@ gboolean is_cpu_whitelisted(const gchar* vendor, const gchar* model) {
     if (contains_ascii_case_insensitive(model, allowed_hint)) {
       return TRUE;
     }
+  }
+
+  return FALSE;
+}
+
+void configure_llvmpipe_thread_cap() {
+  const gchar* existing = g_getenv("LP_NUM_THREADS");
+  if (existing == nullptr || *existing == '\0') {
+    g_setenv("LP_NUM_THREADS", kLlvmpipeMaxThreads, FALSE);
+  }
+}
+
+void cancel_idle_memory_trim(MyApplication* self) {
+  if (self->idle_trim_source_id != 0) {
+    g_source_remove(self->idle_trim_source_id);
+    self->idle_trim_source_id = 0;
+  }
+}
+
+gboolean perform_idle_memory_trim_cb(gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  self->idle_trim_source_id = 0;
+#ifdef __GLIBC__
+  // 仅在窗口长时间最小化/隐藏后执行一次堆整理，把空闲页归还内核，
+  // 不干扰前台渲染与交互性能。
+  malloc_trim(0);
+#endif
+  return G_SOURCE_REMOVE;
+}
+
+gboolean on_window_state_event(GtkWidget* widget, GdkEventWindowState* event,
+                               gpointer user_data) {
+  (void)widget;
+  MyApplication* self = MY_APPLICATION(user_data);
+  const gboolean is_hidden =
+      (event->new_window_state &
+       (GDK_WINDOW_STATE_ICONIFIED | GDK_WINDOW_STATE_WITHDRAWN)) != 0;
+
+  if (is_hidden) {
+    if (self->idle_trim_source_id == 0) {
+      self->idle_trim_source_id = g_timeout_add_seconds(
+          kIdleTrimDelaySeconds, perform_idle_memory_trim_cb, self);
+    }
+  } else {
+    cancel_idle_memory_trim(self);
   }
 
   return FALSE;
@@ -204,12 +273,15 @@ gchar* read_renderer_preference() {
 
 void evaluate_renderer_startup_state() {
   reset_renderer_startup_state();
+  configure_llvmpipe_thread_cap();
 
   g_autofree gchar* cpuinfo = nullptr;
   gsize cpuinfo_length = 0;
   if (g_file_get_contents("/proc/cpuinfo", &cpuinfo, &cpuinfo_length,
                           nullptr)) {
     g_autofree gchar* vendor = extract_cpuinfo_value(cpuinfo, "vendor_id");
+    g_autofree gchar* implementer =
+        extract_cpuinfo_value(cpuinfo, "CPU implementer");
     g_autofree gchar* model = extract_cpuinfo_value(cpuinfo, "model name");
     if (model == nullptr) {
       model = extract_cpuinfo_value(cpuinfo, "Hardware");
@@ -219,8 +291,9 @@ void evaluate_renderer_startup_state() {
     }
 
     g_renderer_startup_state.is_cpu_whitelisted =
-        is_cpu_whitelisted(vendor, model);
-    set_state_string(&g_renderer_startup_state.cpu_vendor, vendor);
+        is_cpu_whitelisted(vendor, model, implementer);
+    set_state_string(&g_renderer_startup_state.cpu_vendor,
+                     vendor != nullptr ? vendor : implementer);
     set_state_string(&g_renderer_startup_state.cpu_model, model);
   } else {
     g_renderer_startup_state.is_cpu_whitelisted = FALSE;
@@ -425,6 +498,8 @@ static void my_application_activate(GApplication* application) {
   }
 
   gtk_window_set_default_size(window, 1280, 720);
+  g_signal_connect(window, "window-state-event",
+                   G_CALLBACK(on_window_state_event), self);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
 #ifdef FLUTTER_SDK_HAS_IMPELLER_SWITCH
@@ -437,6 +512,12 @@ static void my_application_activate(GApplication* application) {
   // 因此必须在 runner 中调用本 API 关闭；命令行/环境变量方式对发布包无效。
   // 龙芯 SDK 的引擎已导出此接口，旧头文件缺声明时由上方兼容声明补齐。
   fl_dart_project_set_enable_impeller(project, FALSE);
+#endif
+#ifdef FLUTTER_SDK_HAS_UI_THREAD_POLICY
+  // 将 UI Isolate 合并到 Platform 线程：减少 1 条常驻核心线程与独立 arena，
+  // 同时消除 GTK/Flutter Platform Channel 的跨线程消息拷贝与调度开销。
+  fl_dart_project_set_ui_thread_policy(
+      project, FL_UI_THREAD_POLICY_RUN_ON_PLATFORM_THREAD);
 #endif
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
@@ -510,6 +591,7 @@ static void my_application_shutdown(GApplication* application) {
 // Implements GObject::dispose.
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
+  cancel_idle_memory_trim(self);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   g_clear_object(&self->native_theme_channel);
   g_clear_object(&self->linux_renderer_channel);

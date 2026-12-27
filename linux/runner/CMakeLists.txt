@@ -114,6 +114,20 @@ else()
   message(STATUS "Flutter engine has no Impeller switch API; skipping Impeller disable call")
 endif()
 
+# 探测 Flutter 3.47+ 的 UI/Platform 线程合并 API；与 Impeller 探测一致，
+# 兼容缺少该导出符号的旧版龙芯 SDK。
+string(FIND "${FLUTTER_ENGINE_SYMBOLS}"
+    " fl_dart_project_set_ui_thread_policy" FLUTTER_UI_THREAD_POLICY_SYMBOL_INDEX)
+file(STRINGS "${FLUTTER_DART_PROJECT_HEADER}" ui_thread_policy_api_line
+     REGEX "fl_dart_project_set_ui_thread_policy")
+if(NOT FLUTTER_UI_THREAD_POLICY_SYMBOL_INDEX EQUAL -1 AND ui_thread_policy_api_line)
+  target_compile_definitions(${BINARY_NAME} PRIVATE
+      FLUTTER_SDK_HAS_UI_THREAD_POLICY=1)
+  message(STATUS "Flutter SDK declares and exports UI thread policy API")
+else()
+  message(STATUS "Flutter SDK lacks UI thread policy API; keeping default thread policy")
+endif()
+
 # Add dependency libraries. Add any application-specific dependencies here.
 # GTK is already linked through the flutter target, no need to link again.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)

@@ -2992,12 +2992,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String favoriteAddedMessage(String name) {
-    return 'تمت إضافة «$name» إلى المفضلة';
+    return 'تمت إضافة «⁨$name⁩» إلى المفضلة';
   }
 
   @override
   String favoriteRemovedMessage(String name) {
-    return 'تمت إزالة «$name» من المفضلة';
+    return 'تمت إزالة «⁨$name⁩» من المفضلة';
   }
 
   @override

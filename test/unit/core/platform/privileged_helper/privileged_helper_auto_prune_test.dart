@@ -23,19 +23,23 @@ void main() {
   });
   test('安装与升级均传递清理控制', () {
     for (final operation in PrivilegedHelperOperation.values) {
+      // 全量仅更新依赖按协议禁止携带 appId，其余操作均绑定单个应用 ID。
+      final appId = operation == PrivilegedHelperOperation.upgradeAllDeps
+          ? ''
+          : 'org.example.demo';
       final decoded =
           jsonDecode(
                 PrivilegedHelperStartRequest(
                   requestId: 'task',
                   operation: operation,
-                  appId: 'org.example.demo',
+                  appId: appId,
                   force: false,
                   noAutoPrune: true,
                 ).encode(),
               )
               as Map<String, dynamic>;
       expect(decoded['noAutoPrune'], isTrue);
-      if (operation == PrivilegedHelperOperation.update) {
+      if (operation != PrivilegedHelperOperation.install) {
         expect(decoded.containsKey('force'), isFalse);
       }
     }

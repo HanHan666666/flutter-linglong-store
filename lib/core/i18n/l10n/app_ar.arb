@@ -1722,7 +1722,7 @@
   "favoritesTab": "المفضلة",
   "favoriteAdd": "إضافة إلى المفضلة",
   "favoriteRemove": "إزالة من المفضلة",
-  "favoriteAddedMessage": "تمت إضافة «{name}» إلى المفضلة",
+  "favoriteAddedMessage": "تمت إضافة «⁨{name}⁩» إلى المفضلة",
   "@favoriteAddedMessage": {
     "placeholders": {
       "name": {
@@ -1730,7 +1730,7 @@
       }
     }
   },
-  "favoriteRemovedMessage": "تمت إزالة «{name}» من المفضلة",
+  "favoriteRemovedMessage": "تمت إزالة «⁨{name}⁩» من المفضلة",
   "@favoriteRemovedMessage": {
     "placeholders": {
       "name": {

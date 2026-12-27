@@ -9,11 +9,14 @@ import 'install_progress.dart';
 part 'install_task.freezed.dart';
 part 'install_task.g.dart';
 
+/// 更新全部应用依赖任务的稳定哨兵标识，不对应任何真实应用 ID。
+const String kUpgradeAllDepsTaskAppId = '__all_apps_deps__';
+
 /// 队列任务类型。
 ///
-/// `install` 和 `update` 共用同一套串行状态机，但在执行命令、
-/// 取消文案和成功文案上需要显式区分，避免继续依赖调用方猜测。
-enum InstallTaskKind { install, update }
+/// `install`、`update`、`upgradeDeps` 和 `upgradeAllDeps` 共用同一套串行状态机，
+/// 但在执行命令、完成核验、取消文案和成功文案上必须显式区分，避免依赖调用方猜测。
+enum InstallTaskKind { install, update, upgradeDeps, upgradeAllDeps }
 
 /// 安装任务状态机
 ///
@@ -118,8 +121,20 @@ final _cliSpeedRegex = RegExp(r'\[(\d+\.?\d*\s*(?:B|KB|MB|GB)/s)\]$');
 
 /// InstallTask 扩展方法
 extension InstallTaskX on InstallTask {
-  /// 是否为更新任务。
+  /// 是否为应用本体更新任务。
   bool get isUpdateTask => kind == InstallTaskKind.update;
+
+  /// 是否为单应用仅更新依赖任务。
+  bool get isUpgradeDepsTask => kind == InstallTaskKind.upgradeDeps;
+
+  /// 是否为全部应用仅更新依赖任务。
+  bool get isUpgradeAllDepsTask => kind == InstallTaskKind.upgradeAllDeps;
+
+  /// 是否为仅更新依赖类任务（单应用或全部应用）。
+  bool get isDepsOnlyTask => isUpgradeDepsTask || isUpgradeAllDepsTask;
+
+  /// 是否为升级类任务（应用本体更新或仅更新依赖），用于错误引导场景等共用语义。
+  bool get isUpgradeLikeTask => isUpdateTask || isDepsOnlyTask;
 
   /// 是否正在处理中
   bool get isProcessing => status == InstallStatus.installing;

@@ -19,10 +19,13 @@ enum class RequestType {
   kShutdown,
 };
 
-/// start 请求的业务操作。协议名 update 对应 ll-cli 子命令 upgrade（§5.1）。
+/// start 请求的业务操作。协议名 update 对应 ll-cli 子命令 upgrade（§5.1），
+/// upgradeDeps / upgradeAllDeps 对应仅更新依赖的 upgrade --deps-only（#43）。
 enum class HelperOperation {
   kInstall,
   kUpdate,
+  kUpgradeDeps,
+  kUpgradeAllDeps,
 };
 
 /// 解析后的类型化请求。字段只在 type 对应的场景下有效。

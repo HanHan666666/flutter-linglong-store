@@ -103,15 +103,26 @@ class AppOperationTaskExecutor {
     _startTimeoutCheck(onEvent);
 
     try {
-      final progressStream = _task.kind == InstallTaskKind.update
-          ? _repository.updateApp(_task.appId, noAutoPrune: _task.noAutoPrune)
-          : _repository.installApp(
-              _task.appId,
-              version: _task.version,
-              force: _task.force,
-              // 参数来自队列快照，执行期间不重新读取设置。
-              noAutoPrune: _task.noAutoPrune,
-            );
+      final progressStream = switch (_task.kind) {
+        InstallTaskKind.install => _repository.installApp(
+          _task.appId,
+          version: _task.version,
+          force: _task.force,
+          // 参数来自队列快照，执行期间不重新读取设置。
+          noAutoPrune: _task.noAutoPrune,
+        ),
+        InstallTaskKind.update => _repository.updateApp(
+          _task.appId,
+          noAutoPrune: _task.noAutoPrune,
+        ),
+        InstallTaskKind.upgradeDeps => _repository.upgradeAppDependencies(
+          _task.appId,
+          noAutoPrune: _task.noAutoPrune,
+        ),
+        InstallTaskKind.upgradeAllDeps => _repository.upgradeAllDependencies(
+          noAutoPrune: _task.noAutoPrune,
+        ),
+      };
       await for (final progress in progressStream) {
         if (_disposed) {
           break;

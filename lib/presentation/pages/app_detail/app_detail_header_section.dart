@@ -34,6 +34,8 @@ class AppDetailHeaderSection extends StatelessWidget {
     required this.onCreateShortcut,
     required this.onUninstall,
     required this.onShare,
+    this.onUpgradeDependencies,
+    this.isUpgradeDependenciesEnabled = true,
     super.key,
   });
 
@@ -86,6 +88,12 @@ class AppDetailHeaderSection extends StatelessWidget {
   /// 分享应用链接。
   final VoidCallback onShare;
 
+  /// 仅更新依赖回调（不支持 `--deps-only` 时为 null）。
+  final VoidCallback? onUpgradeDependencies;
+
+  /// 当前是否允许触发「仅更新依赖」。
+  final bool isUpgradeDependenciesEnabled;
+
   @override
   Widget build(BuildContext context) {
     return AppDetailHeroHeader(
@@ -110,6 +118,8 @@ class AppDetailHeaderSection extends StatelessWidget {
       onCreateShortcut: onCreateShortcut,
       onUninstall: onUninstall,
       onShare: onShare,
+      onUpgradeDependencies: onUpgradeDependencies,
+      isUpgradeDependenciesEnabled: isUpgradeDependenciesEnabled,
     );
   }
 }

@@ -1466,5 +1466,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "upgradeDepsOnly": "Actualizar solo dependencias",
+  "upgradeAllDeps": "Actualizar dependencias de todas las apps",
+  "upgradeAllDepsConfirmTitle": "Actualizar dependencias de todas las apps",
+  "upgradeAllDepsConfirmMessage": "Comprobará y actualizará las dependencias compartidas (como Base y Runtime) de todas las aplicaciones Linglong instaladas manteniendo intacta la versión de cada aplicación.\n\nNota: Actualizar dependencias compartidas puede afectar a otras aplicaciones que usen el mismo entorno. ¿Continuar?",
+  "upgradeAllDepsTaskName": "Dependencias de todas las apps instaladas",
+  "upgradeDepsActionLabel": "Actualización de dependencias"
 }

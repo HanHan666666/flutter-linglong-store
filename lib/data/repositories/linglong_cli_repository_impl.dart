@@ -288,15 +288,29 @@ class LinglongCliRepositoryImpl
 
   void _setOperationCancelled(String appId, {InstallTaskKind? kind}) {
     if (kind == null) {
-      _cancelFlags[_operationProcessId(appId, InstallTaskKind.install)] = true;
-      _cancelFlags[_operationProcessId(appId, InstallTaskKind.update)] = true;
+      for (final value in InstallTaskKind.values) {
+        _cancelFlags[_operationProcessId(appId, value)] = true;
+      }
       return;
     }
     _cancelFlags[_operationProcessId(appId, kind)] = true;
   }
 
   String _operationLabel(InstallTaskKind kind) {
-    return kind == InstallTaskKind.update ? 'update' : 'install';
+    return switch (kind) {
+      InstallTaskKind.install => 'install',
+      InstallTaskKind.update => 'update',
+      InstallTaskKind.upgradeDeps => 'upgrade-deps',
+      InstallTaskKind.upgradeAllDeps => 'upgrade-all-deps',
+    };
+  }
+
+  LinuxDistributionGuidanceScenario _guidanceScenarioForKind(
+    InstallTaskKind kind,
+  ) {
+    return kind == InstallTaskKind.install
+        ? LinuxDistributionGuidanceScenario.appInstallFailure
+        : LinuxDistributionGuidanceScenario.appUpdateFailure;
   }
 
   InstallProgressEventType _mapEventType(ParsedJsonEvent? jsonEvent) {
@@ -323,23 +337,58 @@ class LinglongCliRepositoryImpl
     bool force = false,
     bool noAutoPrune = false,
   }) async* {
-    final processId = _operationProcessId(appId, kind);
-    final operationLabel = _operationLabel(kind);
-    // 所有安装/更新都记录执行前版本集合，避免默认安装已存在应用时被误判成功。
-    final installedVersionsBefore = await _getInstalledVersionsForApp(appId);
-
-    // 只有显式指定版本的安装才拼接 appId/version；升级统一走 ll-cli upgrade。
-    final args = <String>[
-      kind == InstallTaskKind.update ? 'upgrade' : 'install',
-      '--json',
-      if (kind == InstallTaskKind.install)
-        version != null ? '$appId/$version' : appId
-      else
-        appId,
-    ];
-    if (force && kind == InstallTaskKind.install) {
-      args.add('--force');
+    final trimmedAppId = appId.trim();
+    // 单应用依赖更新缺少目标时立即停止，严禁无参数执行意外扩大到全部应用（#43）。
+    if (kind == InstallTaskKind.upgradeDeps && trimmedAppId.isEmpty) {
+      const diagnostic = 'Missing target appId for deps-only upgrade';
+      yield InstallProgress(
+        appId: appId,
+        eventType: InstallProgressEventType.error,
+        status: InstallStatus.failed,
+        rawMessage: diagnostic,
+        outputLine: diagnostic,
+        failure: const AppOperationFailure(
+          kind: AppOperationFailureKind.execution,
+          diagnostic: diagnostic,
+          guidanceScenario: LinuxDistributionGuidanceScenario.appUpdateFailure,
+        ),
+      );
+      return;
     }
+
+    final isDepsOnly =
+        kind == InstallTaskKind.upgradeDeps ||
+        kind == InstallTaskKind.upgradeAllDeps;
+    final isAllDeps = kind == InstallTaskKind.upgradeAllDeps;
+    final taskAppId = isAllDeps ? kUpgradeAllDepsTaskAppId : trimmedAppId;
+    final processId = _operationProcessId(taskAppId, kind);
+    final operationLabel = _operationLabel(kind);
+    // 单应用操作记录执行前版本集合；全量依赖更新无单一应用目标。
+    final installedVersionsBefore = isAllDeps
+        ? null
+        : await _getInstalledVersionsForApp(taskAppId);
+
+    // 按操作类型构造显式白名单参数；依赖更新严格携带 --deps-only 且禁止回退普通 upgrade。
+    final args = switch (kind) {
+      InstallTaskKind.install => <String>[
+        'install',
+        '--json',
+        version != null ? '$taskAppId/$version' : taskAppId,
+        if (force) '--force',
+      ],
+      InstallTaskKind.update => <String>['upgrade', '--json', taskAppId],
+      InstallTaskKind.upgradeDeps => <String>[
+        'upgrade',
+        '--json',
+        '--deps-only',
+        taskAppId,
+      ],
+      InstallTaskKind.upgradeAllDeps => <String>[
+        'upgrade',
+        '--json',
+        '--deps-only',
+      ],
+    };
     // 能力门槛由 Application 冻结，默认不改变旧 CLI 的命令参数。
     if (noAutoPrune) args.add('--no-auto-prune');
     final commandLine = 'll-cli ${args.join(' ')}';
@@ -408,6 +457,7 @@ class LinglongCliRepositoryImpl
       // 来源不可信（非包管理器形态）时以普通用户执行，不调用 ensureStarted，
       // 也不额外用 pkexec 包装，由上游 daemon 的 polkit 检查决定是否获准。
       // 两种来源的输出行继续走同一套 CliOutputParser 解析与安装前后复验。
+      int? helperExitCode;
       final Stream<String> lines;
       if (transport == _CliTaskTransport.privilegedHelper) {
         // async* 生成器：ensureStarted 与授权异常在流被监听时触发，
@@ -415,11 +465,12 @@ class LinglongCliRepositoryImpl
         lines = _startHelperTaskLines(
           helper!,
           processId: processId,
-          appId: appId,
+          appId: isAllDeps ? '' : taskAppId,
           kind: kind,
           version: kind == InstallTaskKind.install ? version : null,
           force: force,
           noAutoPrune: noAutoPrune,
+          onExited: (exitCode) => helperExitCode = exitCode,
         );
       } else {
         lines = _executeWithProgressAndProcess(
@@ -431,8 +482,15 @@ class LinglongCliRepositoryImpl
       // ll-cli 的业务终态不等于进程退出；先缓存终态，待 helper exited 或
       // 直连进程退出后才交给队列，避免下一任务撞上仍被占用的 helper。
       InstallProgress? pendingTerminal;
+      // 全部应用依赖更新时，上游可能个别应用失败但继续执行并最终退出码为 0；
+      // 必须持续收集全部逐项错误诊断，禁止在首条完成/错误处截断后续输出（#43）。
+      final batchFailureDiagnostics = <String>[];
+      int? firstBatchErrorCode;
+      AppOperationFailureKind? firstBatchFailureKind;
+      String? lastRawMessage;
+
       await for (final line in lines) {
-        if (pendingTerminal != null) {
+        if (!isAllDeps && pendingTerminal != null) {
           continue;
         }
 
@@ -443,11 +501,14 @@ class LinglongCliRepositoryImpl
           line,
         );
         final rawMessage = _extractRawMessage(line, jsonEvent: jsonEvent);
+        if (rawMessage.isNotEmpty) {
+          lastRawMessage = rawMessage;
+        }
 
         if (progressInfo.phase == InstallPhase.downloading) {
           if (_cancelFlags[processId] != true) {
             yield InstallProgress(
-              appId: appId,
+              appId: taskAppId,
               eventType: _mapEventType(jsonEvent),
               status: InstallStatus.downloading,
               progress: progressInfo.progress,
@@ -460,7 +521,7 @@ class LinglongCliRepositoryImpl
         } else if (progressInfo.phase == InstallPhase.installing) {
           if (_cancelFlags[processId] != true) {
             yield InstallProgress(
-              appId: appId,
+              appId: taskAppId,
               eventType: _mapEventType(jsonEvent),
               status: InstallStatus.installing,
               progress: progressInfo.progress,
@@ -471,15 +532,31 @@ class LinglongCliRepositoryImpl
             );
           }
         } else if (progressInfo.phase == InstallPhase.completed) {
-          pendingTerminal = InstallProgress(
-            appId: appId,
-            eventType: _mapEventType(jsonEvent),
-            status: InstallStatus.success,
-            progress: 100,
-            messageCode: AppOperationMessageCode.completed,
-            rawMessage: rawMessage.isNotEmpty ? rawMessage : null,
-            outputLine: line,
-          );
+          if (isAllDeps) {
+            // 批量依赖更新中单个应用完成不代表整体结束，继续记录进度与日志。
+            if (_cancelFlags[processId] != true) {
+              yield InstallProgress(
+                appId: taskAppId,
+                eventType: _mapEventType(jsonEvent),
+                status: InstallStatus.installing,
+                progress: progressInfo.progress,
+                messageCode: progressInfo.messageCode,
+                rawMessage: rawMessage,
+                processingPackageId: progressInfo.processingPackageId,
+                outputLine: line,
+              );
+            }
+          } else {
+            pendingTerminal = InstallProgress(
+              appId: taskAppId,
+              eventType: _mapEventType(jsonEvent),
+              status: InstallStatus.success,
+              progress: 100,
+              messageCode: AppOperationMessageCode.completed,
+              rawMessage: rawMessage.isNotEmpty ? rawMessage : null,
+              outputLine: line,
+            );
+          }
         } else if (progressInfo.phase == InstallPhase.failed) {
           final errorCode = jsonEvent?.code;
           // 诊断匹配必须优先保留 JSON message 的逐字内容；rawMessage 还承担
@@ -488,29 +565,114 @@ class LinglongCliRepositoryImpl
           final errorDetail =
               exactErrorMessage ??
               (rawMessage.isNotEmpty ? rawMessage : line.trim());
+          final failureKind = _failureKindForCliError(
+            cliCode: errorCode,
+            diagnostic: errorDetail,
+          );
 
-          pendingTerminal = InstallProgress(
-            appId: appId,
-            eventType: InstallProgressEventType.error,
-            status: InstallStatus.failed,
-            rawMessage: errorDetail,
-            failure: AppOperationFailure(
-              kind: _failureKindForCliError(
+          if (isAllDeps) {
+            // 保留每条单项失败诊断，同时把原始行写入任务输出日志便于排障。
+            if (errorDetail.isNotEmpty &&
+                !batchFailureDiagnostics.contains(errorDetail)) {
+              batchFailureDiagnostics.add(errorDetail);
+            }
+            firstBatchErrorCode ??= errorCode;
+            firstBatchFailureKind ??= failureKind;
+            if (_cancelFlags[processId] != true) {
+              yield InstallProgress(
+                appId: taskAppId,
+                eventType: InstallProgressEventType.message,
+                status: InstallStatus.installing,
+                rawMessage: errorDetail,
+                outputLine: line,
+              );
+            }
+          } else {
+            pendingTerminal = InstallProgress(
+              appId: taskAppId,
+              eventType: InstallProgressEventType.error,
+              status: InstallStatus.failed,
+              rawMessage: errorDetail,
+              failure: AppOperationFailure(
+                kind: failureKind,
                 cliCode: errorCode,
                 diagnostic: errorDetail,
+                guidanceScenario: _guidanceScenarioForKind(kind),
               ),
-              cliCode: errorCode,
-              diagnostic: errorDetail,
-              guidanceScenario: kind == InstallTaskKind.update
-                  ? LinuxDistributionGuidanceScenario.appUpdateFailure
-                  : LinuxDistributionGuidanceScenario.appInstallFailure,
-            ),
-            outputLine: line,
-          );
+              outputLine: line,
+            );
+          }
+        } else if (isDepsOnly && line.trim().isNotEmpty) {
+          // 依赖更新可能输出“无需更新”等普通信息行，透传给任务日志以保留逐项诊断。
+          if (_cancelFlags[processId] != true) {
+            yield InstallProgress(
+              appId: taskAppId,
+              eventType: _mapEventType(jsonEvent),
+              status: InstallStatus.installing,
+              rawMessage: rawMessage.isNotEmpty ? rawMessage : null,
+              outputLine: line,
+            );
+          }
         }
       }
 
       final cancelAccepted = _cancelFlags[processId] == true;
+      if (isAllDeps) {
+        if (cancelAccepted) {
+          yield InstallProgress(
+            appId: taskAppId,
+            eventType: InstallProgressEventType.cancelled,
+            status: InstallStatus.cancelled,
+            outputLine: 'Operation cancelled by user',
+          );
+          return;
+        }
+        if (batchFailureDiagnostics.isNotEmpty) {
+          final diagnostic = batchFailureDiagnostics.join('\n');
+          yield InstallProgress(
+            appId: taskAppId,
+            eventType: InstallProgressEventType.error,
+            status: InstallStatus.failed,
+            rawMessage: diagnostic,
+            outputLine: diagnostic,
+            failure: AppOperationFailure(
+              kind: firstBatchFailureKind ?? AppOperationFailureKind.cli,
+              cliCode: firstBatchErrorCode,
+              diagnostic: diagnostic,
+              guidanceScenario: _guidanceScenarioForKind(kind),
+            ),
+          );
+          return;
+        }
+        if (helperExitCode != null && helperExitCode != 0) {
+          final diagnostic =
+              lastRawMessage ?? 'll-cli exited with code $helperExitCode';
+          yield InstallProgress(
+            appId: taskAppId,
+            eventType: InstallProgressEventType.error,
+            status: InstallStatus.failed,
+            rawMessage: diagnostic,
+            outputLine: diagnostic,
+            failure: AppOperationFailure(
+              kind: AppOperationFailureKind.cli,
+              diagnostic: diagnostic,
+              guidanceScenario: _guidanceScenarioForKind(kind),
+            ),
+          );
+          return;
+        }
+        yield InstallProgress(
+          appId: taskAppId,
+          eventType: InstallProgressEventType.progress,
+          status: InstallStatus.success,
+          progress: 100,
+          messageCode: AppOperationMessageCode.completed,
+          rawMessage: lastRawMessage,
+          outputLine: 'All dependency upgrades completed',
+        );
+        return;
+      }
+
       if (pendingTerminal case final terminal?) {
         // 已确认的业务成功优先于临界时刻到达的取消；普通明确失败无需复验。
         if (terminal.status == InstallStatus.success || !cancelAccepted) {
@@ -519,9 +681,53 @@ class LinglongCliRepositoryImpl
         }
       }
 
+      if (kind == InstallTaskKind.upgradeDeps) {
+        if (cancelAccepted) {
+          yield InstallProgress(
+            appId: taskAppId,
+            eventType: InstallProgressEventType.cancelled,
+            status: InstallStatus.cancelled,
+            outputLine: 'Operation cancelled by user',
+          );
+          return;
+        }
+        if (helperExitCode != null && helperExitCode != 0) {
+          final diagnostic =
+              lastRawMessage ?? 'll-cli exited with code $helperExitCode';
+          yield InstallProgress(
+            appId: taskAppId,
+            eventType: InstallProgressEventType.error,
+            status: InstallStatus.failed,
+            rawMessage: diagnostic,
+            outputLine: diagnostic,
+            failure: AppOperationFailure(
+              kind: AppOperationFailureKind.cli,
+              diagnostic: diagnostic,
+              guidanceScenario: _guidanceScenarioForKind(kind),
+            ),
+          );
+          return;
+        }
+        // 仅更新依赖时应用本体版本不变是预期结果，不能据此判定失败（#43）；
+        // 只要目标应用仍存在且命令未报错退出，即视为执行成功。
+        final installedAfter = await _getInstalledVersionsForApp(taskAppId);
+        if (installedAfter.isNotEmpty) {
+          yield InstallProgress(
+            appId: taskAppId,
+            eventType: InstallProgressEventType.progress,
+            status: InstallStatus.success,
+            progress: 100,
+            messageCode: AppOperationMessageCode.completed,
+            rawMessage: lastRawMessage,
+            outputLine: 'Dependency upgrade completed',
+          );
+          return;
+        }
+      }
+
       // 取消已受理但传输尚未结束时不能发布 cancelled；退出后再核验是否落地。
       final confirmed = await _confirmInstalledTarget(
-        appId,
+        taskAppId,
         kind: kind,
         version: kind == InstallTaskKind.install ? version : null,
         force: force,
@@ -530,7 +736,7 @@ class LinglongCliRepositoryImpl
 
       if (confirmed) {
         yield InstallProgress(
-          appId: appId,
+          appId: taskAppId,
           eventType: InstallProgressEventType.progress,
           status: InstallStatus.success,
           progress: 100,
@@ -539,20 +745,20 @@ class LinglongCliRepositoryImpl
         );
       } else if (cancelAccepted) {
         yield InstallProgress(
-          appId: appId,
+          appId: taskAppId,
           eventType: InstallProgressEventType.cancelled,
           status: InstallStatus.cancelled,
           outputLine: 'Operation cancelled by user',
         );
       } else {
         final targetRef = version != null && version.isNotEmpty
-            ? '$appId/$version'
-            : appId;
+            ? '$taskAppId/$version'
+            : taskAppId;
         final diagnostic =
             'Installed target not found after $operationLabel: $targetRef';
 
         yield InstallProgress(
-          appId: appId,
+          appId: taskAppId,
           eventType: InstallProgressEventType.error,
           status: InstallStatus.failed,
           rawMessage: diagnostic,
@@ -560,9 +766,7 @@ class LinglongCliRepositoryImpl
           failure: AppOperationFailure(
             kind: AppOperationFailureKind.resultUnconfirmed,
             diagnostic: diagnostic,
-            guidanceScenario: kind == InstallTaskKind.update
-                ? LinuxDistributionGuidanceScenario.appUpdateFailure
-                : LinuxDistributionGuidanceScenario.appInstallFailure,
+            guidanceScenario: _guidanceScenarioForKind(kind),
           ),
         );
       }
@@ -576,9 +780,7 @@ class LinglongCliRepositoryImpl
         failure: AppOperationFailure(
           kind: AppOperationFailureKind.timeout,
           diagnostic: e.message,
-          guidanceScenario: kind == InstallTaskKind.update
-              ? LinuxDistributionGuidanceScenario.appUpdateFailure
-              : LinuxDistributionGuidanceScenario.appInstallFailure,
+          guidanceScenario: _guidanceScenarioForKind(kind),
         ),
       );
     } on PrivilegedHelperAuthorizationCancelledException {
@@ -598,15 +800,17 @@ class LinglongCliRepositoryImpl
         diagnostic: e.message,
       );
     } on PrivilegedHelperException catch (e) {
-      // 授权组件不可用或会话中断：先按本机事实复验目标是否已落地
-      // （§8.2：中断 ≠ 取消成功，不得伪装 cancelled）。
-      final confirmed = await _confirmInstalledTarget(
-        appId,
-        kind: kind,
-        version: kind == InstallTaskKind.install ? version : null,
-        force: force,
-        installedVersionsBefore: installedVersionsBefore,
-      );
+      // 授权组件不可用或会话中断：依赖更新无法凭本体版本证明成功，直接报 helper 不可用；
+      // 安装与本体更新按既有口径先复验目标是否已落地（§8.2：中断 ≠ 取消成功）。
+      final confirmed = isDepsOnly
+          ? false
+          : await _confirmInstalledTarget(
+              taskAppId,
+              kind: kind,
+              version: kind == InstallTaskKind.install ? version : null,
+              force: force,
+              installedVersionsBefore: installedVersionsBefore,
+            );
       if (confirmed) {
         yield InstallProgress(
           appId: appId,
@@ -642,9 +846,7 @@ class LinglongCliRepositoryImpl
         failure: AppOperationFailure(
           kind: AppOperationFailureKind.execution,
           diagnostic: e.toString(),
-          guidanceScenario: kind == InstallTaskKind.update
-              ? LinuxDistributionGuidanceScenario.appUpdateFailure
-              : LinuxDistributionGuidanceScenario.appInstallFailure,
+          guidanceScenario: _guidanceScenarioForKind(kind),
         ),
       );
     } finally {
@@ -693,17 +895,22 @@ class LinglongCliRepositoryImpl
     String? version,
     bool force = false,
     bool noAutoPrune = false,
+    void Function(int exitCode)? onExited,
   }) async* {
     await helper.ensureStarted();
+    final helperOperation = switch (kind) {
+      InstallTaskKind.install => PrivilegedHelperOperation.install,
+      InstallTaskKind.update => PrivilegedHelperOperation.update,
+      InstallTaskKind.upgradeDeps => PrivilegedHelperOperation.upgradeDeps,
+      InstallTaskKind.upgradeAllDeps => PrivilegedHelperOperation.upgradeAllDeps,
+    };
     final events = helper.startTask(
       PrivilegedHelperStartRequest(
         requestId: processId,
-        operation: kind == InstallTaskKind.update
-            ? PrivilegedHelperOperation.update
-            : PrivilegedHelperOperation.install,
+        operation: helperOperation,
         appId: appId,
         version: kind == InstallTaskKind.install ? version : null,
-        force: force,
+        force: kind == InstallTaskKind.install && force,
         noAutoPrune: noAutoPrune,
       ),
     );
@@ -713,7 +920,8 @@ class LinglongCliRepositoryImpl
           // 与旧直连路径一致：stdout/stderr 行都进入同一解析管道，ll-cli
           // --json 的阶段事件在 stdout，人类可读诊断在 stderr，由 parser 决定。
           yield line;
-        case PrivilegedHelperTaskExited():
+        case PrivilegedHelperTaskExited(:final exitCode):
+          onExited?.call(exitCode);
           return;
       }
     }
@@ -735,9 +943,7 @@ class LinglongCliRepositoryImpl
       failure: AppOperationFailure(
         kind: failureKind,
         diagnostic: diagnostic,
-        guidanceScenario: kind == InstallTaskKind.update
-            ? LinuxDistributionGuidanceScenario.appUpdateFailure
-            : LinuxDistributionGuidanceScenario.appInstallFailure,
+        guidanceScenario: _guidanceScenarioForKind(kind),
       ),
     );
   }
@@ -1203,6 +1409,29 @@ class LinglongCliRepositoryImpl
     yield* _runInstallLikeOperation(
       appId,
       kind: InstallTaskKind.update,
+      noAutoPrune: noAutoPrune,
+    );
+  }
+
+  @override
+  Stream<InstallProgress> upgradeAppDependencies(
+    String appId, {
+    bool noAutoPrune = false,
+  }) async* {
+    yield* _runInstallLikeOperation(
+      appId,
+      kind: InstallTaskKind.upgradeDeps,
+      noAutoPrune: noAutoPrune,
+    );
+  }
+
+  @override
+  Stream<InstallProgress> upgradeAllDependencies({
+    bool noAutoPrune = false,
+  }) async* {
+    yield* _runInstallLikeOperation(
+      kUpgradeAllDepsTaskAppId,
+      kind: InstallTaskKind.upgradeAllDeps,
       noAutoPrune: noAutoPrune,
     );
   }

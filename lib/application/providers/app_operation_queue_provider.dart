@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/app_operation_target_snapshot.dart';
 import '../../domain/models/install_task.dart';
+import '../../domain/models/installed_app.dart';
 import 'install_queue_provider.dart';
 
 /// 应用操作入队参数。
@@ -46,14 +47,22 @@ class AppOperationQueueController {
   /// 更新任务不允许携带 version，升级命令不接受版本号。
   String enqueueAppOperation(EnqueueAppOperationParams params) {
     assert(
-      params.kind == InstallTaskKind.update ? params.version == null : true,
-      '更新任务禁止携带 version 参数',
+      params.kind == InstallTaskKind.install || params.version == null,
+      '更新或依赖升级任务禁止携带 version 参数',
     );
+    assert(
+      params.kind != InstallTaskKind.upgradeDeps ||
+          params.appId.trim().isNotEmpty,
+      '单应用依赖更新必须提供非空 appId',
+    );
+    final effectiveAppId = params.kind == InstallTaskKind.upgradeAllDeps
+        ? kUpgradeAllDepsTaskAppId
+        : params.appId;
     return _ref
         .read(installQueueProvider.notifier)
         .enqueueOperation(
           kind: params.kind,
-          appId: params.appId,
+          appId: effectiveAppId,
           appName: params.appName,
           icon: params.icon,
           version: params.version,
@@ -84,6 +93,29 @@ class AppOperationQueueController {
     return _ref
         .read(installQueueProvider.notifier)
         .enqueueBatchOperations(queueParams);
+  }
+
+  /// 入队单个已安装应用的「仅更新依赖」任务（保留应用本体版本，#43）。
+  String enqueueUpgradeAppDependencies(InstalledApp app) {
+    return enqueueAppOperation(
+      EnqueueAppOperationParams(
+        kind: InstallTaskKind.upgradeDeps,
+        appId: app.appId,
+        appName: app.name,
+        icon: app.icon,
+      ),
+    );
+  }
+
+  /// 入队「更新全部应用的依赖」任务（保留各应用本体版本，#43）。
+  String enqueueUpgradeAllDependencies({required String taskName}) {
+    return enqueueAppOperation(
+      EnqueueAppOperationParams(
+        kind: InstallTaskKind.upgradeAllDeps,
+        appId: kUpgradeAllDepsTaskAppId,
+        appName: taskName,
+      ),
+    );
   }
 }
 

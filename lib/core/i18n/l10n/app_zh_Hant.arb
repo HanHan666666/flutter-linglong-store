@@ -1673,5 +1673,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "upgradeDepsOnly": "僅更新相依項目",
+  "upgradeAllDeps": "更新全部應用的相依項目",
+  "upgradeAllDepsConfirmTitle": "更新全部應用的相依項目",
+  "upgradeAllDepsConfirmMessage": "將檢查並更新本機所有已安裝玲瓏應用的 Base、Runtime 等共用相依項目，同時保留各應用本體版本不變。\n\n注意：共用相依項目更新可能會影響依賴同一執行環境的其他應用。是否繼續？",
+  "upgradeAllDepsTaskName": "全部已安裝應用的相依項目",
+  "upgradeDepsActionLabel": "相依項目更新"
 }

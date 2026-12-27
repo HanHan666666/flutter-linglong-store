@@ -22,8 +22,9 @@ const int kPrivilegedHelperMaxEventBytes =
 /// 协议版本，首版固定为 1（§6.2）。
 const int kPrivilegedHelperProtocolVersion = 1;
 
-/// start 请求的业务操作；`update` 是商店业务名，helper 侧映射 `upgrade`。
-enum PrivilegedHelperOperation { install, update }
+/// start 请求的业务操作；`update` 是商店业务名，helper 侧映射 `upgrade`，
+/// `upgradeDeps` / `upgradeAllDeps` 映射 `upgrade --deps-only`（#43）。
+enum PrivilegedHelperOperation { install, update, upgradeDeps, upgradeAllDeps }
 
 /// helper error 事件的稳定 code 值（§6.4）。
 abstract final class PrivilegedHelperErrorCodes {
@@ -117,15 +118,32 @@ class PrivilegedHelperStartRequest extends PrivilegedHelperRequest {
         'invalid requestId for helper',
       );
     }
-    if (!isValidPrivilegedHelperAppId(appId)) {
-      throw const PrivilegedHelperProtocolException('invalid appId for helper');
-    }
-    if (operation == PrivilegedHelperOperation.update &&
-        (version != null || force)) {
-      // update 不得携带 version/force（§6.3）。
-      throw const PrivilegedHelperProtocolException(
-        'update request must not carry version or force',
-      );
+    if (operation == PrivilegedHelperOperation.upgradeAllDeps) {
+      // 全量依赖更新必须传空 appId，避免与单应用依赖更新语义混淆。
+      if (appId.isNotEmpty) {
+        throw const PrivilegedHelperProtocolException(
+          'upgradeAllDeps request must not carry appId',
+        );
+      }
+      if (version != null || force) {
+        throw const PrivilegedHelperProtocolException(
+          'upgradeAllDeps request must not carry version or force',
+        );
+      }
+    } else {
+      // 单应用安装/更新/仅更新依赖均必须校验非空 appId，防止范围扩大。
+      if (!isValidPrivilegedHelperAppId(appId)) {
+        throw const PrivilegedHelperProtocolException(
+          'invalid appId for helper',
+        );
+      }
+      if (operation != PrivilegedHelperOperation.install &&
+          (version != null || force)) {
+        // update / upgradeDeps 不得携带 version/force（§6.3）。
+        throw const PrivilegedHelperProtocolException(
+          'update request must not carry version or force',
+        );
+      }
     }
     final effectiveVersion = version;
     if (effectiveVersion != null &&
@@ -134,13 +152,17 @@ class PrivilegedHelperStartRequest extends PrivilegedHelperRequest {
         'invalid version for helper',
       );
     }
+    final operationWireName = switch (operation) {
+      PrivilegedHelperOperation.install => 'install',
+      PrivilegedHelperOperation.update => 'update',
+      PrivilegedHelperOperation.upgradeDeps => 'upgradeDeps',
+      PrivilegedHelperOperation.upgradeAllDeps => 'upgradeAllDeps',
+    };
     final line = jsonEncode(<String, Object?>{
       'v': kPrivilegedHelperProtocolVersion,
       'type': 'start',
       'requestId': requestId,
-      'operation': operation == PrivilegedHelperOperation.install
-          ? 'install'
-          : 'update',
+      'operation': operationWireName,
       'appId': appId,
       // 新旧请求都保持类型白名单；不开放任意命令参数。
       if (noAutoPrune) 'noAutoPrune': true,

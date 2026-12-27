@@ -10,9 +10,10 @@ class LinglongCliCapabilities {
     this.supportsDiskAnalysis = false,
     this.supportsAutoPruneControl = false,
     this.supportsMirrorRegion = false,
+    this.supportsUpgradeDepsOnly = false,
   });
 
-  /// 从上游版本输出或纯版本号判断；1.14.0 预发布版不等同正式标签。
+  /// 从上游版本输出或纯版本号判断；预发布版不等同对应正式标签。
   factory LinglongCliCapabilities.fromVersion(String? output) {
     final match = _versionPattern.firstMatch(output?.trim() ?? '');
     if (match == null) return const LinglongCliCapabilities();
@@ -22,15 +23,30 @@ class LinglongCliCapabilities {
     if (major == null || minor == null || patch == null) {
       return const LinglongCliCapabilities();
     }
-    final beyondMinimum = major > 1 || (major == 1 && minor > 14);
-    final atMinimum = major == 1 && minor == 14;
-    final supported =
-        beyondMinimum || (atMinimum && (patch > 0 || match.group(4) == null));
+    final prerelease = match.group(4);
+    final supports114 = _isAtLeast(major, minor, patch, prerelease, 1, 14);
+    final supports111 = _isAtLeast(major, minor, patch, prerelease, 1, 11);
     return LinglongCliCapabilities(
-      supportsDiskAnalysis: supported,
-      supportsAutoPruneControl: supported,
-      supportsMirrorRegion: supported,
+      supportsDiskAnalysis: supports114,
+      supportsAutoPruneControl: supports114,
+      supportsMirrorRegion: supports114,
+      supportsUpgradeDepsOnly: supports111,
     );
+  }
+
+  /// 判断版本是否达到指定最小正式版本（同主次版本下 0 号补丁的预发布版不算正式版）。
+  static bool _isAtLeast(
+    int major,
+    int minor,
+    int patch,
+    String? prerelease,
+    int minMajor,
+    int minMinor,
+  ) {
+    final beyondMinimum =
+        major > minMajor || (major == minMajor && minor > minMinor);
+    final atMinimum = major == minMajor && minor == minMinor;
+    return beyondMinimum || (atMinimum && (patch > 0 || prerelease == null));
   }
 
   /// 环境检测文本回退复用严格识别，保留后缀，不能截断预发布版伪装正式版。
@@ -49,6 +65,9 @@ class LinglongCliCapabilities {
 
   /// 已有镜像开关的地区参数自 1.14.0 提供。
   final bool supportsMirrorRegion;
+
+  /// `ll-cli upgrade --deps-only`（仅更新依赖）自 1.11.0 正式版提供。
+  final bool supportsUpgradeDepsOnly;
 
   /// 只接受已知 CLI 前缀和完整三段版本，避免把其他诊断数字当版本。
   static final RegExp _versionPattern = RegExp(

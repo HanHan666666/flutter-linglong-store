@@ -2630,4 +2630,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String repairElapsedTime(String elapsed) {
     return '実行時間 $elapsed';
   }
+
+  @override
+  String get upgradeDepsOnly => '依存関係のみ更新';
+
+  @override
+  String get upgradeAllDeps => 'すべてのアプリの依存関係を更新';
+
+  @override
+  String get upgradeAllDepsConfirmTitle => 'すべてのアプリの依存関係を更新';
+
+  @override
+  String get upgradeAllDepsConfirmMessage =>
+      'インストール済みのすべての Linglong アプリについて、アプリ本体のバージョンを保ったまま Base や Runtime などの共有依存関係を確認・更新します。\n\n注意：共有依存関係の更新は、同じランタイムを使用する他のアプリに影響する場合があります。続行しますか？';
+
+  @override
+  String get upgradeAllDepsTaskName => 'すべてのインストール済みアプリの依存関係';
+
+  @override
+  String get upgradeDepsActionLabel => '依存関係の更新';
 }

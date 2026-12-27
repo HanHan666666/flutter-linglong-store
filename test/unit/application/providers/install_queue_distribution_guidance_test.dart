@@ -287,6 +287,25 @@ class _FakeLinglongCliRepository implements LinglongCliRepository {
       yield event.copyWith(appId: appId);
     }
   }
+
+  @override
+  Stream<InstallProgress> upgradeAppDependencies(
+    String appId, {
+    bool noAutoPrune = false,
+  }) async* {
+    for (final event in updateEvents) {
+      yield event.copyWith(appId: appId);
+    }
+  }
+
+  @override
+  Stream<InstallProgress> upgradeAllDependencies({
+    bool noAutoPrune = false,
+  }) async* {
+    for (final event in updateEvents) {
+      yield event.copyWith(appId: kUpgradeAllDepsTaskAppId);
+    }
+  }
 }
 
 class _FakeAnalyticsRepository implements AnalyticsRepository {

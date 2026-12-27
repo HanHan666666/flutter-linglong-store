@@ -206,7 +206,7 @@ class InstallMessages {
           failed(_operationForTask(task));
       return appendDistributionGuidance(
         distribution: distribution,
-        scenario: task.isUpdateTask
+        scenario: task.isUpgradeLikeTask
             ? LinuxDistributionGuidanceScenario.appUpdateFailure
             : LinuxDistributionGuidanceScenario.appInstallFailure,
         message: legacyMessage,
@@ -245,7 +245,7 @@ class InstallMessages {
         : '$summary: $detail';
     final scenario =
         failure.guidanceScenario ??
-        (task.isUpdateTask
+        (task.isUpgradeLikeTask
             ? LinuxDistributionGuidanceScenario.appUpdateFailure
             : LinuxDistributionGuidanceScenario.appInstallFailure);
     return appendDistributionGuidance(
@@ -280,6 +280,9 @@ class InstallMessages {
 
   /// 获取任务类型对应的当前语言操作名。
   String _operationForTask(InstallTask task) {
+    if (task.isDepsOnlyTask) {
+      return _l10n.upgradeDepsActionLabel;
+    }
     return task.isUpdateTask ? updateLabel : installLabel;
   }
 

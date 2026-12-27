@@ -2803,4 +2803,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String repairElapsedTime(String elapsed) {
     return 'Laufzeit $elapsed';
   }
+
+  @override
+  String get upgradeDepsOnly => 'Nur Abhängigkeiten aktualisieren';
+
+  @override
+  String get upgradeAllDeps => 'Abhängigkeiten aller Apps aktualisieren';
+
+  @override
+  String get upgradeAllDepsConfirmTitle =>
+      'Abhängigkeiten aller Apps aktualisieren';
+
+  @override
+  String get upgradeAllDepsConfirmMessage =>
+      'Prüft und aktualisiert gemeinsame Abhängigkeiten (z. B. Base und Runtime) aller installierten Linglong-Apps, während die App-Versionen selbst unverändert bleiben.\n\nHinweis: Das Aktualisieren gemeinsamer Abhängigkeiten kann andere Apps beeinflussen, die dieselbe Laufzeitumgebung nutzen. Fortfahren?';
+
+  @override
+  String get upgradeAllDepsTaskName =>
+      'Abhängigkeiten aller installierten Apps';
+
+  @override
+  String get upgradeDepsActionLabel => 'Abhängigkeits-Update';
 }

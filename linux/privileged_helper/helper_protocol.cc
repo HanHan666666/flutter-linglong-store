@@ -87,7 +87,7 @@ ParseResult parseStart(const Json& obj) {
     return fatalRequest(kErrorCodeInvalidRequest,
                         "start: missing or non-string required field");
   }
-  // force 对 install 是必需字段（§6.3 矩阵），对 update 必须缺失。
+  // force 对 install 是必需字段（§6.3 矩阵），对 update/依赖升级必须缺失。
   const bool hasForce = obj.contains("force");
   const bool hasVersion = obj.contains("version");
 
@@ -99,6 +99,10 @@ ParseResult parseStart(const Json& obj) {
     request.operation = HelperOperation::kInstall;
   } else if (operation == "update") {
     request.operation = HelperOperation::kUpdate;
+  } else if (operation == "upgradeDeps") {
+    request.operation = HelperOperation::kUpgradeDeps;
+  } else if (operation == "upgradeAllDeps") {
+    request.operation = HelperOperation::kUpgradeAllDeps;
   } else {
     return fatalRequest(kErrorCodeInvalidRequest, "start: unknown operation");
   }
@@ -115,12 +119,31 @@ ParseResult parseStart(const Json& obj) {
   if (!isValidRequestId(request.requestId)) {
     return fatalRequest(kErrorCodeInvalidRequest, "start: invalid requestId");
   }
+
+  if (request.operation == HelperOperation::kUpgradeAllDeps) {
+    // 全量依赖更新必须显式传空 appId，防止与单应用依赖更新语义混淆。
+    if (!request.appId.empty()) {
+      return fatalRequest(kErrorCodeInvalidRequest,
+                          "start: upgradeAllDeps must not carry appId");
+    }
+    if (hasVersion || hasForce) {
+      return fatalRequest(
+          kErrorCodeInvalidRequest,
+          "start: upgradeAllDeps must not carry version or force");
+    }
+    request.force = false;
+    return ParseResult{ParseStatus::kOk, request, "", ""};
+  }
+
+  // install / update / upgradeDeps 均必须携带合法的非空 appId，
+  // 防止单应用目标缺失时意外扩大到全部应用。
   if (!isValidAppId(request.appId)) {
     return fatalRequest(kErrorCodeInvalidRequest, "start: invalid appId");
   }
 
-  if (request.operation == HelperOperation::kUpdate) {
-    // update 不接受 version/force（§6.3），版本语义只属于 install。
+  if (request.operation == HelperOperation::kUpdate ||
+      request.operation == HelperOperation::kUpgradeDeps) {
+    // update 与 upgradeDeps 均不接受 version/force，版本语义只属于 install。
     if (hasVersion || hasForce) {
       return fatalRequest(kErrorCodeInvalidRequest,
                           "start: update must not carry version or force");

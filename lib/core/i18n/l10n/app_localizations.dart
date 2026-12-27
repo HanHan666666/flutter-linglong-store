@@ -4687,6 +4687,42 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已运行 {elapsed}'**
   String repairElapsedTime(String elapsed);
+
+  /// No description provided for @upgradeDepsOnly.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅更新依赖'**
+  String get upgradeDepsOnly;
+
+  /// No description provided for @upgradeAllDeps.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新全部应用的依赖'**
+  String get upgradeAllDeps;
+
+  /// No description provided for @upgradeAllDepsConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新全部应用的依赖'**
+  String get upgradeAllDepsConfirmTitle;
+
+  /// No description provided for @upgradeAllDepsConfirmMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'将检查并更新本机所有已安装玲珑应用的 Base、Runtime 等共享依赖，同时保留各应用本体版本不变。\n\n注意：共享依赖更新可能会影响依赖同一运行环境的其他应用。是否继续？'**
+  String get upgradeAllDepsConfirmMessage;
+
+  /// No description provided for @upgradeAllDepsTaskName.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部已安装应用的依赖'**
+  String get upgradeAllDepsTaskName;
+
+  /// No description provided for @upgradeDepsActionLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'依赖更新'**
+  String get upgradeDepsActionLabel;
 }
 
 class _AppLocalizationsDelegate

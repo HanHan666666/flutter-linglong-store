@@ -883,7 +883,6 @@
   "rankingTabHot": "人気ランキング",
   "sidebarAllApps": "すべて",
   "sidebarRanking": "ランキング",
-
   "installErrorGeneric": "インストールに失敗しました",
   "installErrorTimeout": "インストール失敗: プログレスがタイムアウトしました",
   "installCancelled": "インストールをキャンセルしました",
@@ -929,7 +928,6 @@
       }
     }
   },
-
   "installStatusStarting": "インストールを開始",
   "installStatusInstallingApp": "アプリをインストール中",
   "installStatusInstallingRuntime": "ランタイムをインストール中",
@@ -939,7 +937,6 @@
   "installStatusPostProcessing": "インストール後処理",
   "installStatusCompleted": "インストール完了",
   "installStatusProcessing": "処理中",
-
   "waitingForOperation": "{operation}を待っています...",
   "@waitingForOperation": {
     "placeholders": {
@@ -1009,10 +1006,8 @@
       }
     }
   },
-
   "taskCrashInterrupted": "アプリがクラッシュし、タスクが中断されました",
   "taskCrashRetryHint": "実行中にアプリがクラッシュしました。再試行してください",
-
   "uninstallFailedWithError": "アンインストールに失敗しました: {error}",
   "@uninstallFailedWithError": {
     "placeholders": {
@@ -1045,7 +1040,6 @@
       }
     }
   },
-  "shortcutCreated": "ショートカットを作成しました",
   "shortcutCreatedWithPath": "ショートカットを作成しました: {path}",
   "@shortcutCreatedWithPath": {
     "placeholders": {
@@ -1105,29 +1099,74 @@
   "iKnow": "了解",
   "viewDownloadManager": "ダウンロード管理を見る",
   "a11ySearchByTag": "タグで検索: {tag}",
-  "@a11ySearchByTag": { "placeholders": { "tag": {} } },
+  "@a11ySearchByTag": {
+    "placeholders": {
+      "tag": {}
+    }
+  },
   "a11yRemoveSearchTag": "検索タグを削除: {tag}",
-  "@a11yRemoveSearchTag": { "placeholders": { "tag": {} } },
+  "@a11yRemoveSearchTag": {
+    "placeholders": {
+      "tag": {}
+    }
+  },
   "a11yInstallApp": "{appName} をインストール",
-  "@a11yInstallApp": { "placeholders": { "appName": {} } },
+  "@a11yInstallApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yUpdateApp": "{appName} を更新",
-  "@a11yUpdateApp": { "placeholders": { "appName": {} } },
+  "@a11yUpdateApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yOpenApp": "{appName} を開く",
-  "@a11yOpenApp": { "placeholders": { "appName": {} } },
+  "@a11yOpenApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yUninstallApp": "{appName} をアンインストール",
-  "@a11yUninstallApp": { "placeholders": { "appName": {} } },
+  "@a11yUninstallApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11ySearchBox": "アプリを検索",
   "a11ySearchInputHint": "キーワードを入力して検索",
   "a11yCommentInputHint": "コメント内容を入力",
   "a11ySidebarNav": "サイドバーナビゲーション",
   "a11yAppCard": "{appName}、バージョン {version}、{status}",
-  "@a11yAppCard": { "placeholders": { "appName": {}, "version": {}, "status": {} } },
+  "@a11yAppCard": {
+    "placeholders": {
+      "appName": {},
+      "version": {},
+      "status": {}
+    }
+  },
   "a11yRankingItem": "第 {rank} 位、{appName}",
-  "@a11yRankingItem": { "placeholders": { "rank": {}, "appName": {} } },
+  "@a11yRankingItem": {
+    "placeholders": {
+      "rank": {},
+      "appName": {}
+    }
+  },
   "a11yProcessItem": "プロセス {name}、PID {pid}",
-  "@a11yProcessItem": { "placeholders": { "name": {}, "pid": {} } },
+  "@a11yProcessItem": {
+    "placeholders": {
+      "name": {},
+      "pid": {}
+    }
+  },
   "a11yDownloadItem": "{appName} のダウンロード、進捗 {percent}%",
-  "@a11yDownloadItem": { "placeholders": { "appName": {}, "percent": {} } },
+  "@a11yDownloadItem": {
+    "placeholders": {
+      "appName": {},
+      "percent": {}
+    }
+  },
   "a11yRecommendPage": "おすすめ",
   "a11yAllAppsPage": "すべてのアプリ",
   "a11yRankingPage": "ランキング",
@@ -1216,7 +1255,13 @@
   "envManagementNotDetected": "未検出",
   "envManagementUnknown": "不明",
   "envManagementUsagePercent": "使用率 {percent}%",
-  "@envManagementUsagePercent": {"placeholders": {"percent": {"type": "int"}}},
+  "@envManagementUsagePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envManagementEnvironmentHealthyUpgrade": "環境は正常（アップグレード推奨）",
   "envManagementEnvironmentHealthy": "環境は正常",
   "envManagementRepositoryReadFailed": "リポジトリ設定の読み取りに失敗しました",
@@ -1235,17 +1280,38 @@
   "envIssueRepositoryNotConfiguredDescription": "現在有効な Linyaps リポジトリ設定がありません。先にリポジトリを追加または修復する必要があります。",
   "envIssueDataPermissionTitle": "Linyaps データディレクトリの権限異常",
   "envIssueDataPermissionDescription": "ll-package-manager はユーザー {serviceUser} として実行されていますが、Linyaps データディレクトリまたは重要な状態ファイルの所有者が異常であり、リポジトリ移行、ダウンロードオブジェクトや layer の作成に失敗する可能性があります。",
-  "@envIssueDataPermissionDescription": {"placeholders": {"serviceUser": {"type": "String"}}},
+  "@envIssueDataPermissionDescription": {
+    "placeholders": {
+      "serviceUser": {
+        "type": "String"
+      }
+    }
+  },
   "envIssueLocalDataDetectionTitle": "Linyaps ローカルデータの検出に失敗しました",
   "envIssueLocalDataDetectionDescription": "linyaps ローカルデータの読み取りチェックを実行できません。ll-cli と package-manager サービスの状態を確認してください。",
   "envIssueLocalDataUnavailableTitle": "Linyaps ローカルデータを利用できません",
   "envIssueLocalDataUnavailableDescription": "linyaps の実行パスに従ってインストール済みアプリデータを読み取れません。アプリリスト、インストールや実行に影響する可能性があります。先に Linyaps データディレクトリの権限とベース環境の状態を確認してから、必要に応じて修復を実行してください。",
   "envIssueStorageSpaceTitle": "Linyaps の保存先の空き領域が不足しています",
   "envIssueStorageSpaceDescription": "現在 {path} のあるファイルシステムの使用率は約 {percent}% です。整理するか保存先を移動することをおすすめします。",
-  "@envIssueStorageSpaceDescription": {"placeholders": {"path": {"type": "String"}, "percent": {"type": "int"}}},
+  "@envIssueStorageSpaceDescription": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envIssueRunningAppsTitle": "実行中の Linyaps アプリがあります",
   "envIssueRunningAppsDescription": "現在 {count} 件の Linyaps アプリが実行中です。保存先を移動する前に必ず終了してください。",
-  "@envIssueRunningAppsDescription": {"placeholders": {"count": {"type": "int"}}},
+  "@envIssueRunningAppsDescription": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envRepairAction": "修復",
   "envHandleAction": "対処",
   "envRepairLocalDataTitle": "Linyaps ローカルデータを修復",
@@ -1253,11 +1319,29 @@
   "envRepairLocalDataConfirm": "修復を実行",
   "envRepairPermissionTitle": "Linyaps データディレクトリの権限を修復",
   "envRepairPermissionMessage": "管理者権限で {rootPath} の重要なディレクトリと状態ファイルの所有者を {serviceUser} に戻し、Linyaps package-manager を再起動します。続行しますか？",
-  "@envRepairPermissionMessage": {"placeholders": {"rootPath": {"type": "String"}, "serviceUser": {"type": "String"}}},
+  "@envRepairPermissionMessage": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      },
+      "serviceUser": {
+        "type": "String"
+      }
+    }
+  },
   "envRepairPermissionConfirm": "権限を修復",
   "envMoveStorageTitle": "Linyaps の保存先を移動",
   "envMoveStorageMessage": "{rootPath} を {targetPath} にコピーし、systemd bind mount を作成します。対象パーティションの空き容量が十分であることをご確認ください。",
-  "@envMoveStorageMessage": {"placeholders": {"rootPath": {"type": "String"}, "targetPath": {"type": "String"}}},
+  "@envMoveStorageMessage": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      },
+      "targetPath": {
+        "type": "String"
+      }
+    }
+  },
   "envMoveStorageConfirm": "移動を開始",
   "envAddRepositoryTitle": "Linyaps リポジトリを追加",
   "envRepositoryName": "リポジトリ名",
@@ -1267,43 +1351,112 @@
   "envSaveAction": "保存",
   "envDeleteAction": "削除",
   "envUpdateRepositoryTitle": "リポジトリアドレスを変更: {name}",
-  "@envUpdateRepositoryTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@envUpdateRepositoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envSetPriorityTitle": "優先度を設定: {name}",
-  "@envSetPriorityTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@envSetPriorityTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryPriority": "優先度",
   "envPriorityMustBeNumber": "優先度は数字である必要があります",
   "envRemoveRepositoryTitle": "リポジトリを削除",
   "envRemoveRepositoryMessage": "リポジトリ {name} を削除しますか？",
-  "@envRemoveRepositoryMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@envRemoveRepositoryMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryAdded": "リポジトリを追加しました",
   "envRepositoryAddFailed": "リポジトリの追加に失敗しました: {error}",
-  "@envRepositoryAddFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryAddFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryUpdated": "リポジトリを更新しました",
   "envRepositoryUpdateFailed": "リポジトリの更新に失敗しました: {error}",
-  "@envRepositoryUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envPriorityUpdated": "優先度を更新しました",
   "envPriorityUpdateFailed": "優先度の設定に失敗しました: {error}",
-  "@envPriorityUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envPriorityUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryRemoved": "リポジトリを削除しました",
   "envRepositoryRemoveFailed": "リポジトリの削除に失敗しました: {error}",
-  "@envRepositoryRemoveFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryRemoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envDefaultRepositoryUpdated": "デフォルトリポジトリを更新しました",
   "envDefaultRepositoryUpdateFailed": "デフォルトリポジトリの設定に失敗しました: {error}",
-  "@envDefaultRepositoryUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envDefaultRepositoryUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envMirrorEnabled": "ミラーを有効にしました",
   "envMirrorDisabled": "ミラーを無効にしました",
   "envMirrorUpdateFailed": "ミラー状態の変更に失敗しました: {error}",
-  "@envMirrorUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envMirrorUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envOpenLogDirectoryFailed": "ログディレクトリを開けませんでした",
   "envRepositoryNotLoaded": "リポジトリ設定がまだ読み込まれていません",
   "envRepositoryDefaultValue": "デフォルトリポジトリ: {name}",
-  "@envRepositoryDefaultValue": {"placeholders": {"name": {"type": "String"}}},
+  "@envRepositoryDefaultValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envNotSet": "未設定",
   "envAddRepository": "リポジトリを追加",
   "envNoRepositories": "リポジトリ設定がありません",
   "envDefaultBadge": "デフォルト",
   "envRepositoryDetails": "name={name}  priority={priority}",
-  "@envRepositoryDetails": {"placeholders": {"name": {"type": "String"}, "priority": {"type": "String"}}},
+  "@envRepositoryDetails": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryActions": "リポジトリ操作",
   "envEditAddress": "アドレスを変更",
   "envSetDefault": "デフォルトに設定",
@@ -1313,15 +1466,36 @@
   "envCurrentStorageLocation": "現在の保存先",
   "envStorageNotAnalyzed": "保存先の分析がまだ完了していません",
   "envStorageSummary": "{path}  使用率 {percent}%",
-  "@envStorageSummary": {"placeholders": {"path": {"type": "String"}, "percent": {"type": "int"}}},
+  "@envStorageSummary": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envNewStorageLocation": "新しい保存先",
   "envStorageMoveMethod": "移動方式",
   "envStorageMoveMethodDescription": "Linyaps は現在インストールディレクトリの直接変更に対応していません。ここではデータをコピーした後 systemd bind mount を作成し、新しいディレクトリを {rootPath} にマウントします。",
-  "@envStorageMoveMethodDescription": {"placeholders": {"rootPath": {"type": "String"}}},
+  "@envStorageMoveMethodDescription": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      }
+    }
+  },
   "envMoveStorageAction": "保存先を移動",
   "envCloseAppsBeforeMoveTitle": "移動前にアプリを終了する必要があります",
   "envCloseAppsBeforeMoveMessage": "現在 {count} 件の Linyaps アプリが実行中です。",
-  "@envCloseAppsBeforeMoveMessage": {"placeholders": {"count": {"type": "int"}}},
+  "@envCloseAppsBeforeMoveMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultDataPermissionCompleted": "Linyaps データディレクトリの権限を修復しました",
   "envResultDataPermissionFailed": "Linyaps データディレクトリの権限修復に失敗しました",
   "envResultLocalDataUnsupported": "現在のシステムコンポーネントは問題オブジェクトの自動消去に対応していないため、Linyaps ローカルデータを自動修復できません。システム関連コンポーネントをアップグレードするか、ディストリビューションのツールで対処してください。",
@@ -1331,31 +1505,106 @@
   "envResultLocalDataChecksumMismatch": "Linyaps ローカルデータの再検証でオブジェクトの checksum 不一致が発見され、自動消去後も修復が完了しませんでした。再取得後も再発する場合は通常、上流リポジトリデータまたは linyaps ローカルストレージの互換性修復が必要です。",
   "envPartialCommitsUnknown": "一部 partial commits",
   "envPartialCommitsCount": "{count} 件の partial commits",
-  "@envPartialCommitsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@envPartialCommitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultLocalDataRepullCompleted": "Linyaps ローカルデータの問題オブジェクトを消去し、{partialCommits} を再取得して、再検証に合格しました。",
-  "@envResultLocalDataRepullCompleted": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullCompleted": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullCompletedLegacy": "Linyaps ローカルデータの問題オブジェクトを消去し、{partialCommits} を再取得して、再検証に合格しました（旧バージョンのシステムパラメータと互換）。",
-  "@envResultLocalDataRepullCompletedLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullCompletedLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullFailed": "Linyaps ローカルデータの自動処理可能な問題オブジェクトを消去し、{partialCommits} の再取得を試みましたが、再取得後も再検証に合格しませんでした。ログで各 ref の取得または再検証の失敗原因をご確認ください。",
-  "@envResultLocalDataRepullFailed": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullFailed": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullFailedLegacy": "Linyaps ローカルデータの自動処理可能な問題オブジェクトを消去し、{partialCommits} の再取得を試みましたが、再取得後も再検証に合格しませんでした。ログで各 ref の取得または再検証の失敗原因をご確認ください。（旧バージョンのシステムパラメータと互換）",
-  "@envResultLocalDataRepullFailedLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullFailedLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullChecksumMismatch": "Linyaps ローカルデータの自動処理可能な問題オブジェクトを消去し、{partialCommits} の再取得を試みましたが、再検証でも checksum 不一致が発見されました。上流リポジトリデータと linyaps ローカルストレージモードの非互換の可能性があります。",
-  "@envResultLocalDataRepullChecksumMismatch": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullChecksumMismatch": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullChecksumMismatchLegacy": "Linyaps ローカルデータの自動処理可能な問題オブジェクトを消去し、{partialCommits} の再取得を試みましたが、再検証でも checksum 不一致が発見されました。上流リポジトリデータと linyaps ローカルストレージモードの非互換の可能性があります。（旧バージョンのシステムパラメータと互換）",
-  "@envResultLocalDataRepullChecksumMismatchLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullChecksumMismatchLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageBlockedRunningApps": "まだ {count} 件の Linyaps アプリが実行中です。終了してから保存先を移動してください。",
-  "@envResultStorageBlockedRunningApps": {"placeholders": {"count": {"type": "int"}}},
+  "@envResultStorageBlockedRunningApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultStorageBlockedActiveTask": "ダウンロード管理にまだインストールまたは更新タスクがあります。完了を待つかタスクをキャンセルしてから Linyaps の保存先を移動してください。",
   "envResultStorageBlockedNamedTask": "現在「{name}」を処理中です。完了を待つかタスクをキャンセルしてから Linyaps の保存先を移動してください。",
-  "@envResultStorageBlockedNamedTask": {"placeholders": {"name": {"type": "String"}}},
+  "@envResultStorageBlockedNamedTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageAlreadyBindMounted": "{path} は既に bind mount されています。先に既存のマウント設定をご確認のうえ移行してください。",
-  "@envResultStorageAlreadyBindMounted": {"placeholders": {"path": {"type": "String"}}},
+  "@envResultStorageAlreadyBindMounted": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageFilesystemUnavailable": "対象パスのあるファイルシステムの容量を読み取れません: {path}",
-  "@envResultStorageFilesystemUnavailable": {"placeholders": {"path": {"type": "String"}}},
+  "@envResultStorageFilesystemUnavailable": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageSpaceUnknown": "現在のディレクトリまたは対象パスのディスク容量を確認できません。確認してから再試行してください。",
   "envResultStorageInsufficientSpace": "対象パスの利用可能領域が不足しています。最低 {requiredSpace} が必要で、現在利用可能なのは {availableSpace} です。",
-  "@envResultStorageInsufficientSpace": {"placeholders": {"requiredSpace": {"type": "String"}, "availableSpace": {"type": "String"}}},
+  "@envResultStorageInsufficientSpace": {
+    "placeholders": {
+      "requiredSpace": {
+        "type": "String"
+      },
+      "availableSpace": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageTargetNotAbsolute": "対象パスは絶対パスである必要があります。",
   "envResultStorageTargetContainsLineBreak": "対象パスに改行文字を含めることはできません。",
   "envResultStorageTargetUnsafeSystemPath": "対象パスはシステムのルートディレクトリや現在の Linyaps ディレクトリにすることはできません。",
@@ -1363,7 +1612,13 @@
   "envResultStorageMoveCompleted": "Linyaps の保存先を移動しました",
   "envResultStorageMoveFailed": "Linyaps の保存先の移動に失敗しました",
   "envResultUnexpectedFailure": "操作に失敗しました: {error}",
-  "@envResultUnexpectedFailure": {"placeholders": {"error": {"type": "String"}}},
+  "@envResultUnexpectedFailure": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "errorSolutionHelpTooltip": "解決策を見る",
   "a11yErrorSolutionHelp": "このインストールエラーの解決策を調べる",
   "errorSolutionNoSolution": "解決策はまだありません",
@@ -1418,5 +1673,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "upgradeDepsOnly": "依存関係のみ更新",
+  "upgradeAllDeps": "すべてのアプリの依存関係を更新",
+  "upgradeAllDepsConfirmTitle": "すべてのアプリの依存関係を更新",
+  "upgradeAllDepsConfirmMessage": "インストール済みのすべての Linglong アプリについて、アプリ本体のバージョンを保ったまま Base や Runtime などの共有依存関係を確認・更新します。\n\n注意：共有依存関係の更新は、同じランタイムを使用する他のアプリに影響する場合があります。続行しますか？",
+  "upgradeAllDepsTaskName": "すべてのインストール済みアプリの依存関係",
+  "upgradeDepsActionLabel": "依存関係の更新"
 }

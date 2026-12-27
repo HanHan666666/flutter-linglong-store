@@ -386,6 +386,17 @@ class _ControllableLinglongCliRepository implements LinglongCliRepository {
     String appId, {
     bool noAutoPrune = false,
   }) async* {}
+
+  @override
+  Stream<InstallProgress> upgradeAppDependencies(
+    String appId, {
+    bool noAutoPrune = false,
+  }) async* {}
+
+  @override
+  Stream<InstallProgress> upgradeAllDependencies({
+    bool noAutoPrune = false,
+  }) async* {}
 }
 
 class _FakeAnalyticsRepository implements AnalyticsRepository {

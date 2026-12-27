@@ -883,7 +883,6 @@
   "rankingTabHot": "인기 순위",
   "sidebarAllApps": "전체",
   "sidebarRanking": "순위",
-
   "installErrorGeneric": "설치 실패",
   "installErrorTimeout": "설치 실패: 진행률 시간 초과",
   "installCancelled": "설치가 취소되었습니다",
@@ -929,7 +928,6 @@
       }
     }
   },
-
   "installStatusStarting": "설치 시작",
   "installStatusInstallingApp": "앱 설치 중",
   "installStatusInstallingRuntime": "런타임 설치 중",
@@ -939,7 +937,6 @@
   "installStatusPostProcessing": "설치 후 처리",
   "installStatusCompleted": "설치 완료",
   "installStatusProcessing": "처리 중",
-
   "waitingForOperation": "{operation} 대기 중...",
   "@waitingForOperation": {
     "placeholders": {
@@ -1009,10 +1006,8 @@
       }
     }
   },
-
   "taskCrashInterrupted": "앱 크래시로 작업이 중단되었습니다",
   "taskCrashRetryHint": "실행 중 앱이 크래시했습니다. 다시 시도하세요",
-
   "uninstallFailedWithError": "제거 실패: {error}",
   "@uninstallFailedWithError": {
     "placeholders": {
@@ -1045,7 +1040,6 @@
       }
     }
   },
-  "shortcutCreated": "바로 가기가 생성되었습니다",
   "shortcutCreatedWithPath": "바로 가기 생성됨: {path}",
   "@shortcutCreatedWithPath": {
     "placeholders": {
@@ -1105,29 +1099,74 @@
   "iKnow": "확인",
   "viewDownloadManager": "다운로드 관리 보기",
   "a11ySearchByTag": "태그로 검색: {tag}",
-  "@a11ySearchByTag": { "placeholders": { "tag": {} } },
+  "@a11ySearchByTag": {
+    "placeholders": {
+      "tag": {}
+    }
+  },
   "a11yRemoveSearchTag": "검색 태그 제거: {tag}",
-  "@a11yRemoveSearchTag": { "placeholders": { "tag": {} } },
+  "@a11yRemoveSearchTag": {
+    "placeholders": {
+      "tag": {}
+    }
+  },
   "a11yInstallApp": "{appName} 설치",
-  "@a11yInstallApp": { "placeholders": { "appName": {} } },
+  "@a11yInstallApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yUpdateApp": "{appName} 업데이트",
-  "@a11yUpdateApp": { "placeholders": { "appName": {} } },
+  "@a11yUpdateApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yOpenApp": "{appName} 열기",
-  "@a11yOpenApp": { "placeholders": { "appName": {} } },
+  "@a11yOpenApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yUninstallApp": "{appName} 제거",
-  "@a11yUninstallApp": { "placeholders": { "appName": {} } },
+  "@a11yUninstallApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11ySearchBox": "앱 검색",
   "a11ySearchInputHint": "키워드를 입력해 검색",
   "a11yCommentInputHint": "댓글 내용 입력",
   "a11ySidebarNav": "사이드바 내비게이션",
   "a11yAppCard": "{appName}, 버전 {version}, {status}",
-  "@a11yAppCard": { "placeholders": { "appName": {}, "version": {}, "status": {} } },
+  "@a11yAppCard": {
+    "placeholders": {
+      "appName": {},
+      "version": {},
+      "status": {}
+    }
+  },
   "a11yRankingItem": "{rank}위, {appName}",
-  "@a11yRankingItem": { "placeholders": { "rank": {}, "appName": {} } },
+  "@a11yRankingItem": {
+    "placeholders": {
+      "rank": {},
+      "appName": {}
+    }
+  },
   "a11yProcessItem": "프로세스 {name}, PID {pid}",
-  "@a11yProcessItem": { "placeholders": { "name": {}, "pid": {} } },
+  "@a11yProcessItem": {
+    "placeholders": {
+      "name": {},
+      "pid": {}
+    }
+  },
   "a11yDownloadItem": "{appName} 다운로드, 진행률 {percent}%",
-  "@a11yDownloadItem": { "placeholders": { "appName": {}, "percent": {} } },
+  "@a11yDownloadItem": {
+    "placeholders": {
+      "appName": {},
+      "percent": {}
+    }
+  },
   "a11yRecommendPage": "추천",
   "a11yAllAppsPage": "전체 앱",
   "a11yRankingPage": "순위",
@@ -1216,7 +1255,13 @@
   "envManagementNotDetected": "감지되지 않음",
   "envManagementUnknown": "알 수 없음",
   "envManagementUsagePercent": "사용률 {percent}%",
-  "@envManagementUsagePercent": {"placeholders": {"percent": {"type": "int"}}},
+  "@envManagementUsagePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envManagementEnvironmentHealthyUpgrade": "환경 정상(업그레이드 권장)",
   "envManagementEnvironmentHealthy": "환경 정상",
   "envManagementRepositoryReadFailed": "저장소 설정 읽기 실패",
@@ -1235,17 +1280,38 @@
   "envIssueRepositoryNotConfiguredDescription": "현재 사용 가능한 Linyaps 저장소 설정이 없습니다. 먼저 저장소를 추가하거나 복구해야 합니다.",
   "envIssueDataPermissionTitle": "Linyaps 데이터 디렉터리 권한 이상",
   "envIssueDataPermissionDescription": "ll-package-manager 는 {serviceUser} 사용자로 실행되지만, Linyaps 데이터 디렉터리 또는 핵심 상태 파일의 소유자가 비정상이어서 저장소 마이그레이션, 다운로드 객체 또는 layer 생성이 실패할 수 있습니다.",
-  "@envIssueDataPermissionDescription": {"placeholders": {"serviceUser": {"type": "String"}}},
+  "@envIssueDataPermissionDescription": {
+    "placeholders": {
+      "serviceUser": {
+        "type": "String"
+      }
+    }
+  },
   "envIssueLocalDataDetectionTitle": "Linyaps 로컬 데이터 감지 실패",
   "envIssueLocalDataDetectionDescription": "linyaps 로컬 데이터 읽기 검사를 실행할 수 없습니다. ll-cli 와 package-manager 서비스 상태를 확인하세요.",
   "envIssueLocalDataUnavailableTitle": "Linyaps 로컬 데이터 사용 불가",
   "envIssueLocalDataUnavailableDescription": "linyaps 실행 경로에 따라 설치된 앱 데이터를 읽을 수 없습니다. 앱 목록, 설치 또는 실행에 영향을 줄 수 있습니다. 먼저 Linyaps 데이터 디렉터리 권한과 기반 환경 상태를 확인한 후 필요에 따라 복구를 진행하세요.",
   "envIssueStorageSpaceTitle": "Linyaps 저장 위치 공간 부족",
   "envIssueStorageSpaceDescription": "현재 {path} 가 있는 파일 시스템 사용률이 약 {percent}% 입니다. 정리하거나 저장 위치를 이동하는 것이 좋습니다.",
-  "@envIssueStorageSpaceDescription": {"placeholders": {"path": {"type": "String"}, "percent": {"type": "int"}}},
+  "@envIssueStorageSpaceDescription": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envIssueRunningAppsTitle": "실행 중인 Linyaps 앱이 있습니다",
   "envIssueRunningAppsDescription": "현재 {count}개의 Linyaps 앱이 실행 중입니다. 저장 위치를 이동하기 전에 반드시 종료하세요.",
-  "@envIssueRunningAppsDescription": {"placeholders": {"count": {"type": "int"}}},
+  "@envIssueRunningAppsDescription": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envRepairAction": "복구",
   "envHandleAction": "처리",
   "envRepairLocalDataTitle": "Linyaps 로컬 데이터 복구",
@@ -1253,11 +1319,29 @@
   "envRepairLocalDataConfirm": "복구 실행",
   "envRepairPermissionTitle": "Linyaps 데이터 디렉터리 권한 복구",
   "envRepairPermissionMessage": "관리자 권한으로 {rootPath} 의 핵심 디렉터리와 상태 파일 소유자를 {serviceUser} 로 되돌리고, Linyaps package-manager 를 재시작합니다. 계속하시겠습니까?",
-  "@envRepairPermissionMessage": {"placeholders": {"rootPath": {"type": "String"}, "serviceUser": {"type": "String"}}},
+  "@envRepairPermissionMessage": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      },
+      "serviceUser": {
+        "type": "String"
+      }
+    }
+  },
   "envRepairPermissionConfirm": "권한 복구",
   "envMoveStorageTitle": "Linyaps 저장 위치 이동",
   "envMoveStorageMessage": "{rootPath} 을(를) {targetPath} 로 복사하고 systemd bind mount 를 생성합니다. 대상 파티션의 여유 공간이 충분한지 확인하세요.",
-  "@envMoveStorageMessage": {"placeholders": {"rootPath": {"type": "String"}, "targetPath": {"type": "String"}}},
+  "@envMoveStorageMessage": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      },
+      "targetPath": {
+        "type": "String"
+      }
+    }
+  },
   "envMoveStorageConfirm": "이동 시작",
   "envAddRepositoryTitle": "Linyaps 저장소 추가",
   "envRepositoryName": "저장소 이름",
@@ -1267,43 +1351,112 @@
   "envSaveAction": "저장",
   "envDeleteAction": "삭제",
   "envUpdateRepositoryTitle": "저장소 주소 변경: {name}",
-  "@envUpdateRepositoryTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@envUpdateRepositoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envSetPriorityTitle": "우선순위 설정: {name}",
-  "@envSetPriorityTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@envSetPriorityTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryPriority": "우선순위",
   "envPriorityMustBeNumber": "우선순위는 숫자여야 합니다",
   "envRemoveRepositoryTitle": "저장소 삭제",
   "envRemoveRepositoryMessage": "저장소 {name} 을(를) 삭제하시겠습니까?",
-  "@envRemoveRepositoryMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@envRemoveRepositoryMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryAdded": "저장소가 추가되었습니다",
   "envRepositoryAddFailed": "저장소 추가 실패: {error}",
-  "@envRepositoryAddFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryAddFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryUpdated": "저장소가 업데이트되었습니다",
   "envRepositoryUpdateFailed": "저장소 업데이트 실패: {error}",
-  "@envRepositoryUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envPriorityUpdated": "우선순위가 업데이트되었습니다",
   "envPriorityUpdateFailed": "우선순위 설정 실패: {error}",
-  "@envPriorityUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envPriorityUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryRemoved": "저장소가 삭제되었습니다",
   "envRepositoryRemoveFailed": "저장소 삭제 실패: {error}",
-  "@envRepositoryRemoveFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryRemoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envDefaultRepositoryUpdated": "기본 저장소가 업데이트되었습니다",
   "envDefaultRepositoryUpdateFailed": "기본 저장소 설정 실패: {error}",
-  "@envDefaultRepositoryUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envDefaultRepositoryUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envMirrorEnabled": "미러가 활성화되었습니다",
   "envMirrorDisabled": "미러가 비활성화되었습니다",
   "envMirrorUpdateFailed": "미러 상태 변경 실패: {error}",
-  "@envMirrorUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envMirrorUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envOpenLogDirectoryFailed": "로그 디렉터리 열기 실패",
   "envRepositoryNotLoaded": "저장소 설정이 아직 불러와지지 않았습니다",
   "envRepositoryDefaultValue": "기본 저장소: {name}",
-  "@envRepositoryDefaultValue": {"placeholders": {"name": {"type": "String"}}},
+  "@envRepositoryDefaultValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envNotSet": "미설정",
   "envAddRepository": "저장소 추가",
   "envNoRepositories": "저장소 설정이 없습니다",
   "envDefaultBadge": "기본",
   "envRepositoryDetails": "name={name}  priority={priority}",
-  "@envRepositoryDetails": {"placeholders": {"name": {"type": "String"}, "priority": {"type": "String"}}},
+  "@envRepositoryDetails": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryActions": "저장소 작업",
   "envEditAddress": "주소 변경",
   "envSetDefault": "기본으로 설정",
@@ -1313,15 +1466,36 @@
   "envCurrentStorageLocation": "현재 저장 위치",
   "envStorageNotAnalyzed": "저장 위치 분석이 아직 완료되지 않았습니다",
   "envStorageSummary": "{path}  사용률 {percent}%",
-  "@envStorageSummary": {"placeholders": {"path": {"type": "String"}, "percent": {"type": "int"}}},
+  "@envStorageSummary": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envNewStorageLocation": "새 저장 위치",
   "envStorageMoveMethod": "이동 방식",
   "envStorageMoveMethodDescription": "Linyaps 는 현재 설치 디렉터리 직접 변경을 지원하지 않습니다. 여기서는 데이터를 복사한 후 systemd bind mount 를 생성하여 새 디렉터리를 {rootPath} 에 마운트합니다.",
-  "@envStorageMoveMethodDescription": {"placeholders": {"rootPath": {"type": "String"}}},
+  "@envStorageMoveMethodDescription": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      }
+    }
+  },
   "envMoveStorageAction": "저장 위치 이동",
   "envCloseAppsBeforeMoveTitle": "이동 전에 앱을 종료해야 합니다",
   "envCloseAppsBeforeMoveMessage": "현재 {count}개의 Linyaps 앱이 실행 중입니다.",
-  "@envCloseAppsBeforeMoveMessage": {"placeholders": {"count": {"type": "int"}}},
+  "@envCloseAppsBeforeMoveMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultDataPermissionCompleted": "Linyaps 데이터 디렉터리 권한이 복구되었습니다",
   "envResultDataPermissionFailed": "Linyaps 데이터 디렉터리 권한 복구 실패",
   "envResultLocalDataUnsupported": "현재 시스템 구성 요소는 문제 객체 자동 정리를 지원하지 않아 Linyaps 로컬 데이터를 자동 복구할 수 없습니다. 시스템 관련 구성 요소를 업그레이드하거나 배포판 도구로 처리하세요.",
@@ -1331,31 +1505,106 @@
   "envResultLocalDataChecksumMismatch": "Linyaps 로컬 데이터 재검증에서 객체 checksum 불일치가 발견되었고 자동 정리 후에도 복구가 완료되지 않았습니다. 다시 가져온 후에도 재현되면 보통 상위 저장소 데이터 또는 linyaps 로컬 스토리지 호환성 수정이 필요합니다.",
   "envPartialCommitsUnknown": "일부 partial commits",
   "envPartialCommitsCount": "partial commits {count}개",
-  "@envPartialCommitsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@envPartialCommitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultLocalDataRepullCompleted": "Linyaps 로컬 데이터의 문제 객체를 정리하고 {partialCommits} 을(를) 다시 가져와 재검증을 통과했습니다.",
-  "@envResultLocalDataRepullCompleted": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullCompleted": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullCompletedLegacy": "Linyaps 로컬 데이터의 문제 객체를 정리하고 {partialCommits} 을(를) 다시 가져와 재검증을 통과했습니다(구버전 시스템 파라미터 호환).",
-  "@envResultLocalDataRepullCompletedLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullCompletedLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullFailed": "Linyaps 로컬 데이터에서 자동 처리 가능한 문제 객체를 정리하고 {partialCommits} 재가져오기를 시도했지만, 재가져온 후에도 재검증을 통과하지 못했습니다. 로그에서 각 ref 의 가져오기 또는 재검증 실패 원인을 확인하세요.",
-  "@envResultLocalDataRepullFailed": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullFailed": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullFailedLegacy": "Linyaps 로컬 데이터에서 자동 처리 가능한 문제 객체를 정리하고 {partialCommits} 재가져오기를 시도했지만, 재가져온 후에도 재검증을 통과하지 못했습니다. 로그에서 각 ref 의 가져오기 또는 재검증 실패 원인을 확인하세요.(구버전 시스템 파라미터 호환)",
-  "@envResultLocalDataRepullFailedLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullFailedLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullChecksumMismatch": "Linyaps 로컬 데이터에서 자동 처리 가능한 문제 객체를 정리하고 {partialCommits} 재가져오기를 시도했지만, 재검증에서 여전히 checksum 불일치가 발견되었습니다. 상위 저장소 데이터와 linyaps 로컬 스토리지 모드의 비호환 가능성이 있습니다.",
-  "@envResultLocalDataRepullChecksumMismatch": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullChecksumMismatch": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullChecksumMismatchLegacy": "Linyaps 로컬 데이터에서 자동 처리 가능한 문제 객체를 정리하고 {partialCommits} 재가져오기를 시도했지만, 재검증에서 여전히 checksum 불일치가 발견되었습니다. 상위 저장소 데이터와 linyaps 로컬 스토리지 모드의 비호환 가능성이 있습니다.(구버전 시스템 파라미터 호환)",
-  "@envResultLocalDataRepullChecksumMismatchLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullChecksumMismatchLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageBlockedRunningApps": "아직 {count}개의 Linyaps 앱이 실행 중입니다. 종료한 후 저장 위치를 이동하세요.",
-  "@envResultStorageBlockedRunningApps": {"placeholders": {"count": {"type": "int"}}},
+  "@envResultStorageBlockedRunningApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultStorageBlockedActiveTask": "다운로드 관리에 아직 설치 또는 업데이트 작업이 있습니다. 완료를 기다리거나 작업을 취소한 후 Linyaps 저장 위치를 이동하세요.",
   "envResultStorageBlockedNamedTask": "현재 \"{name}\" 처리 중입니다. 완료를 기다리거나 작업을 취소한 후 Linyaps 저장 위치를 이동하세요.",
-  "@envResultStorageBlockedNamedTask": {"placeholders": {"name": {"type": "String"}}},
+  "@envResultStorageBlockedNamedTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageAlreadyBindMounted": "{path} 은(는) 이미 bind mount 되어 있습니다. 기존 마운트 설정을 먼저 확인한 후 마이그레이션하세요.",
-  "@envResultStorageAlreadyBindMounted": {"placeholders": {"path": {"type": "String"}}},
+  "@envResultStorageAlreadyBindMounted": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageFilesystemUnavailable": "대상 경로가 있는 파일 시스템 공간을 읽을 수 없습니다: {path}",
-  "@envResultStorageFilesystemUnavailable": {"placeholders": {"path": {"type": "String"}}},
+  "@envResultStorageFilesystemUnavailable": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageSpaceUnknown": "현재 디렉터리 또는 대상 경로의 디스크 공간을 확인할 수 없습니다. 확인 후 다시 시도하세요.",
   "envResultStorageInsufficientSpace": "대상 경로의 사용 가능 공간이 부족합니다. 최소 {requiredSpace} 이 필요하며, 현재 사용 가능한 공간은 {availableSpace} 입니다.",
-  "@envResultStorageInsufficientSpace": {"placeholders": {"requiredSpace": {"type": "String"}, "availableSpace": {"type": "String"}}},
+  "@envResultStorageInsufficientSpace": {
+    "placeholders": {
+      "requiredSpace": {
+        "type": "String"
+      },
+      "availableSpace": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageTargetNotAbsolute": "대상 경로는 절대 경로여야 합니다.",
   "envResultStorageTargetContainsLineBreak": "대상 경로에 줄바꿈 문자를 포함할 수 없습니다.",
   "envResultStorageTargetUnsafeSystemPath": "대상 경로는 시스템 루트 디렉터리나 현재 Linyaps 디렉터리일 수 없습니다.",
@@ -1363,7 +1612,13 @@
   "envResultStorageMoveCompleted": "Linyaps 저장 위치가 이동되었습니다",
   "envResultStorageMoveFailed": "Linyaps 저장 위치 이동 실패",
   "envResultUnexpectedFailure": "작업 실패: {error}",
-  "@envResultUnexpectedFailure": {"placeholders": {"error": {"type": "String"}}},
+  "@envResultUnexpectedFailure": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "errorSolutionHelpTooltip": "해결 방법 보기",
   "a11yErrorSolutionHelp": "이 설치 오류의 해결 방법 조회",
   "errorSolutionNoSolution": "해결 방법이 아직 없습니다",
@@ -1418,5 +1673,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "upgradeDepsOnly": "의존성만 업데이트",
+  "upgradeAllDeps": "모든 앱 의존성 업데이트",
+  "upgradeAllDepsConfirmTitle": "모든 앱 의존성 업데이트",
+  "upgradeAllDepsConfirmMessage": "설치된 모든 Linglong 앱의 본체 버전은 유지한 채 Base 및 Runtime 등 공유 의존성을 확인하고 업데이트합니다.\n\n참고: 공유 의존성 업데이트는 같은 런타임을 사용하는 다른 앱에 영향을 줄 수 있습니다. 계속하시겠습니까?",
+  "upgradeAllDepsTaskName": "설치된 모든 앱의 의존성",
+  "upgradeDepsActionLabel": "의존성 업데이트"
 }

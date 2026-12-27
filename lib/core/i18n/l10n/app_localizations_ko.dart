@@ -2626,4 +2626,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String repairElapsedTime(String elapsed) {
     return '실행 시간 $elapsed';
   }
+
+  @override
+  String get upgradeDepsOnly => '의존성만 업데이트';
+
+  @override
+  String get upgradeAllDeps => '모든 앱 의존성 업데이트';
+
+  @override
+  String get upgradeAllDepsConfirmTitle => '모든 앱 의존성 업데이트';
+
+  @override
+  String get upgradeAllDepsConfirmMessage =>
+      '설치된 모든 Linglong 앱의 본체 버전은 유지한 채 Base 및 Runtime 등 공유 의존성을 확인하고 업데이트합니다.\n\n참고: 공유 의존성 업데이트는 같은 런타임을 사용하는 다른 앱에 영향을 줄 수 있습니다. 계속하시겠습니까?';
+
+  @override
+  String get upgradeAllDepsTaskName => '설치된 모든 앱의 의존성';
+
+  @override
+  String get upgradeDepsActionLabel => '의존성 업데이트';
 }

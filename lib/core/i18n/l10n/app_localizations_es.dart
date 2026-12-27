@@ -2751,4 +2751,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String repairElapsedTime(String elapsed) {
     return 'Tiempo transcurrido: $elapsed';
   }
+
+  @override
+  String get upgradeDepsOnly => 'Actualizar solo dependencias';
+
+  @override
+  String get upgradeAllDeps => 'Actualizar dependencias de todas las apps';
+
+  @override
+  String get upgradeAllDepsConfirmTitle =>
+      'Actualizar dependencias de todas las apps';
+
+  @override
+  String get upgradeAllDepsConfirmMessage =>
+      'Comprobará y actualizará las dependencias compartidas (como Base y Runtime) de todas las aplicaciones Linglong instaladas manteniendo intacta la versión de cada aplicación.\n\nNota: Actualizar dependencias compartidas puede afectar a otras aplicaciones que usen el mismo entorno. ¿Continuar?';
+
+  @override
+  String get upgradeAllDepsTaskName =>
+      'Dependencias de todas las apps instaladas';
+
+  @override
+  String get upgradeDepsActionLabel => 'Actualización de dependencias';
 }

@@ -264,18 +264,29 @@ class InstallQueue extends _$InstallQueue {
   }) {
     // 用户明确点击安装/更新：解除上一次授权失败留下的运行时暂停（§10.2）。
     _clearAuthorizationGate();
+    // 单应用依赖更新缺少目标时直接拦截，防止意外扩大到全部应用（#43）。
+    final trimmedAppId = appId.trim();
+    if (kind == InstallTaskKind.upgradeDeps && trimmedAppId.isEmpty) {
+      AppLogger.warning('Rejected upgradeDeps task without target appId');
+      return '';
+    }
+    final effectiveAppId = kind == InstallTaskKind.upgradeAllDeps
+        ? kUpgradeAllDepsTaskAppId
+        : trimmedAppId;
+
     // 检查是否已在队列中
-    if (state.isAppInQueue(appId)) {
-      AppLogger.warning('App $appId is already in queue, skipping');
+    if (state.isAppInQueue(effectiveAppId)) {
+      AppLogger.warning('App $effectiveAppId is already in queue, skipping');
       return '';
     }
 
-    // 升级任务必须不带版本号，否则后续命令构造会出错。
-    final effectiveVersion = kind == InstallTaskKind.update ? null : version;
+    // 升级/依赖更新任务禁止携带版本号或 force。
+    final effectiveVersion = kind == InstallTaskKind.install ? version : null;
+    final effectiveForce = kind == InstallTaskKind.install ? force : false;
     final effectiveTarget =
         target ??
         AppOperationTargetSnapshot(
-          appId: appId,
+          appId: effectiveAppId,
           displayName: appName,
           icon: icon,
           requestedInstallVersion: effectiveVersion,
@@ -283,13 +294,13 @@ class InstallQueue extends _$InstallQueue {
 
     final task = InstallTask(
       id: _generateTaskId(),
-      appId: appId,
+      appId: effectiveAppId,
       appName: appName,
       icon: icon,
       kind: kind,
       target: effectiveTarget,
       version: effectiveVersion,
-      force: force,
+      force: effectiveForce,
       // 入队冻结偏好；已入队任务和人工重试不随设置变化漂移。
       noAutoPrune: noAutoPrune ?? ref.read(noAutoPrunePreferenceProvider),
       status: InstallStatus.pending,
@@ -479,14 +490,47 @@ class InstallQueue extends _$InstallQueue {
       return;
     }
 
+    final capabilities = ref.read(linglongCliCapabilitiesProvider);
+    // 旧版或未知版 CLI 不支持 --deps-only 时必须停止执行，严禁回退到普通 upgrade（#43）。
+    if (task.isDepsOnlyTask && !capabilities.supportsUpgradeDepsOnly) {
+      AppLogger.warning(
+        'Skipping deps-only task ${task.id}: ll-cli does not support --deps-only',
+      );
+      _commitTerminalTask(
+        installingTask.copyWith(
+          status: InstallStatus.failed,
+          failure: const AppOperationFailure(
+            kind: AppOperationFailureKind.execution,
+            diagnostic:
+                'Current ll-cli version does not support upgrade --deps-only',
+            guidanceScenario: LinuxDistributionGuidanceScenario.appUpdateFailure,
+          ),
+          finishedAt: DateTime.now().millisecondsSinceEpoch,
+        ),
+      );
+      return;
+    }
+    if (task.isUpgradeDepsTask && task.appId.trim().isEmpty) {
+      _commitTerminalTask(
+        installingTask.copyWith(
+          status: InstallStatus.failed,
+          failure: const AppOperationFailure(
+            kind: AppOperationFailureKind.execution,
+            diagnostic: 'Missing target appId for deps-only upgrade',
+            guidanceScenario: LinuxDistributionGuidanceScenario.appUpdateFailure,
+          ),
+          finishedAt: DateTime.now().millisecondsSinceEpoch,
+        ),
+      );
+      return;
+    }
+
     AppLogger.info('Processing task: ${task.id} for app: ${task.appId}');
     final executor = AppOperationTaskExecutor(
       repository: ref.read(linglongCliRepositoryProvider),
       // 队列恢复后 CLI 可能已降级，执行前再次保证不下发不支持的参数。
       task: task.copyWith(
-        noAutoPrune:
-            task.noAutoPrune &&
-            ref.read(linglongCliCapabilitiesProvider).supportsAutoPruneControl,
+        noAutoPrune: task.noAutoPrune && capabilities.supportsAutoPruneControl,
       ),
     );
     _activeExecutor?.dispose();
@@ -725,7 +769,7 @@ class InstallQueue extends _$InstallQueue {
     String? diagnostic,
   }) {
     final task = state.currentTask;
-    final scenario = task != null && task.id == taskId && task.isUpdateTask
+    final scenario = task != null && task.id == taskId && task.isUpgradeLikeTask
         ? LinuxDistributionGuidanceScenario.appUpdateFailure
         : LinuxDistributionGuidanceScenario.appInstallFailure;
     return AppOperationFailure(
@@ -939,7 +983,7 @@ class InstallQueue extends _$InstallQueue {
         failure: AppOperationFailure(
           kind: AppOperationFailureKind.interrupted,
           diagnostic: 'Operation interrupted before recovery verification',
-          guidanceScenario: persistedTask.isUpdateTask
+          guidanceScenario: persistedTask.isUpgradeLikeTask
               ? LinuxDistributionGuidanceScenario.appUpdateFailure
               : LinuxDistributionGuidanceScenario.appInstallFailure,
         ),
@@ -971,7 +1015,9 @@ class InstallQueue extends _$InstallQueue {
     final failedTask = state.history
         .where((task) => task.id == taskId)
         .firstOrNull;
-    if (failedTask == null || failedTask.status != InstallStatus.failed) {
+    if (failedTask == null ||
+        (failedTask.status != InstallStatus.failed &&
+            failedTask.status != InstallStatus.interrupted)) {
       return;
     }
     if (state.isAppInQueue(failedTask.appId)) {

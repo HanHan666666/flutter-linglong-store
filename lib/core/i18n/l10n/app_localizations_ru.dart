@@ -2825,4 +2825,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String repairElapsedTime(String elapsed) {
     return 'Прошло $elapsed';
   }
+
+  @override
+  String get upgradeDepsOnly => 'Обновить только зависимости';
+
+  @override
+  String get upgradeAllDeps => 'Обновить зависимости всех приложений';
+
+  @override
+  String get upgradeAllDepsConfirmTitle =>
+      'Обновить зависимости всех приложений';
+
+  @override
+  String get upgradeAllDepsConfirmMessage =>
+      'Будут проверены и обновлены общие зависимости (Base, Runtime и т. д.) для всех установленных приложений Linglong без изменения версий самих приложений.\n\nПримечание: обновление общих зависимостей может повлиять на другие приложения, использующие ту же среду выполнения. Продолжить?';
+
+  @override
+  String get upgradeAllDepsTaskName =>
+      'Зависимости всех установленных приложений';
+
+  @override
+  String get upgradeDepsActionLabel => 'Обновление зависимостей';
 }

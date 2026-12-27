@@ -2891,4 +2891,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String repairElapsedTime(String elapsed) {
     return 'مضى ⁨$elapsed⁩';
   }
+
+  @override
+  String get upgradeDepsOnly => 'تحديث التبعيات فقط';
+
+  @override
+  String get upgradeAllDeps => 'تحديث تبعيات جميع التطبيقات';
+
+  @override
+  String get upgradeAllDepsConfirmTitle => 'تحديث تبعيات جميع التطبيقات';
+
+  @override
+  String get upgradeAllDepsConfirmMessage =>
+      'سيتم فحص وتحديث التبعيات المشتركة (مثل Base وRuntime) لجميع تطبيقات Linglong المثبّتة مع الإبقاء على إصدار كل تطبيق كما هو.\n\nملاحظة: قد يؤثر تحديث التبعيات المشتركة على تطبيقات أخرى تستخدم بيئة التشغيل نفسها. هل تريد المتابعة؟';
+
+  @override
+  String get upgradeAllDepsTaskName => 'تبعيات جميع التطبيقات المثبّتة';
+
+  @override
+  String get upgradeDepsActionLabel => 'تحديث التبعيات';
 }

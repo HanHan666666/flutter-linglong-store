@@ -34,6 +34,8 @@ class AppDetailHeroHeader extends StatelessWidget {
     required this.onCreateShortcut,
     required this.onUninstall,
     required this.onShare,
+    this.onUpgradeDependencies,
+    this.isUpgradeDependenciesEnabled = true,
     this.description,
     this.category,
     this.developer,
@@ -104,6 +106,12 @@ class AppDetailHeroHeader extends StatelessWidget {
 
   /// 分享回调。
   final VoidCallback onShare;
+
+  /// 仅更新依赖回调；低版 CLI 不支持时为 null（隐藏三点菜单入口）。
+  final VoidCallback? onUpgradeDependencies;
+
+  /// 当前是否允许触发「仅更新依赖」。
+  final bool isUpgradeDependenciesEnabled;
 
   /// 安装飞行动画锚点沿用原有图标尺寸。
   static const double _iconSize = 96;
@@ -330,6 +338,8 @@ class AppDetailHeroHeader extends StatelessWidget {
             onCreateShortcut: onCreateShortcut,
             onUninstall: onUninstall,
             onShare: onShare,
+            onUpgradeDependencies: onUpgradeDependencies,
+            isUpgradeDependenciesEnabled: isUpgradeDependenciesEnabled,
           ),
         ],
       ],

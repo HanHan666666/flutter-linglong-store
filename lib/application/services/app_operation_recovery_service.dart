@@ -77,6 +77,11 @@ class AppOperationRecoveryService {
     InstallTask task,
     InstalledApp? installedTarget,
   ) {
+    // 仅更新依赖不改变应用本体版本，崩溃恢复无法仅凭已安装应用版本证明完成；
+    // 按中断处理并保留原始操作类型与范围，供用户显式重试（#43）。
+    if (task.isDepsOnlyTask) {
+      return false;
+    }
     if (installedTarget == null) {
       return false;
     }

@@ -5,8 +5,20 @@
   "a11yMirrorConfirm": "确认",
   "a11yMirrorCancel": "取消",
   "a11yMirrorRepositories": "镜像仓库配置列表",
-  "@a11yMirrorToggle": {"placeholders": {"repository": {"type": "String"}}},
-  "@a11yMirrorRegion": {"placeholders": {"repository": {"type": "String"}}},
+  "@a11yMirrorToggle": {
+    "placeholders": {
+      "repository": {
+        "type": "String"
+      }
+    }
+  },
+  "@a11yMirrorRegion": {
+    "placeholders": {
+      "repository": {
+        "type": "String"
+      }
+    }
+  },
   "mirrorRegionTitle": "镜像地区",
   "mirrorRegionAuto": "自动选择",
   "mirrorRegionChina": "中国 (CN)",
@@ -542,7 +554,6 @@
   "copyLog": "复制日志",
   "copySucceeded": "复制成功",
   "copyErrorMessage": "复制错误信息",
-  "copied": "已复制：{value}",
   "skipCheck": "跳过检测",
   "loadFailed": "加载失败",
   "shortcutCreated": "快捷方式已创建",
@@ -937,7 +948,6 @@
   "rankingTabHot": "热门榜",
   "sidebarAllApps": "全 部",
   "sidebarRanking": "排 行",
-
   "installErrorGeneric": "安装失败",
   "installErrorTimeout": "安装失败: 进度超时",
   "installCancelled": "安装已取消",
@@ -983,7 +993,6 @@
       }
     }
   },
-
   "installStatusStarting": "开始安装",
   "installStatusInstallingApp": "正在安装应用",
   "installStatusInstallingRuntime": "正在安装运行时",
@@ -993,7 +1002,6 @@
   "installStatusPostProcessing": "安装后处理",
   "installStatusCompleted": "安装完成",
   "installStatusProcessing": "正在处理",
-
   "waitingForOperation": "等待{operation}...",
   "@waitingForOperation": {
     "placeholders": {
@@ -1063,10 +1071,8 @@
       }
     }
   },
-
   "taskCrashInterrupted": "应用崩溃，任务中断",
   "taskCrashRetryHint": "应用在执行过程中崩溃，请重试",
-
   "uninstallFailedWithError": "卸载失败: {error}",
   "@uninstallFailedWithError": {
     "placeholders": {
@@ -1099,7 +1105,6 @@
       }
     }
   },
-  "shortcutCreated": "快捷方式已创建",
   "shortcutCreatedWithPath": "快捷方式已创建: {path}",
   "@shortcutCreatedWithPath": {
     "placeholders": {
@@ -1159,29 +1164,74 @@
   "iKnow": "我知道了",
   "viewDownloadManager": "查看下载管理",
   "a11ySearchByTag": "按标签搜索：{tag}",
-  "@a11ySearchByTag": { "placeholders": { "tag": {} } },
+  "@a11ySearchByTag": {
+    "placeholders": {
+      "tag": {}
+    }
+  },
   "a11yRemoveSearchTag": "移除搜索标签：{tag}",
-  "@a11yRemoveSearchTag": { "placeholders": { "tag": {} } },
+  "@a11yRemoveSearchTag": {
+    "placeholders": {
+      "tag": {}
+    }
+  },
   "a11yInstallApp": "安装 {appName}",
-  "@a11yInstallApp": { "placeholders": { "appName": {} } },
+  "@a11yInstallApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yUpdateApp": "更新 {appName}",
-  "@a11yUpdateApp": { "placeholders": { "appName": {} } },
+  "@a11yUpdateApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yOpenApp": "打开 {appName}",
-  "@a11yOpenApp": { "placeholders": { "appName": {} } },
+  "@a11yOpenApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yUninstallApp": "卸载 {appName}",
-  "@a11yUninstallApp": { "placeholders": { "appName": {} } },
+  "@a11yUninstallApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11ySearchBox": "搜索应用",
   "a11ySearchInputHint": "输入关键词搜索",
   "a11yCommentInputHint": "输入评论内容",
   "a11ySidebarNav": "侧边栏导航",
   "a11yAppCard": "{appName}，版本 {version}，{status}",
-  "@a11yAppCard": { "placeholders": { "appName": {}, "version": {}, "status": {} } },
+  "@a11yAppCard": {
+    "placeholders": {
+      "appName": {},
+      "version": {},
+      "status": {}
+    }
+  },
   "a11yRankingItem": "排名第 {rank}，{appName}",
-  "@a11yRankingItem": { "placeholders": { "rank": {}, "appName": {} } },
+  "@a11yRankingItem": {
+    "placeholders": {
+      "rank": {},
+      "appName": {}
+    }
+  },
   "a11yProcessItem": "进程 {name}，PID {pid}",
-  "@a11yProcessItem": { "placeholders": { "name": {}, "pid": {} } },
+  "@a11yProcessItem": {
+    "placeholders": {
+      "name": {},
+      "pid": {}
+    }
+  },
   "a11yDownloadItem": "下载 {appName}，进度 {percent}%",
-  "@a11yDownloadItem": { "placeholders": { "appName": {}, "percent": {} } },
+  "@a11yDownloadItem": {
+    "placeholders": {
+      "appName": {},
+      "percent": {}
+    }
+  },
   "a11yRecommendPage": "推荐",
   "a11yAllAppsPage": "全部应用",
   "a11yRankingPage": "排行榜",
@@ -1270,7 +1320,13 @@
   "envManagementNotDetected": "未检测到",
   "envManagementUnknown": "未知",
   "envManagementUsagePercent": "使用率 {percent}%",
-  "@envManagementUsagePercent": {"placeholders": {"percent": {"type": "int"}}},
+  "@envManagementUsagePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envManagementEnvironmentHealthyUpgrade": "环境正常（建议升级）",
   "envManagementEnvironmentHealthy": "环境正常",
   "envManagementRepositoryReadFailed": "仓库配置读取失败",
@@ -1289,17 +1345,38 @@
   "envIssueRepositoryNotConfiguredDescription": "当前没有可用的玲珑仓库配置，需要先添加或修复仓库。",
   "envIssueDataPermissionTitle": "玲珑数据目录权限异常",
   "envIssueDataPermissionDescription": "ll-package-manager 以 {serviceUser} 用户运行，但玲珑数据目录或关键状态文件属主异常，可能导致仓库迁移、下载对象或创建 layer 失败。",
-  "@envIssueDataPermissionDescription": {"placeholders": {"serviceUser": {"type": "String"}}},
+  "@envIssueDataPermissionDescription": {
+    "placeholders": {
+      "serviceUser": {
+        "type": "String"
+      }
+    }
+  },
   "envIssueLocalDataDetectionTitle": "玲珑本地数据检测失败",
   "envIssueLocalDataDetectionDescription": "无法执行 linyaps 本地数据读取检查，请确认 ll-cli 和 package-manager 服务状态。",
   "envIssueLocalDataUnavailableTitle": "玲珑本地数据不可用",
   "envIssueLocalDataUnavailableDescription": "无法按 linyaps 运行路径读取已安装应用数据，可能影响应用列表、安装或运行。请先确认玲珑数据目录权限和基础环境状态，再按需执行修复。",
   "envIssueStorageSpaceTitle": "玲珑保存位置空间不足",
   "envIssueStorageSpaceDescription": "当前 {path} 所在文件系统使用率约 {percent}%，建议清理或移动保存位置。",
-  "@envIssueStorageSpaceDescription": {"placeholders": {"path": {"type": "String"}, "percent": {"type": "int"}}},
+  "@envIssueStorageSpaceDescription": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envIssueRunningAppsTitle": "有玲珑应用正在运行",
   "envIssueRunningAppsDescription": "当前仍有 {count} 个玲珑应用正在运行，移动保存位置前必须先关闭。",
-  "@envIssueRunningAppsDescription": {"placeholders": {"count": {"type": "int"}}},
+  "@envIssueRunningAppsDescription": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envRepairAction": "修复",
   "envHandleAction": "处理",
   "envRepairLocalDataTitle": "修复玲珑本地数据",
@@ -1307,11 +1384,29 @@
   "envRepairLocalDataConfirm": "执行修复",
   "envRepairPermissionTitle": "修复玲珑数据目录权限",
   "envRepairPermissionMessage": "将以管理员权限把 {rootPath} 的关键目录和状态文件属主恢复为 {serviceUser}，并重启玲珑 package-manager。是否继续？",
-  "@envRepairPermissionMessage": {"placeholders": {"rootPath": {"type": "String"}, "serviceUser": {"type": "String"}}},
+  "@envRepairPermissionMessage": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      },
+      "serviceUser": {
+        "type": "String"
+      }
+    }
+  },
   "envRepairPermissionConfirm": "修复权限",
   "envMoveStorageTitle": "移动玲珑保存位置",
   "envMoveStorageMessage": "将复制 {rootPath} 到 {targetPath}，并创建 systemd bind mount。请确认目标分区空间充足。",
-  "@envMoveStorageMessage": {"placeholders": {"rootPath": {"type": "String"}, "targetPath": {"type": "String"}}},
+  "@envMoveStorageMessage": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      },
+      "targetPath": {
+        "type": "String"
+      }
+    }
+  },
   "envMoveStorageConfirm": "开始移动",
   "envAddRepositoryTitle": "添加玲珑仓库",
   "envRepositoryName": "仓库名称",
@@ -1321,43 +1416,112 @@
   "envSaveAction": "保存",
   "envDeleteAction": "删除",
   "envUpdateRepositoryTitle": "修改仓库地址：{name}",
-  "@envUpdateRepositoryTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@envUpdateRepositoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envSetPriorityTitle": "设置优先级：{name}",
-  "@envSetPriorityTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@envSetPriorityTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryPriority": "优先级",
   "envPriorityMustBeNumber": "优先级必须是数字",
   "envRemoveRepositoryTitle": "删除仓库",
   "envRemoveRepositoryMessage": "确定删除仓库 {name} 吗？",
-  "@envRemoveRepositoryMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@envRemoveRepositoryMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryAdded": "仓库已添加",
   "envRepositoryAddFailed": "添加仓库失败：{error}",
-  "@envRepositoryAddFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryAddFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryUpdated": "仓库已更新",
   "envRepositoryUpdateFailed": "更新仓库失败：{error}",
-  "@envRepositoryUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envPriorityUpdated": "优先级已更新",
   "envPriorityUpdateFailed": "设置优先级失败：{error}",
-  "@envPriorityUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envPriorityUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryRemoved": "仓库已删除",
   "envRepositoryRemoveFailed": "删除仓库失败：{error}",
-  "@envRepositoryRemoveFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryRemoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envDefaultRepositoryUpdated": "默认仓库已更新",
   "envDefaultRepositoryUpdateFailed": "设置默认仓库失败：{error}",
-  "@envDefaultRepositoryUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envDefaultRepositoryUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envMirrorEnabled": "镜像已启用",
   "envMirrorDisabled": "镜像已禁用",
   "envMirrorUpdateFailed": "修改镜像状态失败：{error}",
-  "@envMirrorUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envMirrorUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envOpenLogDirectoryFailed": "打开日志目录失败",
   "envRepositoryNotLoaded": "尚未加载仓库配置",
   "envRepositoryDefaultValue": "默认仓库：{name}",
-  "@envRepositoryDefaultValue": {"placeholders": {"name": {"type": "String"}}},
+  "@envRepositoryDefaultValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envNotSet": "未设置",
   "envAddRepository": "添加仓库",
   "envNoRepositories": "暂无仓库配置",
   "envDefaultBadge": "默认",
   "envRepositoryDetails": "name={name}  priority={priority}",
-  "@envRepositoryDetails": {"placeholders": {"name": {"type": "String"}, "priority": {"type": "String"}}},
+  "@envRepositoryDetails": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryActions": "仓库操作",
   "envEditAddress": "修改地址",
   "envSetDefault": "设为默认",
@@ -1367,15 +1531,36 @@
   "envCurrentStorageLocation": "当前保存位置",
   "envStorageNotAnalyzed": "尚未完成保存位置分析",
   "envStorageSummary": "{path}  使用率 {percent}%",
-  "@envStorageSummary": {"placeholders": {"path": {"type": "String"}, "percent": {"type": "int"}}},
+  "@envStorageSummary": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envNewStorageLocation": "新的保存位置",
   "envStorageMoveMethod": "移动方式",
   "envStorageMoveMethodDescription": "玲珑当前不支持直接改安装目录。这里会复制数据后创建 systemd bind mount，将新目录挂载到 {rootPath}。",
-  "@envStorageMoveMethodDescription": {"placeholders": {"rootPath": {"type": "String"}}},
+  "@envStorageMoveMethodDescription": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      }
+    }
+  },
   "envMoveStorageAction": "移动保存位置",
   "envCloseAppsBeforeMoveTitle": "移动前需要关闭应用",
   "envCloseAppsBeforeMoveMessage": "当前仍有 {count} 个玲珑应用正在运行。",
-  "@envCloseAppsBeforeMoveMessage": {"placeholders": {"count": {"type": "int"}}},
+  "@envCloseAppsBeforeMoveMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultDataPermissionCompleted": "玲珑数据目录权限已修复",
   "envResultDataPermissionFailed": "玲珑数据目录权限修复失败",
   "envResultLocalDataUnsupported": "当前系统组件不支持自动清理问题对象，无法自动修复玲珑本地数据，请升级系统相关组件或使用发行版工具处理。",
@@ -1385,31 +1570,106 @@
   "envResultLocalDataChecksumMismatch": "玲珑本地数据复验发现对象 checksum 不一致，自动清理后仍未完成修复；若重新拉取后仍复现，通常需要上游仓库数据或 linyaps 本地存储兼容性修复。",
   "envPartialCommitsUnknown": "部分 partial commits",
   "envPartialCommitsCount": "{count} 个 partial commits",
-  "@envPartialCommitsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@envPartialCommitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultLocalDataRepullCompleted": "玲珑本地数据已清理问题对象，并重新拉取 {partialCommits}，复验通过。",
-  "@envResultLocalDataRepullCompleted": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullCompleted": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullCompletedLegacy": "玲珑本地数据已清理问题对象，并重新拉取 {partialCommits}，复验通过（已兼容旧版系统参数）。",
-  "@envResultLocalDataRepullCompletedLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullCompletedLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullFailed": "玲珑本地数据已清理可自动处理的问题对象，并尝试重新拉取 {partialCommits}，但重新拉取后复验仍未通过。请查看日志确认具体 ref 的拉取或复验失败原因。",
-  "@envResultLocalDataRepullFailed": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullFailed": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullFailedLegacy": "玲珑本地数据已清理可自动处理的问题对象，并尝试重新拉取 {partialCommits}，但重新拉取后复验仍未通过。请查看日志确认具体 ref 的拉取或复验失败原因。（已兼容旧版系统参数）",
-  "@envResultLocalDataRepullFailedLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullFailedLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullChecksumMismatch": "玲珑本地数据已清理可自动处理的问题对象，并尝试重新拉取 {partialCommits}，但复验仍发现 checksum 不一致，可能是上游仓库数据与 linyaps 本地存储模式不兼容。",
-  "@envResultLocalDataRepullChecksumMismatch": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullChecksumMismatch": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullChecksumMismatchLegacy": "玲珑本地数据已清理可自动处理的问题对象，并尝试重新拉取 {partialCommits}，但复验仍发现 checksum 不一致，可能是上游仓库数据与 linyaps 本地存储模式不兼容。（已兼容旧版系统参数）",
-  "@envResultLocalDataRepullChecksumMismatchLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullChecksumMismatchLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageBlockedRunningApps": "仍有 {count} 个玲珑应用正在运行，请关闭后再移动保存位置。",
-  "@envResultStorageBlockedRunningApps": {"placeholders": {"count": {"type": "int"}}},
+  "@envResultStorageBlockedRunningApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultStorageBlockedActiveTask": "下载管理中仍有安装或更新任务，请等待完成或取消任务后再移动玲珑保存位置。",
   "envResultStorageBlockedNamedTask": "当前正在处理「{name}」，请等待完成或取消任务后再移动玲珑保存位置。",
-  "@envResultStorageBlockedNamedTask": {"placeholders": {"name": {"type": "String"}}},
+  "@envResultStorageBlockedNamedTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageAlreadyBindMounted": "{path} 当前已经是 bind mount，请先确认现有挂载配置后再迁移。",
-  "@envResultStorageAlreadyBindMounted": {"placeholders": {"path": {"type": "String"}}},
+  "@envResultStorageAlreadyBindMounted": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageFilesystemUnavailable": "无法读取目标路径所在文件系统空间：{path}",
-  "@envResultStorageFilesystemUnavailable": {"placeholders": {"path": {"type": "String"}}},
+  "@envResultStorageFilesystemUnavailable": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageSpaceUnknown": "无法确认当前目录或目标路径的磁盘空间，请检查后重试。",
   "envResultStorageInsufficientSpace": "目标路径可用空间不足，需要至少 {requiredSpace}，当前可用 {availableSpace}。",
-  "@envResultStorageInsufficientSpace": {"placeholders": {"requiredSpace": {"type": "String"}, "availableSpace": {"type": "String"}}},
+  "@envResultStorageInsufficientSpace": {
+    "placeholders": {
+      "requiredSpace": {
+        "type": "String"
+      },
+      "availableSpace": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageTargetNotAbsolute": "目标路径必须是绝对路径。",
   "envResultStorageTargetContainsLineBreak": "目标路径不能包含换行符。",
   "envResultStorageTargetUnsafeSystemPath": "目标路径不能是系统根目录或当前玲珑目录。",
@@ -1417,7 +1677,13 @@
   "envResultStorageMoveCompleted": "玲珑保存位置已移动",
   "envResultStorageMoveFailed": "移动玲珑保存位置失败",
   "envResultUnexpectedFailure": "操作失败：{error}",
-  "@envResultUnexpectedFailure": {"placeholders": {"error": {"type": "String"}}},
+  "@envResultUnexpectedFailure": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "errorSolutionHelpTooltip": "查看解决方案",
   "a11yErrorSolutionHelp": "查询该安装错误的解决方案",
   "errorSolutionNoSolution": "暂无解决方案",
@@ -1472,5 +1738,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "upgradeDepsOnly": "仅更新依赖",
+  "upgradeAllDeps": "更新全部应用的依赖",
+  "upgradeAllDepsConfirmTitle": "更新全部应用的依赖",
+  "upgradeAllDepsConfirmMessage": "将检查并更新本机所有已安装玲珑应用的 Base、Runtime 等共享依赖，同时保留各应用本体版本不变。\n\n注意：共享依赖更新可能会影响依赖同一运行环境的其他应用。是否继续？",
+  "upgradeAllDepsTaskName": "全部已安装应用的依赖",
+  "upgradeDepsActionLabel": "依赖更新"
 }

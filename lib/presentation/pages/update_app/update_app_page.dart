@@ -7,6 +7,8 @@ import '../../../application/providers/app_collection_sync_provider.dart';
 import '../../../application/providers/app_operation_queue_provider.dart';
 import '../../../application/providers/ignored_updates_provider.dart';
 import '../../../application/providers/install_queue_provider.dart';
+import '../../../application/providers/installed_apps_provider.dart';
+import '../../../application/providers/linglong_cli_capabilities_provider.dart';
 import '../../../application/providers/network_speed_provider.dart';
 import '../../../application/providers/update_all_controller.dart';
 import '../../../application/providers/update_apps_provider.dart';
@@ -22,6 +24,7 @@ import '../../../domain/models/install_queue_state.dart';
 import '../../../domain/models/install_task.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/app_anchored_menu.dart';
+import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/ignored_updates_dialog.dart';
 import '../../widgets/install_to_download_flyout.dart';
@@ -118,6 +121,27 @@ class _UpdateAppPageState extends ConsumerState<UpdateAppPage> {
     unawaited(showIgnoredUpdatesDialog(context));
   }
 
+  /// 确认并入队「更新全部应用的依赖」（保留应用本体版本，#43）。
+  Future<void> _confirmAndUpgradeAllDependencies() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: l10n.upgradeAllDepsConfirmTitle,
+      message: l10n.upgradeAllDepsConfirmMessage,
+      confirmText: l10n.confirm,
+      cancelText: l10n.cancel,
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    final taskId = ref
+        .read(appOperationQueueControllerProvider)
+        .enqueueUpgradeAllDependencies(taskName: l10n.upgradeAllDepsTaskName);
+    if (taskId.isNotEmpty) {
+      InstallToDownloadFlyoutLayer.maybeOf(context)?.pulseDownloadCenter();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(updateAppsProvider);
@@ -130,11 +154,28 @@ class _UpdateAppPageState extends ConsumerState<UpdateAppPage> {
       ),
     );
     final ignoredUpdatesCount = ref.watch(ignoredUpdatesCountProvider);
+    final supportsUpgradeDepsOnly = ref.watch(
+      linglongCliCapabilitiesProvider.select(
+        (caps) => caps.supportsUpgradeDepsOnly,
+      ),
+    );
+    final hasInstalledApps = ref.watch(
+      installedAppsProvider.select(
+        (installedState) => installedState.apps.isNotEmpty,
+      ),
+    );
+    final showUpgradeAllDepsEntry = supportsUpgradeDepsOnly && hasInstalledApps;
 
     return Column(
       children: [
         // 头部区域：更新按钮
-        _buildHeader(context, state, hasActiveTasks, ignoredUpdatesCount),
+        _buildHeader(
+          context,
+          state,
+          hasActiveTasks,
+          ignoredUpdatesCount,
+          showUpgradeAllDepsEntry: showUpgradeAllDepsEntry,
+        ),
 
         // 内容区域
         Expanded(child: _buildContent(context, state, hasActiveTasks)),
@@ -147,8 +188,9 @@ class _UpdateAppPageState extends ConsumerState<UpdateAppPage> {
     BuildContext context,
     UpdateAppsState state,
     bool hasActiveTasks,
-    int ignoredUpdatesCount,
-  ) {
+    int ignoredUpdatesCount, {
+    bool showUpgradeAllDepsEntry = false,
+  }) {
     final isUpdating = hasActiveTasks;
     final isChecking = state.isLoading;
     final l10n = AppLocalizations.of(context)!;
@@ -223,6 +265,30 @@ class _UpdateAppPageState extends ConsumerState<UpdateAppPage> {
                         )
                       : const Icon(Icons.update, size: 18),
                   label: Text(isUpdating ? (l10n.updating) : (l10n.updateAll)),
+                ),
+              ],
+              if (showUpgradeAllDepsEntry) ...[
+                const SizedBox(width: 4),
+                // 低频依赖更新入口收敛到三点菜单，避免干扰主更新流程（#43）。
+                AppAnchoredMenuButton<String>(
+                  buttonKey: const ValueKey('update-page-more-actions'),
+                  icon: Icons.more_horiz,
+                  tooltip: l10n.moreActions,
+                  semanticsLabel: l10n.moreActions,
+                  entries: [
+                    AppAnchoredMenuItem<String>(
+                      key: const ValueKey('upgrade-all-deps-entry'),
+                      value: 'upgrade_all_deps',
+                      label: l10n.upgradeAllDeps,
+                      icon: Icons.layers_outlined,
+                      enabled: !isUpdating,
+                    ),
+                  ],
+                  onSelected: (value) {
+                    if (value == 'upgrade_all_deps') {
+                      unawaited(_confirmAndUpgradeAllDependencies());
+                    }
+                  },
                 ),
               ],
             ],

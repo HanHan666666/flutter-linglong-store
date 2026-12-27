@@ -2588,6 +2588,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String repairElapsedTime(String elapsed) {
     return '已运行 $elapsed';
   }
+
+  @override
+  String get upgradeDepsOnly => '仅更新依赖';
+
+  @override
+  String get upgradeAllDeps => '更新全部应用的依赖';
+
+  @override
+  String get upgradeAllDepsConfirmTitle => '更新全部应用的依赖';
+
+  @override
+  String get upgradeAllDepsConfirmMessage =>
+      '将检查并更新本机所有已安装玲珑应用的 Base、Runtime 等共享依赖，同时保留各应用本体版本不变。\n\n注意：共享依赖更新可能会影响依赖同一运行环境的其他应用。是否继续？';
+
+  @override
+  String get upgradeAllDepsTaskName => '全部已安装应用的依赖';
+
+  @override
+  String get upgradeDepsActionLabel => '依赖更新';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5173,4 +5192,23 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String repairElapsedTime(String elapsed) {
     return '已執行 $elapsed';
   }
+
+  @override
+  String get upgradeDepsOnly => '僅更新相依項目';
+
+  @override
+  String get upgradeAllDeps => '更新全部應用的相依項目';
+
+  @override
+  String get upgradeAllDepsConfirmTitle => '更新全部應用的相依項目';
+
+  @override
+  String get upgradeAllDepsConfirmMessage =>
+      '將檢查並更新本機所有已安裝玲瓏應用的 Base、Runtime 等共用相依項目，同時保留各應用本體版本不變。\n\n注意：共用相依項目更新可能會影響依賴同一執行環境的其他應用。是否繼續？';
+
+  @override
+  String get upgradeAllDepsTaskName => '全部已安裝應用的相依項目';
+
+  @override
+  String get upgradeDepsActionLabel => '相依項目更新';
 }

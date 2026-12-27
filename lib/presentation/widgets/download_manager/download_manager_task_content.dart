@@ -106,10 +106,14 @@ class DownloadManagerTaskContent extends StatelessWidget {
                 (data) => DownloadTaskCard(
                   key: ValueKey(data.task.id),
                   data: data,
-                  onOpen: data.task.status == InstallStatus.success
+                  onOpen:
+                      data.task.status == InstallStatus.success &&
+                          !data.task.isUpgradeAllDepsTask
                       ? () => onOpenHistory(data.task)
                       : null,
-                  onRetry: data.task.isFailed
+                  onRetry:
+                      data.task.isFailed ||
+                          data.task.status == InstallStatus.interrupted
                       ? () => onRetryHistory(data.task)
                       : null,
                   onRemove: () => onRemoveHistory(data.task),

@@ -120,8 +120,11 @@ class AppOperationLifecycleCoordinator {
       return;
     }
 
-    // 先乐观移除过时更新项，完整同步在后台提供最终一致性。
-    _ref.read(updateAppsProvider.notifier).removeApp(task.appId);
+    // 仅更新依赖不改变应用本体版本，必须保留原有本体更新提示（#43）；
+    // 安装与本体更新保持既有乐观移除策略，完整同步在后台提供最终一致性。
+    if (!task.isDepsOnlyTask) {
+      _ref.read(updateAppsProvider.notifier).removeApp(task.appId);
+    }
 
     if (task.batchId == null) {
       // 单任务更新必须携带目标版本期望，让同步链路先确认快照已收敛；

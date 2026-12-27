@@ -883,7 +883,6 @@
   "rankingTabHot": "Top popularité",
   "sidebarAllApps": "Tout",
   "sidebarRanking": "Classement",
-
   "installErrorGeneric": "Échec de l'installation",
   "installErrorTimeout": "Échec de l'installation : délai d'attente de la progression dépassé",
   "installCancelled": "Installation annulée",
@@ -929,7 +928,6 @@
       }
     }
   },
-
   "installStatusStarting": "Début de l'installation",
   "installStatusInstallingApp": "Installation de l'application",
   "installStatusInstallingRuntime": "Installation de l'environnement d'exécution",
@@ -939,7 +937,6 @@
   "installStatusPostProcessing": "Post-traitement de l'installation",
   "installStatusCompleted": "Installation terminée",
   "installStatusProcessing": "Traitement en cours",
-
   "waitingForOperation": "{operation} en attente...",
   "@waitingForOperation": {
     "placeholders": {
@@ -1009,10 +1006,8 @@
       }
     }
   },
-
   "taskCrashInterrupted": "L'application a planté, tâche interrompue",
   "taskCrashRetryHint": "L'application a planté pendant l'exécution. Veuillez réessayer",
-
   "uninstallFailedWithError": "Échec de la désinstallation : {error}",
   "@uninstallFailedWithError": {
     "placeholders": {
@@ -1045,7 +1040,6 @@
       }
     }
   },
-  "shortcutCreated": "Raccourci créé",
   "shortcutCreatedWithPath": "Raccourci créé : {path}",
   "@shortcutCreatedWithPath": {
     "placeholders": {
@@ -1105,29 +1099,74 @@
   "iKnow": "J'ai compris",
   "viewDownloadManager": "Ouvrir le gestionnaire de téléchargements",
   "a11ySearchByTag": "Rechercher par étiquette : {tag}",
-  "@a11ySearchByTag": { "placeholders": { "tag": {} } },
+  "@a11ySearchByTag": {
+    "placeholders": {
+      "tag": {}
+    }
+  },
   "a11yRemoveSearchTag": "Retirer l'étiquette de recherche : {tag}",
-  "@a11yRemoveSearchTag": { "placeholders": { "tag": {} } },
+  "@a11yRemoveSearchTag": {
+    "placeholders": {
+      "tag": {}
+    }
+  },
   "a11yInstallApp": "Installer {appName}",
-  "@a11yInstallApp": { "placeholders": { "appName": {} } },
+  "@a11yInstallApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yUpdateApp": "Mettre à jour {appName}",
-  "@a11yUpdateApp": { "placeholders": { "appName": {} } },
+  "@a11yUpdateApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yOpenApp": "Ouvrir {appName}",
-  "@a11yOpenApp": { "placeholders": { "appName": {} } },
+  "@a11yOpenApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11yUninstallApp": "Désinstaller {appName}",
-  "@a11yUninstallApp": { "placeholders": { "appName": {} } },
+  "@a11yUninstallApp": {
+    "placeholders": {
+      "appName": {}
+    }
+  },
   "a11ySearchBox": "Rechercher des applications",
   "a11ySearchInputHint": "Saisissez un mot-clé pour rechercher",
   "a11yCommentInputHint": "Saisissez le contenu du commentaire",
   "a11ySidebarNav": "Navigation latérale",
   "a11yAppCard": "{appName}, version {version}, {status}",
-  "@a11yAppCard": { "placeholders": { "appName": {}, "version": {}, "status": {} } },
+  "@a11yAppCard": {
+    "placeholders": {
+      "appName": {},
+      "version": {},
+      "status": {}
+    }
+  },
   "a11yRankingItem": "N° {rank}, {appName}",
-  "@a11yRankingItem": { "placeholders": { "rank": {}, "appName": {} } },
+  "@a11yRankingItem": {
+    "placeholders": {
+      "rank": {},
+      "appName": {}
+    }
+  },
   "a11yProcessItem": "Processus {name}, PID {pid}",
-  "@a11yProcessItem": { "placeholders": { "name": {}, "pid": {} } },
+  "@a11yProcessItem": {
+    "placeholders": {
+      "name": {},
+      "pid": {}
+    }
+  },
   "a11yDownloadItem": "Téléchargement de {appName}, progression {percent}%",
-  "@a11yDownloadItem": { "placeholders": { "appName": {}, "percent": {} } },
+  "@a11yDownloadItem": {
+    "placeholders": {
+      "appName": {},
+      "percent": {}
+    }
+  },
   "a11yRecommendPage": "Recommandés",
   "a11yAllAppsPage": "Toutes les applications",
   "a11yRankingPage": "Classement",
@@ -1216,7 +1255,13 @@
   "envManagementNotDetected": "Non détecté",
   "envManagementUnknown": "Inconnu",
   "envManagementUsagePercent": "Utilisation {percent}%",
-  "@envManagementUsagePercent": {"placeholders": {"percent": {"type": "int"}}},
+  "@envManagementUsagePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envManagementEnvironmentHealthyUpgrade": "Environnement sain (mise à niveau recommandée)",
   "envManagementEnvironmentHealthy": "Environnement sain",
   "envManagementRepositoryReadFailed": "Échec de la lecture de la configuration des dépôts",
@@ -1235,17 +1280,38 @@
   "envIssueRepositoryNotConfiguredDescription": "Il n'existe actuellement aucune configuration de dépôt Linyaps utilisable. Vous devez d'abord ajouter ou réparer un dépôt.",
   "envIssueDataPermissionTitle": "Anomalie de permissions du répertoire de données Linyaps",
   "envIssueDataPermissionDescription": "ll-package-manager s'exécute sous l'utilisateur {serviceUser}, mais le propriétaire du répertoire de données Linyaps ou de fichiers d'état essentiels est anormal, ce qui peut faire échouer la migration des dépôts, les objets téléchargés ou la création de layers.",
-  "@envIssueDataPermissionDescription": {"placeholders": {"serviceUser": {"type": "String"}}},
+  "@envIssueDataPermissionDescription": {
+    "placeholders": {
+      "serviceUser": {
+        "type": "String"
+      }
+    }
+  },
   "envIssueLocalDataDetectionTitle": "Échec de la détection des données locales Linyaps",
   "envIssueLocalDataDetectionDescription": "La vérification de lecture des données locales linyaps n'a pas pu être exécutée. Veuillez vérifier l'état de ll-cli et du service package-manager.",
   "envIssueLocalDataUnavailableTitle": "Données locales Linyaps indisponibles",
   "envIssueLocalDataUnavailableDescription": "Les données des applications installées n'ont pas pu être lues via le chemin d'exécution linyaps, ce qui peut affecter la liste des applications, l'installation ou l'exécution. Vérifiez d'abord les permissions du répertoire de données Linyaps et l'état de l'environnement de base, puis procédez à la réparation si nécessaire.",
   "envIssueStorageSpaceTitle": "Espace insuffisant à l'emplacement de stockage Linyaps",
   "envIssueStorageSpaceDescription": "Le système de fichiers contenant {path} est actuellement utilisé à environ {percent} %. Un nettoyage ou un déplacement de l'emplacement de stockage est recommandé.",
-  "@envIssueStorageSpaceDescription": {"placeholders": {"path": {"type": "String"}, "percent": {"type": "int"}}},
+  "@envIssueStorageSpaceDescription": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envIssueRunningAppsTitle": "Des applications Linyaps sont en cours d'exécution",
   "envIssueRunningAppsDescription": "{count, plural, one{{count} application Linyaps est encore en cours d'exécution.} many{{count} d'applications Linyaps sont encore en cours d'exécution.} other{{count} applications Linyaps sont encore en cours d'exécution.}} Elles doivent être fermées avant de déplacer l'emplacement de stockage.",
-  "@envIssueRunningAppsDescription": {"placeholders": {"count": {"type": "int"}}},
+  "@envIssueRunningAppsDescription": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envRepairAction": "Réparer",
   "envHandleAction": "Traiter",
   "envRepairLocalDataTitle": "Réparer les données locales Linyaps",
@@ -1253,11 +1319,29 @@
   "envRepairLocalDataConfirm": "Lancer la réparation",
   "envRepairPermissionTitle": "Réparer les permissions du répertoire de données Linyaps",
   "envRepairPermissionMessage": "Avec les droits administrateur, le propriétaire des répertoires essentiels et fichiers d'état de {rootPath} sera restauré sur {serviceUser}, et le package-manager Linyaps sera redémarré. Continuer ?",
-  "@envRepairPermissionMessage": {"placeholders": {"rootPath": {"type": "String"}, "serviceUser": {"type": "String"}}},
+  "@envRepairPermissionMessage": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      },
+      "serviceUser": {
+        "type": "String"
+      }
+    }
+  },
   "envRepairPermissionConfirm": "Réparer les permissions",
   "envMoveStorageTitle": "Déplacer l'emplacement de stockage Linyaps",
   "envMoveStorageMessage": "{rootPath} sera copié vers {targetPath} et un bind mount systemd sera créé. Veuillez vérifier que la partition cible dispose de suffisamment d'espace libre.",
-  "@envMoveStorageMessage": {"placeholders": {"rootPath": {"type": "String"}, "targetPath": {"type": "String"}}},
+  "@envMoveStorageMessage": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      },
+      "targetPath": {
+        "type": "String"
+      }
+    }
+  },
   "envMoveStorageConfirm": "Commencer le déplacement",
   "envAddRepositoryTitle": "Ajouter un dépôt Linyaps",
   "envRepositoryName": "Nom du dépôt",
@@ -1267,43 +1351,112 @@
   "envSaveAction": "Enregistrer",
   "envDeleteAction": "Supprimer",
   "envUpdateRepositoryTitle": "Modifier l'adresse du dépôt : {name}",
-  "@envUpdateRepositoryTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@envUpdateRepositoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envSetPriorityTitle": "Définir la priorité : {name}",
-  "@envSetPriorityTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@envSetPriorityTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryPriority": "Priorité",
   "envPriorityMustBeNumber": "La priorité doit être un nombre",
   "envRemoveRepositoryTitle": "Supprimer le dépôt",
   "envRemoveRepositoryMessage": "Voulez-vous vraiment supprimer le dépôt {name} ?",
-  "@envRemoveRepositoryMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@envRemoveRepositoryMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryAdded": "Dépôt ajouté",
   "envRepositoryAddFailed": "Échec de l'ajout du dépôt : {error}",
-  "@envRepositoryAddFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryAddFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryUpdated": "Dépôt mis à jour",
   "envRepositoryUpdateFailed": "Échec de la mise à jour du dépôt : {error}",
-  "@envRepositoryUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envPriorityUpdated": "Priorité mise à jour",
   "envPriorityUpdateFailed": "Échec de la définition de la priorité : {error}",
-  "@envPriorityUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envPriorityUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryRemoved": "Dépôt supprimé",
   "envRepositoryRemoveFailed": "Échec de la suppression du dépôt : {error}",
-  "@envRepositoryRemoveFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envRepositoryRemoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envDefaultRepositoryUpdated": "Dépôt par défaut mis à jour",
   "envDefaultRepositoryUpdateFailed": "Échec de la définition du dépôt par défaut : {error}",
-  "@envDefaultRepositoryUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envDefaultRepositoryUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envMirrorEnabled": "Miroir activé",
   "envMirrorDisabled": "Miroir désactivé",
   "envMirrorUpdateFailed": "Échec de la modification de l'état du miroir : {error}",
-  "@envMirrorUpdateFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@envMirrorUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "envOpenLogDirectoryFailed": "Échec de l'ouverture du répertoire des journaux",
   "envRepositoryNotLoaded": "Configuration des dépôts pas encore chargée",
   "envRepositoryDefaultValue": "Dépôt par défaut : {name}",
-  "@envRepositoryDefaultValue": {"placeholders": {"name": {"type": "String"}}},
+  "@envRepositoryDefaultValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envNotSet": "Non défini",
   "envAddRepository": "Ajouter un dépôt",
   "envNoRepositories": "Aucune configuration de dépôt",
   "envDefaultBadge": "Par défaut",
   "envRepositoryDetails": "name={name}  priority={priority}",
-  "@envRepositoryDetails": {"placeholders": {"name": {"type": "String"}, "priority": {"type": "String"}}},
+  "@envRepositoryDetails": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
   "envRepositoryActions": "Actions sur le dépôt",
   "envEditAddress": "Modifier l'adresse",
   "envSetDefault": "Définir par défaut",
@@ -1313,15 +1466,36 @@
   "envCurrentStorageLocation": "Emplacement de stockage actuel",
   "envStorageNotAnalyzed": "L'analyse de l'emplacement de stockage n'est pas encore terminée",
   "envStorageSummary": "{path}  Utilisation {percent}%",
-  "@envStorageSummary": {"placeholders": {"path": {"type": "String"}, "percent": {"type": "int"}}},
+  "@envStorageSummary": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "envNewStorageLocation": "Nouvel emplacement de stockage",
   "envStorageMoveMethod": "Mode de déplacement",
   "envStorageMoveMethodDescription": "Linyaps ne prend pas encore en charge la modification directe du répertoire d'installation. Ici, les données sont copiées puis un bind mount systemd est créé pour monter le nouveau répertoire sur {rootPath}.",
-  "@envStorageMoveMethodDescription": {"placeholders": {"rootPath": {"type": "String"}}},
+  "@envStorageMoveMethodDescription": {
+    "placeholders": {
+      "rootPath": {
+        "type": "String"
+      }
+    }
+  },
   "envMoveStorageAction": "Déplacer l'emplacement de stockage",
   "envCloseAppsBeforeMoveTitle": "Les applications doivent être fermées avant le déplacement",
   "envCloseAppsBeforeMoveMessage": "{count, plural, one{{count} application Linyaps est encore en cours d'exécution.} many{{count} d'applications Linyaps sont encore en cours d'exécution.} other{{count} applications Linyaps sont encore en cours d'exécution.}}",
-  "@envCloseAppsBeforeMoveMessage": {"placeholders": {"count": {"type": "int"}}},
+  "@envCloseAppsBeforeMoveMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultDataPermissionCompleted": "Permissions du répertoire de données Linyaps réparées",
   "envResultDataPermissionFailed": "Échec de la réparation des permissions du répertoire de données Linyaps",
   "envResultLocalDataUnsupported": "Les composants système actuels ne prennent pas en charge le nettoyage automatique des objets problématiques ; les données locales Linyaps ne peuvent pas être réparées automatiquement. Veuillez mettre à niveau les composants système concernés ou utiliser les outils de votre distribution.",
@@ -1331,31 +1505,106 @@
   "envResultLocalDataChecksumMismatch": "La revérification des données locales Linyaps a révélé une somme de contrôle d'objet incohérente ; la réparation n'est pas terminée après le nettoyage automatique. Si le problème persiste après un nouveau retrait, une correction des données du dépôt amont ou de la compatibilité du stockage local linyaps est généralement nécessaire.",
   "envPartialCommitsUnknown": "Partial commits partiels",
   "envPartialCommitsCount": "{count, plural, one{{count} partial commit} many{{count} de partial commits} other{{count} partial commits}}",
-  "@envPartialCommitsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@envPartialCommitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultLocalDataRepullCompleted": "Les objets problématiques des données locales Linyaps ont été nettoyés et {partialCommits} a été récupéré à nouveau ; la revérification est réussie.",
-  "@envResultLocalDataRepullCompleted": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullCompleted": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullCompletedLegacy": "Les objets problématiques des données locales Linyaps ont été nettoyés et {partialCommits} a été récupéré à nouveau ; la revérification est réussie (compatible avec les paramètres des anciennes versions du système).",
-  "@envResultLocalDataRepullCompletedLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullCompletedLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullFailed": "Les objets problématiques traitables automatiquement des données locales Linyaps ont été nettoyés et une nouvelle récupération de {partialCommits} a été tentée, mais la revérification échoue toujours. Consultez les journaux pour connaître la cause exacte de l'échec de récupération ou de revérification de chaque ref.",
-  "@envResultLocalDataRepullFailed": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullFailed": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullFailedLegacy": "Les objets problématiques traitables automatiquement des données locales Linyaps ont été nettoyés et une nouvelle récupération de {partialCommits} a été tentée, mais la revérification échoue toujours. Consultez les journaux pour connaître la cause exacte de l'échec de récupération ou de revérification de chaque ref (compatible avec les paramètres des anciennes versions du système).",
-  "@envResultLocalDataRepullFailedLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullFailedLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullChecksumMismatch": "Les objets problématiques traitables automatiquement des données locales Linyaps ont été nettoyés et une nouvelle récupération de {partialCommits} a été tentée, mais la revérification détecte toujours des sommes de contrôle incohérentes. Les données du dépôt amont sont peut-être incompatibles avec le mode de stockage local de linyaps.",
-  "@envResultLocalDataRepullChecksumMismatch": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullChecksumMismatch": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultLocalDataRepullChecksumMismatchLegacy": "Les objets problématiques traitables automatiquement des données locales Linyaps ont été nettoyés et une nouvelle récupération de {partialCommits} a été tentée, mais la revérification détecte toujours des sommes de contrôle incohérentes. Les données du dépôt amont sont peut-être incompatibles avec le mode de stockage local de linyaps (compatible avec les paramètres des anciennes versions du système).",
-  "@envResultLocalDataRepullChecksumMismatchLegacy": {"placeholders": {"partialCommits": {"type": "String"}}},
+  "@envResultLocalDataRepullChecksumMismatchLegacy": {
+    "placeholders": {
+      "partialCommits": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageBlockedRunningApps": "{count, plural, one{{count} application Linyaps est encore en cours d'exécution.} many{{count} d'applications Linyaps sont encore en cours d'exécution.} other{{count} applications Linyaps sont encore en cours d'exécution.}} Veuillez les fermer avant de déplacer l'emplacement de stockage.",
-  "@envResultStorageBlockedRunningApps": {"placeholders": {"count": {"type": "int"}}},
+  "@envResultStorageBlockedRunningApps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "envResultStorageBlockedActiveTask": "Des tâches d'installation ou de mise à jour sont encore en cours dans le gestionnaire de téléchargements. Attendez leur achèvement ou annulez-les avant de déplacer l'emplacement de stockage Linyaps.",
   "envResultStorageBlockedNamedTask": "« {name} » est en cours de traitement. Attendez la fin ou annulez la tâche avant de déplacer l'emplacement de stockage Linyaps.",
-  "@envResultStorageBlockedNamedTask": {"placeholders": {"name": {"type": "String"}}},
+  "@envResultStorageBlockedNamedTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageAlreadyBindMounted": "{path} est déjà un bind mount. Vérifiez d'abord la configuration de montage existante avant de migrer.",
-  "@envResultStorageAlreadyBindMounted": {"placeholders": {"path": {"type": "String"}}},
+  "@envResultStorageAlreadyBindMounted": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageFilesystemUnavailable": "Impossible de lire l'espace du système de fichiers du chemin cible : {path}",
-  "@envResultStorageFilesystemUnavailable": {"placeholders": {"path": {"type": "String"}}},
+  "@envResultStorageFilesystemUnavailable": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageSpaceUnknown": "Impossible de déterminer l'espace disque du répertoire actuel ou du chemin cible. Veuillez vérifier puis réessayer.",
   "envResultStorageInsufficientSpace": "Espace libre insuffisant sur le chemin cible : au moins {requiredSpace} sont nécessaires, alors que {availableSpace} sont disponibles.",
-  "@envResultStorageInsufficientSpace": {"placeholders": {"requiredSpace": {"type": "String"}, "availableSpace": {"type": "String"}}},
+  "@envResultStorageInsufficientSpace": {
+    "placeholders": {
+      "requiredSpace": {
+        "type": "String"
+      },
+      "availableSpace": {
+        "type": "String"
+      }
+    }
+  },
   "envResultStorageTargetNotAbsolute": "Le chemin cible doit être un chemin absolu.",
   "envResultStorageTargetContainsLineBreak": "Le chemin cible ne doit pas contenir de retour à la ligne.",
   "envResultStorageTargetUnsafeSystemPath": "Le chemin cible ne peut être ni la racine du système ni le répertoire Linyaps actuel.",
@@ -1363,7 +1612,13 @@
   "envResultStorageMoveCompleted": "Emplacement de stockage Linyaps déplacé",
   "envResultStorageMoveFailed": "Échec du déplacement de l'emplacement de stockage Linyaps",
   "envResultUnexpectedFailure": "Échec de l'opération : {error}",
-  "@envResultUnexpectedFailure": {"placeholders": {"error": {"type": "String"}}},
+  "@envResultUnexpectedFailure": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "errorSolutionHelpTooltip": "Voir la solution",
   "a11yErrorSolutionHelp": "Consulter la solution de cette erreur d'installation",
   "errorSolutionNoSolution": "Aucune solution pour le moment",
@@ -1418,5 +1673,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "upgradeDepsOnly": "Mettre à jour uniquement les dépendances",
+  "upgradeAllDeps": "Mettre à jour les dépendances de toutes les applis",
+  "upgradeAllDepsConfirmTitle": "Mettre à jour les dépendances de toutes les applis",
+  "upgradeAllDepsConfirmMessage": "Vérifie et met à jour les dépendances partagées (Base, Runtime, etc.) de toutes les applications Linglong installées tout en conservant la version actuelle de chaque application.\n\nRemarque : la mise à jour des dépendances partagées peut affecter d'autres applications utilisant le même environnement. Continuer ?",
+  "upgradeAllDepsTaskName": "Dépendances de toutes les applis installées",
+  "upgradeDepsActionLabel": "Mise à jour des dépendances"
 }

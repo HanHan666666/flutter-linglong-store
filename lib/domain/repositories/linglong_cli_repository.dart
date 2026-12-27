@@ -32,6 +32,15 @@ abstract class LinglongCliRepository {
   /// 始终更新到最新版，不接受版本参数。
   Stream<InstallProgress> updateApp(String appId, {bool noAutoPrune = false});
 
+  /// 仅更新单个已安装应用的依赖，保留应用本体版本（`ll-cli upgrade --deps-only <appId>`）。
+  Stream<InstallProgress> upgradeAppDependencies(
+    String appId, {
+    bool noAutoPrune = false,
+  });
+
+  /// 更新本机全部已安装应用的依赖，保留各应用本体版本（`ll-cli upgrade --deps-only`）。
+  Stream<InstallProgress> upgradeAllDependencies({bool noAutoPrune = false});
+
   /// 取消安装/更新任务
   ///
   /// 返回：

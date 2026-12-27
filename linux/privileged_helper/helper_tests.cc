@@ -273,6 +273,69 @@ void testArgvWhitelist() {
   expectArgv(helper::HelperTaskRunner::buildArgv(spec),
       {"/usr/bin/ll-cli", "install", "--json", "org.deepin.demo/1.2.3", "--force", "--no-auto-prune"},
       "install preserves dependency cleanup choice");
+
+  // 仅更新依赖（单应用与全部应用）的协议解析与 argv 映射（#43）。
+  {
+    const auto r = helper::parseRequestLine(
+        R"({"v":1,"type":"start","requestId":"req-deps-1","operation":"upgradeDeps","appId":"org.deepin.demo"})");
+    expectTrue(r.status == helper::ParseStatus::kOk, "valid upgradeDeps");
+    expectTrue(r.request.operation == helper::HelperOperation::kUpgradeDeps,
+               "upgradeDeps operation");
+    expectEq(r.request.appId, "org.deepin.demo", "upgradeDeps appId");
+    expectTrue(!r.request.noAutoPrune, "upgradeDeps noAutoPrune default false");
+  }
+  {
+    const auto r = helper::parseRequestLine(
+        R"({"v":1,"type":"start","requestId":"req-deps-bad","operation":"upgradeDeps","appId":""})");
+    expectTrue(r.status == helper::ParseStatus::kFatal,
+               "upgradeDeps rejects empty appId");
+  }
+  {
+    const auto r = helper::parseRequestLine(
+        R"({"v":1,"type":"start","requestId":"req-deps-ver","operation":"upgradeDeps","appId":"org.deepin.demo","version":"1.0"})");
+    expectTrue(r.status == helper::ParseStatus::kFatal,
+               "upgradeDeps rejects version");
+  }
+  {
+    const auto r = helper::parseRequestLine(
+        R"({"v":1,"type":"start","requestId":"req-all-deps","operation":"upgradeAllDeps","appId":"","noAutoPrune":true})");
+    expectTrue(r.status == helper::ParseStatus::kOk, "valid upgradeAllDeps");
+    expectTrue(r.request.operation == helper::HelperOperation::kUpgradeAllDeps,
+               "upgradeAllDeps operation");
+    expectTrue(r.request.appId.empty(), "upgradeAllDeps empty appId");
+    expectTrue(r.request.noAutoPrune, "upgradeAllDeps noAutoPrune true");
+  }
+  {
+    const auto r = helper::parseRequestLine(
+        R"({"v":1,"type":"start","requestId":"req-all-deps-bad","operation":"upgradeAllDeps","appId":"org.deepin.demo"})");
+    expectTrue(r.status == helper::ParseStatus::kFatal,
+               "upgradeAllDeps rejects non-empty appId");
+  }
+  spec.operation = helper::HelperOperation::kUpgradeDeps;
+  spec.appId = "org.deepin.demo";
+  spec.version = "";
+  spec.force = false;
+  spec.noAutoPrune = false;
+  expectArgv(helper::HelperTaskRunner::buildArgv(spec),
+             {"/usr/bin/ll-cli", "upgrade", "--json", "--deps-only",
+              "org.deepin.demo"},
+             "upgradeDeps maps to upgrade --json --deps-only <appId>");
+  spec.noAutoPrune = true;
+  expectArgv(helper::HelperTaskRunner::buildArgv(spec),
+             {"/usr/bin/ll-cli", "upgrade", "--json", "--deps-only",
+              "org.deepin.demo", "--no-auto-prune"},
+             "upgradeDeps preserves dependency cleanup choice");
+  spec.operation = helper::HelperOperation::kUpgradeAllDeps;
+  spec.appId = "";
+  spec.noAutoPrune = false;
+  expectArgv(helper::HelperTaskRunner::buildArgv(spec),
+             {"/usr/bin/ll-cli", "upgrade", "--json", "--deps-only"},
+             "upgradeAllDeps maps to upgrade --json --deps-only");
+  spec.noAutoPrune = true;
+  expectArgv(helper::HelperTaskRunner::buildArgv(spec),
+             {"/usr/bin/ll-cli", "upgrade", "--json", "--deps-only",
+              "--no-auto-prune"},
+             "upgradeAllDeps preserves dependency cleanup choice");
 }
 
 void testSerialStateMachine() {

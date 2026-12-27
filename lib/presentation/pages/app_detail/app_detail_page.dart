@@ -9,8 +9,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../application/providers/app_detail_provider.dart';
+import '../../../application/providers/app_operation_queue_provider.dart';
 import '../../../application/providers/installed_apps_provider.dart';
 import '../../../application/providers/linglong_cli_capabilities_provider.dart';
+import '../../widgets/install_to_download_flyout.dart';
 import '../../widgets/linglong_app_analysis_dialog.dart';
 import '../../../application/providers/install_queue_provider.dart';
 import '../../../application/providers/linglong_env_provider.dart';
@@ -273,6 +275,26 @@ class _AppDetailPageState extends ConsumerState<AppDetailPage> {
             _actions.showHeaderUninstallDialog(context, app);
           },
           onShare: () => _actions.shareApp(context, app),
+          onUpgradeDependencies:
+              hasInstalledInstance &&
+                  ref.watch(
+                    linglongCliCapabilitiesProvider.select(
+                      (caps) => caps.supportsUpgradeDepsOnly,
+                    ),
+                  )
+              ? () {
+                  final taskId = ref
+                      .read(appOperationQueueControllerProvider)
+                      .enqueueUpgradeAppDependencies(app);
+                  if (taskId.isNotEmpty) {
+                    InstallToDownloadFlyoutLayer.maybeOf(
+                      context,
+                    )?.pulseDownloadCenter();
+                  }
+                }
+              : null,
+          isUpgradeDependenciesEnabled:
+              installTask == null || installTask.isCompleted,
         ),
         if (detailState.screenshots.isNotEmpty) ...[
           AppDetailScreenshotsSection(

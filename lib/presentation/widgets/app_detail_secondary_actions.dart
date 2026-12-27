@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/l10n/app_localizations.dart';
+import 'app_anchored_menu.dart';
 import 'expandable_icon_button.dart';
 
 /// 详情页主操作右侧的次级操作区。
@@ -20,6 +21,8 @@ class AppDetailSecondaryActions extends StatelessWidget {
     required this.onCreateShortcut,
     required this.onUninstall,
     required this.onShare,
+    this.onUpgradeDependencies,
+    this.isUpgradeDependenciesEnabled = true,
     this.alignment = WrapAlignment.start,
     super.key,
   });
@@ -35,6 +38,12 @@ class AppDetailSecondaryActions extends StatelessWidget {
 
   /// 分享回调。
   final VoidCallback onShare;
+
+  /// 仅更新依赖回调；低版 CLI 不支持时为 null 并隐藏低频三点菜单入口（#43）。
+  final VoidCallback? onUpgradeDependencies;
+
+  /// 当前是否允许触发「仅更新依赖」（例如该应用已在队列中时禁用）。
+  final bool isUpgradeDependenciesEnabled;
 
   /// 跟随主操作对齐，行尾布局在 RTL 下由 Wrap 自动镜像。
   final WrapAlignment alignment;
@@ -93,6 +102,27 @@ class AppDetailSecondaryActions extends StatelessWidget {
                 onTap: onShare,
               ),
             ),
+            if (onUpgradeDependencies != null)
+              AppAnchoredMenuButton<String>(
+                buttonKey: const Key('app_detail_more_actions'),
+                icon: Icons.more_horiz,
+                tooltip: l10n.moreActions,
+                semanticsLabel: l10n.moreActions,
+                entries: [
+                  AppAnchoredMenuItem<String>(
+                    key: const Key('app_detail_upgrade_deps_only'),
+                    value: 'upgrade_deps_only',
+                    label: l10n.upgradeDepsOnly,
+                    icon: Icons.layers_outlined,
+                    enabled: isUpgradeDependenciesEnabled,
+                  ),
+                ],
+                onSelected: (value) {
+                  if (value == 'upgrade_deps_only') {
+                    onUpgradeDependencies?.call();
+                  }
+                },
+              ),
           ],
         );
       },

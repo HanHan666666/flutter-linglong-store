@@ -85,6 +85,8 @@ Map<String, dynamic> _$InstallTaskToJson(_InstallTask instance) =>
 const _$InstallTaskKindEnumMap = {
   InstallTaskKind.install: 'install',
   InstallTaskKind.update: 'update',
+  InstallTaskKind.upgradeDeps: 'upgradeDeps',
+  InstallTaskKind.upgradeAllDeps: 'upgradeAllDeps',
 };
 
 const _$InstallStatusEnumMap = {

@@ -114,6 +114,29 @@ class _GateFakeCliRepository implements LinglongCliRepository {
       progress: 1,
     );
   }
+
+  @override
+  Stream<InstallProgress> upgradeAppDependencies(
+    String appId, {
+    bool noAutoPrune = false,
+  }) async* {
+    yield InstallProgress(
+      appId: appId,
+      status: InstallStatus.success,
+      progress: 1,
+    );
+  }
+
+  @override
+  Stream<InstallProgress> upgradeAllDependencies({
+    bool noAutoPrune = false,
+  }) async* {
+    yield const InstallProgress(
+      appId: kUpgradeAllDepsTaskAppId,
+      status: InstallStatus.success,
+      progress: 1,
+    );
+  }
 }
 
 class _ChineseGlobalApp extends GlobalApp {

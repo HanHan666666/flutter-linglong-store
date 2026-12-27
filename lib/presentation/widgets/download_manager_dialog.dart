@@ -125,6 +125,9 @@ class DownloadManagerDialog extends ConsumerWidget {
                               .removeQueuedTask(task.id);
                         },
                         onOpenHistory: (task) {
+                          if (task.isUpgradeAllDepsTask) {
+                            return;
+                          }
                           ref
                               .read(linglongCliRepositoryProvider)
                               .runApp(task.appId);

@@ -53,6 +53,9 @@ const int _allAppsPageSize = 30;
 /// 全部应用页状态 Provider
 @riverpod
 class AllApps extends _$AllApps {
+  /// 切换分类时废弃上一轮首屏及补页，避免旧结果覆盖当前标题和数量。
+  int _requestGeneration = 0;
+
   String get _arch => resolveRequestArch(ref);
 
   @override
@@ -63,8 +66,9 @@ class AllApps extends _$AllApps {
   }
 
   /// 加载初始数据
-  Future<void> loadData() async {
-    state = state.copyWith(isLoading: true, error: null);
+  Future<void> loadData({bool refreshCategories = true}) async {
+    final generation = ++_requestGeneration;
+    state = state.copyWith(isLoading: true, isLoadingMore: false, error: null);
 
     try {
       final apiService = ref.read(appApiServiceProvider);
@@ -72,19 +76,26 @@ class AllApps extends _$AllApps {
       // 获取选中的分类 ID
       final categoryId = _getSelectedCategoryId();
 
-      // 获取分类列表
-      final categoryResponse = await apiService.getDisCategoryList();
-      final categories = _convertCategories(categoryResponse.data.data);
-
-      // 获取应用列表
-      final apps = await _fetchApps(1, categoryId);
-
+      // 切换时复用当前导航；主动刷新后按分类 ID 匹配，兼容服务端调整顺序。
+      final categories = refreshCategories || state.data == null
+          ? _convertCategories(
+              (await apiService.getDisCategoryList()).data.data,
+            )
+          : state.data!.categories;
+      if (!ref.mounted || generation != _requestGeneration) return;
+      final index = categoryId == null
+          ? 0
+          : categories.indexWhere((item) => item.code == categoryId);
+      final apps = await _fetchApps(1, index > 0 ? categoryId : null);
+      if (!ref.mounted || generation != _requestGeneration) return;
       state = state.copyWith(
+        selectedCategoryIndex: index > 0 ? index : 0,
         isLoading: false,
         data: AllAppsData(categories: categories, apps: apps),
         currentPage: 1,
       );
     } catch (e, s) {
+      if (!ref.mounted || generation != _requestGeneration) return;
       AppLogger.error('加载全部应用数据失败', e, s);
       state = state.copyWith(isLoading: false, error: presentAppError(e));
     }
@@ -110,7 +121,11 @@ class AllApps extends _$AllApps {
 
   /// 加载更多应用
   Future<void> loadMore() async {
-    if (state.isLoadingMore || state.data?.apps.hasMore == false) {
+    final generation = _requestGeneration;
+    if (state.isLoading ||
+        state.error != null ||
+        state.isLoadingMore ||
+        state.data?.apps.hasMore != true) {
       return;
     }
 
@@ -140,6 +155,7 @@ class AllApps extends _$AllApps {
       final categoryId = _getSelectedCategoryId();
       final newApps = await _fetchApps(nextPage, categoryId);
 
+      if (!ref.mounted || generation != _requestGeneration) return;
       final currentApps = state.data?.apps.items ?? [];
       final mergedApps = <RecommendAppInfo>[...currentApps, ...newApps.items];
 
@@ -157,6 +173,7 @@ class AllApps extends _$AllApps {
         ),
       );
     } catch (e, s) {
+      if (!ref.mounted || generation != _requestGeneration) return;
       AppLogger.error('加载更多应用失败', e, s);
       state = state.copyWith(isLoadingMore: false);
     }
@@ -167,8 +184,7 @@ class AllApps extends _$AllApps {
     if (index == state.selectedCategoryIndex) return;
 
     state = state.copyWith(selectedCategoryIndex: index);
-    // 切换分类时重新加载数据
-    loadData();
+    loadData(refreshCategories: false);
   }
 
   /// 获取应用列表
@@ -192,7 +208,10 @@ class AllApps extends _$AllApps {
         lan: resolveApiLang(ApiClient.getLocale?.call()),
       ),
     );
-    return mapAppListToRecommendApps(response.data.data, pageSize: _allAppsPageSize);
+    return mapAppListToRecommendApps(
+      response.data.data,
+      pageSize: _allAppsPageSize,
+    );
   }
 
   /// 转换分类数据

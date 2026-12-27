@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -211,6 +213,70 @@ void main() {
           expect(captured.last.pageSize, equals(30));
         },
       );
+
+      test('连续切换分类后，迟到的上一分类不能覆盖当前结果和数量', () async {
+        container.listen(allAppsProvider, (_, _) {});
+        await _flushAsyncWork();
+        final slow = Completer<HttpResponse<AppListResponse>>();
+        when(mockApiService.getSearchAppList(any)).thenAnswer((
+          invocation,
+        ) async {
+          final request =
+              invocation.positionalArguments.first as SearchAppListRequest;
+          if (request.categoryId == '07') return slow.future;
+          return _buildSearchResponse(const [
+            AppListItemDTO(appId: 'system', appName: '系统应用'),
+          ], total: 19);
+        });
+
+        container.read(allAppsProvider.notifier)
+          ..selectCategory(1)
+          ..selectCategory(2);
+        await _flushAsyncWork();
+        slow.complete(_buildSearchResponse(const [], total: 4));
+        await _flushAsyncWork();
+        final state = container.read(allAppsProvider);
+        expect(state.selectedCategoryIndex, 2);
+        expect(state.data!.apps.items.single.appId, 'system');
+        expect(state.data!.apps.total, 19);
+        verify(mockApiService.getDisCategoryList()).called(1);
+      });
+
+      test('切换分类时废弃尚未返回的上一分类补页', () async {
+        final page = Completer<HttpResponse<AppListResponse>>();
+        when(mockApiService.getSearchAppList(any)).thenAnswer((
+          invocation,
+        ) async {
+          final request =
+              invocation.positionalArguments.first as SearchAppListRequest;
+          if (request.pageNo == 2) return page.future;
+          return _buildSearchResponse(
+            const [AppListItemDTO(appId: 'first', appName: '首页')],
+            total: 31,
+            pages: 2,
+          );
+        });
+        container.listen(allAppsProvider, (_, _) {});
+        await _flushAsyncWork();
+        final notifier = container.read(allAppsProvider.notifier);
+        final loading = notifier.loadMore();
+        notifier.selectCategory(1);
+        await _flushAsyncWork();
+        page.complete(
+          _buildSearchResponse(
+            const [AppListItemDTO(appId: 'stale', appName: '旧分类第二页')],
+            currentPage: 2,
+            total: 32,
+            pages: 2,
+          ),
+        );
+        await loading;
+        final state = container.read(allAppsProvider);
+        expect(state.currentPage, 1);
+        expect(state.isLoadingMore, isFalse);
+        expect(state.data!.apps.items.single.appId, 'first');
+        expect(state.data!.apps.total, 31);
+      });
 
       test(
         'loadMore preserves current categoryId and uses pageSize 30',

@@ -1,191 +1,197 @@
-# Linglong App Store (Flutter Version)
+<div align="center">
 
-> A modern Linux desktop application store built with Flutter - migrating from Tauri/React with pixel-perfect UI consistency and equivalent business logic.
+<img src="assets/icons/logo.svg" alt="Linyaps App Store Community Edition Logo" width="96" height="96" />
 
-## 🌟 Project Highlights
+# Linyaps App Store Community Edition
 
-- **Linux Desktop Focus**: Dedicated to improving Linux desktop app ecosystem
-- **Modern Architecture**: Flutter + Riverpod + Clean Architecture (Presentation → Application → Domain ← Data ← Platform)
-- **High Performance**: Optimized for responsive UI with Flutter's rendering engine
-- **Pixel-Perfect Migration**: UI consistency with previous Tauri/React version
-- **Active Development**: Regular updates with clear roadmap and documentation
+**A modern, fast, open-source Linux desktop app store for Linyaps (Linglong) packages**
 
-## 🎯 Project Vision
+Built with Flutter for Linux desktops. Discover 6,800+ Linyaps apps, install, batch-update, uninstall with private data cleanup, and manage local apps, favorites, and disk dependencies — natively supporting `amd64`, `arm64`, and `loong64` across major Linux distributions.
 
-Provide a beautiful, fast, and reliable app store experience for Linux desktop users, offering seamless app discovery, installation, and management.
+[简体中文](README.md) | **English**
 
-## 📥 Download & Installation
+[![GitHub Release](https://img.shields.io/github/v/release/HanHan666666/flutter-linglong-store?label=Release&color=1677ff)](https://github.com/HanHan666666/flutter-linglong-store/releases/latest)
+[![GitHub Downloads](https://img.shields.io/github/downloads/HanHan666666/flutter-linglong-store/total?label=Downloads&color=00b96b)](https://github.com/HanHan666666/flutter-linglong-store/releases)
+[![CI](https://github.com/HanHan666666/flutter-linglong-store/actions/workflows/ci.yml/badge.svg)](https://github.com/HanHan666666/flutter-linglong-store/actions/workflows/ci.yml)
+[![Platform](https://img.shields.io/badge/Linux-amd64%20%7C%20arm64%20%7C%20loong64-FCC624.svg?logo=linux&logoColor=black)](https://github.com/HanHan666666/flutter-linglong-store/releases/latest)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B.svg?logo=flutter)](https://flutter.dev)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> If you just want to use Linglong App Store (rather than develop it), grab a prebuilt package — no need to build from source.
+<br />
 
-Supported architectures: amd64 / arm64 / loong64. Package formats: deb / rpm / AppImage / bundle.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/home-en-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/screenshots/home-en-light.png">
+  <img alt="Linyaps App Store Community Edition Home Screenshot (Light and Dark Themes)" src="docs/images/screenshots/home-en-light.png" width="100%">
+</picture>
+
+</div>
+
+---
+
+## What is Linyaps App Store?
+
+**Linyaps App Store Community Edition** (玲珑应用商店社区版) is a community-driven, open-source Linux desktop software center built by the deepin **[Linyaps Simple Store SIG](https://linyaps.org.cn/linyaps-store-sig)** for the **[Linyaps (Linglong)](https://linyaps.org.cn/)** cross-distro sandboxed application ecosystem.
+
+Whether you run **deepin, UOS, Debian, Ubuntu, Fedora, Arch Linux**, or another Linux distribution with Linyaps support, this app gives you a clean, responsive graphical storefront to browse, install, update, and manage thousands of Linux desktop applications without touching `ll-cli` commands.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/screenshots/all-apps-en-dark.png" alt="Linyaps App Store All Apps and Categories in Dark Mode" width="100%" />
+      <br />
+      <sub><b>All Apps & Categories</b> (Dark Mode · 6,800+ Linyaps apps)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/screenshots/app-detail-en-light.png" alt="Linyaps App Store App Details, Metadata, and Space Analysis" width="100%" />
+      <br />
+      <sub><b>App Details</b> (Version/size/arch metadata, favorites, space & dependencies)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/screenshots/my-apps-en-light.png" alt="Linyaps App Store My Apps, Favorites, and Running Processes" width="100%" />
+      <br />
+      <sub><b>Local App Management</b> (Installed apps, local favorites, running Linyaps processes)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/screenshots/update-en-light.png" alt="Linyaps App Store Batch Updates and Version Comparison" width="100%" />
+      <br />
+      <sub><b>Update Manager</b> (Version diff, ignore updates, one-click Update All & deps-only upgrade)</sub>
+    </td>
+  </tr>
+</table>
+
+## Key Features
+
+- **Effortless App Discovery**: Curated recommendations, rankings, multi-category browsing, and keyword/tag search. You can explore the full store catalog even before installing the Linyaps runtime.
+- **Complete App Lifecycle Management**:
+  - Install, update, launch, create desktop shortcuts, and uninstall apps — with **private app data preview and optional cleanup** on uninstall.
+  - Batch **Update All**, ignore specific app updates, and optional **dependencies-only upgrades** (`upgrade --deps-only`, requires `ll-cli >= 1.11.0`).
+  - Built-in download/task queue with crash recovery and a Polkit privileged helper to minimize repeated password prompts.
+- **Local Control & Insights**:
+  - Manage installed apps, **local Favorites** (via detail star button or card right-click menu), and active **Linyaps processes** in one place.
+  - Inspect per-app disk usage & dependency graphs, switch repository mirror regions, and auto-prune unused dependencies.
+- **Modern Desktop UX & Low Memory Footprint**:
+  - Light / Dark / System theme modes, desktop accent color integration, and font scaling.
+  - Tuned Linux native memory allocation and rendering policies for smooth performance with lower RAM usage.
+  - Localized into **10 languages**, including full Arabic RTL layout support.
+- **Cross-Distro & Multi-Architecture**: Official prebuilt releases for `amd64 (x86_64)`, `arm64 (aarch64)`, and `loong64 (LoongArch)` in `DEB`, `RPM`, `AppImage`, `AUR`, `Fedora Copr`, and portable `.tar.gz` formats.
+
+## Download & Installation
+
+> Want to use Linyaps App Store right away? Download a prebuilt package below — no need to compile from source.
+> Browsing the catalog works out of the box; installing, updating, or uninstalling apps requires the [Linyaps CLI (`ll-cli`)](https://linyaps.org.cn/guide/start/install.html) on your system.
 
 ### Stable Release (Recommended)
 
-Recommended for most users. Latest version: [![GitHub Release](https://img.shields.io/github/v/release/HanHan666666/flutter-linglong-store?label=)](https://github.com/HanHan666666/flutter-linglong-store/releases/latest)
+Latest version: [![GitHub Release](https://img.shields.io/github/v/release/HanHan666666/flutter-linglong-store?label=Latest)](https://github.com/HanHan666666/flutter-linglong-store/releases/latest)
 
-- **Download packages**: [GitHub Releases (Latest)](https://github.com/HanHan666666/flutter-linglong-store/releases/latest)
-- **Arch Linux (AUR)**:
-
-  ```bash
-  paru -S linglong-store-bin
-  # or yay -S linglong-store-bin
-  ```
+| Distribution / Use Case | Recommended Package | Architectures |
+|---|---|---|
+| **Debian / Ubuntu / deepin / UOS** | Download `.deb` from [GitHub Releases](https://github.com/HanHan666666/flutter-linglong-store/releases/latest) | `amd64` / `arm64` / `loong64` |
+| **Fedora / RHEL / openSUSE** | Download `.rpm` or build from source via [Fedora Copr](docs/44-copr-source-build-design.md) | `x86_64` / `aarch64` |
+| **Arch Linux / Manjaro** | AUR: `paru -S linglong-store-bin` or `yay -S linglong-store-bin` | `x86_64` / `aarch64` |
+| **Any Linux Distribution** | Download `.AppImage` (`chmod +x` and run) or portable `.tar.gz` bundle | `amd64` / `arm64` / `loong64` |
 
 ### Nightly Build (Daily)
 
-Auto-built from master every day with the latest features, but **may be unstable**. Nightly shares the install path with the stable release and the **two cannot coexist** (uninstall the stable version before installing Nightly).
+Automatically built daily from `master` with the latest features and fixes, though **potentially unstable**. Nightly shares the installation path with the stable release and **the two cannot coexist** (uninstall the other channel first).
 
-- **Download packages**: [GitHub Releases (Nightly pre-releases)](https://github.com/HanHan666666/flutter-linglong-store/releases)
+- **Download packages**: [GitHub Releases (Pre-releases)](https://github.com/HanHan666666/flutter-linglong-store/releases)
 - **Arch Linux (AUR)**:
-
   ```bash
   paru -S linglong-store-nightly-bin
   # or yay -S linglong-store-nightly-bin
   ```
 
-## 📋 Environment Requirements
+## Supported Languages
 
-- **Flutter SDK** (Latest stable version)
-- **Dart SDK**
-- **Linux Desktop Environment**
-- **ll-cli** (Linglong command-line tool for system operations)
+English · 简体中文 · 繁體中文 · 日本語 · 한국어 · Deutsch · Français · Español · Русский · العربية (RTL)
 
-## 🚀 Quick Start
+## Development & Building from Source
 
-### 1. Install Dependencies
+<details>
+<summary>Click to expand local development, testing, and packaging commands</summary>
+
+### Prerequisites
+
+- **Flutter SDK** (latest stable 3.x) & **Dart SDK**
+- **Linux desktop environment** (GTK 3 dev libraries, Clang/CMake/Ninja)
+- **ll-cli** (optional, required for testing local package operations)
+
+### Quick Start
 
 ```bash
+# 1. Install dependencies
 flutter pub get
-```
 
-### 2. Generate Code Files
-
-This project uses **Freezed** and **Riverpod** code generation tools. **You must generate code files before running the app**:
-
-```bash
+# 2. Generate Freezed / Riverpod / Retrofit / l10n code
 dart run build_runner build --delete-conflicting-outputs
-```
 
-> **Important**: Missing `.freezed.dart` or `.g.dart` files will cause compilation errors.
-> Re-run this command whenever you modify files with `@freezed` or `@riverpod` annotations.
-
-### 3. Run Application (Development Mode)
-
-```bash
+# 3. Run in development mode
 flutter run -d linux
-```
 
-### 4. Build Release Version
-
-```bash
+# 4. Build Linux Release bundle
 flutter build linux --release
 ```
 
-## 🛠️ Common Commands
+### Verification & Tests
 
 ```bash
-# Code generation (Freezed/Retrofit/Riverpod)
-dart run build_runner build --delete-conflicting-outputs
-
 # Static analysis
 flutter analyze
 
-# Run tests
+# Full unit & widget test suite
 flutter test
 
-# Run single test file
-flutter test test/unit/core/format_utils_test.dart
+# Localization & directional layout (RTL) gates
+dart run build/scripts/verify_localization_resources.dart
+dart run build/scripts/verify_directional_layout.dart
 
-# Profile performance verification
-flutter run -d linux --profile
+# Privileged helper C++ unit tests
+bash build/scripts/test-privileged-helper.sh
 ```
 
-## 📦 Package Building
+### Packaging
 
 ```bash
-# DEB package
-time ./build/package-deb.sh
+# Build DEB / RPM / AppImage packages (after Release build)
+bash build/scripts/package-deb.sh
+bash build/scripts/package-rpm.sh
+bash build/scripts/package-appimage.sh
 
-# RPM package
-./build/package-rpm.sh
-
-# AppImage package
-./build/package-appimage.sh
+# Build self-contained source archive for Fedora Copr (run update-version-files.sh first)
+bash build/scripts/package-source-archive.sh --version <version>
 ```
 
-## 🏗️ Architecture Overview
+</details>
 
-The project follows a layered architecture with clear dependency direction:
+## Architecture & Documentation
 
-**Dependency Flow**: Presentation → Application → Domain ← Data ← Platform
+The codebase follows a clean layered architecture (`Presentation → Application → Domain ← Data ← Platform`):
 
-### Architecture Layers
+- **Presentation**: Pages, responsive desktop widgets, and accessible UI primitives
+- **Application**: Riverpod state providers and business coordinators (startup, install queue, update checks, favorites)
+- **Domain**: Immutable Freezed models and repository interfaces
+- **Data**: Store HTTP API & `ll-cli` repository implementations and output parsers
+- **Platform**: Linux window management, single-instance lock, system accent color, Polkit privileged helper, and rendering policy
 
-- **Presentation**: Pages and reusable widgets, Riverpod Providers read state and render UI
-- **Application**: Business orchestration (Controllers/Services/Providers), handles startup flow, installation queue, update checks, etc.
-- **Domain**: Pure models and Repository interfaces (Freezed immutable models)
-- **Data**: Repository implementations, API/CLI data sources and output parsing
-- **Platform**: `ll-cli` executor, process management, window management, single-instance, optional Rust FFI
+Further reading:
+- [Engineering Guidelines (AGENTS.md)](AGENTS.md)
+- [Architecture Overview](docs/02-flutter-architecture.md) · [UI Design Tokens](docs/03a-ui-design-tokens.md) · [Testing & Performance Spec](docs/06-testing-and-performance-spec.md)
+- [Fedora Copr Source Build Guide](docs/44-copr-source-build-design.md) · [Changelog (CHANGELOG.md)](CHANGELOG.md)
 
-### Key Architecture Files
+## Contributing & Community
 
-- **Entry Point**: Initialization (single-instance, window, logging, storage, locale) in `main.dart`
-- **Routing**: Uses `go_router`, centralized in `core/config/routes.dart`
-- **State Management**: Riverpod for global state and reactive UI updates
-- **Data Persistence**: Hive for local storage with optimized caching strategies
+Contributions of all kinds — bug reports, feature ideas, translations, documentation, and pull requests — are warmly welcomed! See **[CONTRIBUTING.md](CONTRIBUTING.md)** to get started.
 
-## 📚 Documentation
+- **Community Forum**: [deepin Community Forum (bbs.deepin.org.cn)](https://bbs.deepin.org.cn)
+- **Issues & Feature Requests**: [GitHub Issues](https://github.com/HanHan666666/flutter-linglong-store/issues)
+- **Maintainers**: [deepin Community Linyaps Simple Store SIG](https://linyaps.org.cn/linyaps-store-sig)
 
-Comprehensive documentation is available in the `docs/` directory:
+## License
 
-### Core Documentation
-
-- **[Migration Plan](docs/01-migration-plan.md)** - Background and comparison with Tauri/React version
-- **[Flutter Architecture](docs/02-flutter-architecture.md)** - Detailed architecture and directory structure
-- **[UI Design Tokens](docs/03a-ui-design-tokens.md)** - Design system foundation
-- **[Testing & Performance](docs/06-testing-and-performance-spec.md)** - Test coverage and performance requirements
-- **[Runtime Sequences](docs/07-runtime-sequence-and-state-diagrams.md)** - Startup flow and state machines
-
-### Development Guidelines
-
-- **[CLAUDE.md](CLAUDE.md)** - Comprehensive development guidelines and coding standards
-- **[CONTRIBUTING.md](CONTRIBUTING.md)** - Contribution guidelines for new contributors
-
-## 🤝 Contributing
-
-We welcome contributions from the community! See **[CONTRIBUTING.md](CONTRIBUTING.md)** for:
-
-- How to contribute (Issues, Pull Requests)
-- Development environment setup
-- Code standards and conventions
-- Conventional Commits guidelines
-- PR review process
-
-### Quick Contribution Tips
-
-1. Fork & Clone the repository
-2. Create a feature branch (`feat/your-feature`)
-3. Make changes following our coding standards
-4. Run `flutter analyze` and `flutter test` to verify
-5. Submit a Pull Request with clear description
-
-## 💬 Community & Support
-
-- **💬 Community Discussion**: [bbs.deepin.org.cn](https://bbs.deepin.org.cn)
-- **🐛 Bug Reports**: [GitHub Issues](https://github.com/HanHan666666/flutter-linglong-store/issues)
-- **📧 Email**: Contact project maintainer via GitHub
-
-## 🌍 Internationalization
-
-The project supports multiple languages with locale-aware caching and UI localization.
-
-## 📄 License
-
-This project is licensed under the **MIT License** - see [LICENSE](LICENSE) for details.
-
-## 🙏 Acknowledgments
-
-- Deepin Community for continuous support and feedback
-- Flutter Team for the excellent framework and tools
-- All contributors who help improve this project
+Licensed under the **[MIT License](LICENSE)**.

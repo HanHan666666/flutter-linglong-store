@@ -183,12 +183,20 @@ class A11yTab extends StatelessWidget {
     required this.label,
     required this.selected,
     this.onTap,
+    this.customBorder,
+    this.hoverColor,
   });
 
   final Widget child;
   final String label;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// 仅限定悬停、焦点和水波的绘制范围，保留完整的键盘与指针热区。
+  final ShapeBorder? customBorder;
+
+  /// 已有选中底色的页签可单独关闭悬停染色，不影响键盘焦点。
+  final Color? hoverColor;
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +205,8 @@ class A11yTab extends StatelessWidget {
       label: label,
       child: InkWell(
         onTap: onTap,
+        customBorder: customBorder,
+        hoverColor: hoverColor,
         child: SizedBox(height: 48, child: Center(child: child)),
       ),
     );

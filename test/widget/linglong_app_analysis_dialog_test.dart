@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -195,6 +196,64 @@ void main() {
     await tester.tap(find.text('Space and dependencies'));
     expect(count, 2);
     expect(repository.scans, 0);
+  });
+
+  testWidgets('悬停时页签底色限制在圆角内，点击区域仍覆盖外沿', (tester) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(_app(_Repository(), captureKey: key));
+    await tester.pumpAndSettle();
+    final tab = find
+        .ancestor(of: find.text('Environment'), matching: find.byType(InkWell))
+        .first;
+    final rect = tester.getRect(tab);
+    expect(rect.height, 48);
+    final edge = rect.topCenter + const Offset(0, 1);
+    // 分别采样外沿和内部的空白位置，避免文字抗锯齿与主题颜色影响断言。
+    Future<List<int>> sample() async {
+      // 页签内容高度可能不同，切换后按当前布局取样。
+      final bounds = tester.getRect(tab);
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final result = await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        final bytes = (await image.toByteData())!;
+        int pixel(Offset point) => bytes.getUint32(
+          (point.dy.floor() * image.width + point.dx.floor()) * 4,
+        );
+        final colors = [
+          pixel(bounds.topCenter + const Offset(0, 1)),
+          pixel(bounds.centerLeft + const Offset(20, 0)),
+        ];
+        image.dispose();
+        return colors;
+      });
+      return result!;
+    }
+
+    final before = await sample();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: rect.center);
+    await tester.pumpAndSettle();
+    final hovered = await sample();
+    expect(hovered.first, before.first);
+    expect(hovered.last, isNot(before.last));
+    await mouse.moveTo(edge);
+    await mouse.down(edge);
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Base environment'), findsOneWidget);
+    // 选中后再悬停，不应让选中块与轨道变成同色。
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    final afterClick = await sample();
+    await mouse.moveTo(Offset.zero);
+    await tester.pumpAndSettle();
+    final selected = await sample();
+    expect(afterClick, selected);
+    await mouse.moveTo(tester.getCenter(tab));
+    await tester.pumpAndSettle();
+    expect(await sample(), selected);
+    await mouse.removePointer();
   });
 
   testWidgets('单模块直接展示四个口径，刷新仅请求当前页', (tester) async {

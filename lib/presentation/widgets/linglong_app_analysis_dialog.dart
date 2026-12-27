@@ -226,6 +226,21 @@ class _LinglongAppAnalysisDialogState
   }
 }
 
+/// 选中背景和交互反馈均从各自半区内缩，避免中线出现直角灰边。
+class _SegmentBorder extends RoundedRectangleBorder {
+  const _SegmentBorder()
+    : super(
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.sm)),
+      );
+
+  /// 与外层 12 像素圆角同心，缩进后使用 8 像素圆角。
+  static const inset = AppRadius.md - AppRadius.sm;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      super.getOuterPath(rect.deflate(inset), textDirection: textDirection);
+}
+
 /// 滑动底色与页签语义共用同一个选中值，方向变化时同步镜像。
 class _AnalysisTabs extends StatelessWidget {
   const _AnalysisTabs({required this.selected, required this.onChanged});
@@ -247,19 +262,19 @@ class _AnalysisTabs extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: AnimatedAlign(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 180),
-                curve: Curves.easeOutCubic,
-                alignment: selected == 0
-                    ? AlignmentDirectional.centerStart
-                    : AlignmentDirectional.centerEnd,
-                child: FractionallySizedBox(
-                  widthFactor: .5,
-                  heightFactor: 1,
+            child: AnimatedAlign(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              alignment: selected == 0
+                  ? AlignmentDirectional.centerStart
+                  : AlignmentDirectional.centerEnd,
+              child: FractionallySizedBox(
+                widthFactor: .5,
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.all(_SegmentBorder.inset),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: colors.surface,
@@ -277,31 +292,41 @@ class _AnalysisTabs extends StatelessWidget {
               ),
             ),
           ),
-          Row(
-            children: [
-              for (var i = 0; i < labels.length; i++)
-                Expanded(
-                  child: A11yTab(
-                    label: labels[i],
-                    selected: selected == i,
-                    onTap: () => onChanged(i),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: ExcludeSemantics(
-                        child: Tooltip(
-                          message: labels[i],
-                          child: Text(
-                            labels[i],
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: selected == i
-                                  ? colors.primary
-                                  : colors.onSurfaceVariant,
-                              fontWeight: context.appFontWeight(
-                                selected == i
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
+          // 独立墨水层让键盘焦点在选中背景上也可见。
+          Material(
+            type: MaterialType.transparency,
+            child: Row(
+              children: [
+                for (var i = 0; i < labels.length; i++)
+                  Expanded(
+                    child: A11yTab(
+                      customBorder: const _SegmentBorder(),
+                      // InkHighlight 在移入时锁定动画透明度，点击后仍沿用它。
+                      // 即使目标透明，也要保留选中底色的 RGB，防止残留黑色蒙层。
+                      hoverColor: selected == i
+                          ? colors.surface.withAlpha(0)
+                          : null,
+                      label: labels[i],
+                      selected: selected == i,
+                      onTap: () => onChanged(i),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: ExcludeSemantics(
+                          child: Tooltip(
+                            message: labels[i],
+                            child: Text(
+                              labels[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: selected == i
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant,
+                                fontWeight: context.appFontWeight(
+                                  selected == i
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ),
                               ),
                             ),
                           ),
@@ -309,8 +334,8 @@ class _AnalysisTabs extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

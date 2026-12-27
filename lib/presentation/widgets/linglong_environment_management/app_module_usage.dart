@@ -23,6 +23,9 @@ class AppModuleUsage extends StatelessWidget {
     final secondary = theme.textTheme.bodySmall?.copyWith(
       color: colors.onSurfaceVariant,
     );
+    // 沿用统一的数值精度和单位，仅在显示时降低单位字重与字号。
+    final usage = FormatUtils.formatFileSize(module.actualSize);
+    final unitStart = usage.lastIndexOf(' ');
     final details = [
       (
         Icons.inventory_2_outlined,
@@ -83,8 +86,20 @@ class AppModuleUsage extends StatelessWidget {
           const SizedBox(height: 4),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              FormatUtils.formatFileSize(module.actualSize),
+            child: Text.rich(
+              TextSpan(
+                text: unitStart < 0 ? usage : usage.substring(0, unitStart),
+                children: [
+                  if (unitStart >= 0)
+                    TextSpan(
+                      text: usage.substring(unitStart),
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: context.appFontWeight(FontWeight.w500),
+                        height: 1.2,
+                      ),
+                    ),
+                ],
+              ),
               // 数字与拉丁单位保持顺序，整体位置仍由阅读方向决定。
               textDirection: TextDirection.ltr,
               style: theme.textTheme.headlineMedium?.copyWith(

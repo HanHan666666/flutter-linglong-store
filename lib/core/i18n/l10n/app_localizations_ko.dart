@@ -2645,4 +2645,36 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get upgradeDepsActionLabel => '의존성 업데이트';
+
+  @override
+  String get favoritesTab => '즐겨찾기';
+
+  @override
+  String get favoriteAdd => '즐겨찾기 추가';
+
+  @override
+  String get favoriteRemove => '즐겨찾기 해제';
+
+  @override
+  String favoriteAddedMessage(String name) {
+    return '\"$name\"을(를) 즐겨찾기에 추가했습니다';
+  }
+
+  @override
+  String favoriteRemovedMessage(String name) {
+    return '\"$name\"을(를) 즐겨찾기에서 제거했습니다';
+  }
+
+  @override
+  String get favoriteSaveFailed => '즐겨찾기 저장에 실패했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get favoritesEmptyTitle => '즐겨찾기한 앱이 없습니다';
+
+  @override
+  String get favoritesEmptyDescription =>
+      '앱 상세 페이지나 앱 카드 우클릭 메뉴에서 자주 쓰는 앱을 추가할 수 있습니다';
+
+  @override
+  String get searchFavoriteApps => '즐겨찾기 앱 검색...';
 }

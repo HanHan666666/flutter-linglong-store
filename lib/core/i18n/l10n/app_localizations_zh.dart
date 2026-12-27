@@ -2607,6 +2607,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get upgradeDepsActionLabel => '依赖更新';
+
+  @override
+  String get favoritesTab => '收藏';
+
+  @override
+  String get favoriteAdd => '收藏';
+
+  @override
+  String get favoriteRemove => '取消收藏';
+
+  @override
+  String favoriteAddedMessage(String name) {
+    return '已收藏「$name」';
+  }
+
+  @override
+  String favoriteRemovedMessage(String name) {
+    return '已取消收藏「$name」';
+  }
+
+  @override
+  String get favoriteSaveFailed => '保存收藏状态失败，请稍后重试';
+
+  @override
+  String get favoritesEmptyTitle => '暂无收藏应用';
+
+  @override
+  String get favoritesEmptyDescription => '在应用详情页或右键应用卡片即可将常用应用加入收藏';
+
+  @override
+  String get searchFavoriteApps => '搜索收藏的应用...';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -5211,4 +5242,35 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get upgradeDepsActionLabel => '相依項目更新';
+
+  @override
+  String get favoritesTab => '收藏';
+
+  @override
+  String get favoriteAdd => '加入收藏';
+
+  @override
+  String get favoriteRemove => '取消收藏';
+
+  @override
+  String favoriteAddedMessage(String name) {
+    return '已收藏「$name」';
+  }
+
+  @override
+  String favoriteRemovedMessage(String name) {
+    return '已取消收藏「$name」';
+  }
+
+  @override
+  String get favoriteSaveFailed => '儲存收藏狀態失敗，請稍後重試';
+
+  @override
+  String get favoritesEmptyTitle => '暫無收藏應用';
+
+  @override
+  String get favoritesEmptyDescription => '在應用詳情頁或右鍵應用卡片即可將常用應用加入收藏';
+
+  @override
+  String get searchFavoriteApps => '搜尋收藏的應用...';
 }

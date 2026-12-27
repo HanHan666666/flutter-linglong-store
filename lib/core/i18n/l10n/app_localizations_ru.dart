@@ -2846,4 +2846,37 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get upgradeDepsActionLabel => 'Обновление зависимостей';
+
+  @override
+  String get favoritesTab => 'Избранное';
+
+  @override
+  String get favoriteAdd => 'В избранное';
+
+  @override
+  String get favoriteRemove => 'Удалить из избранного';
+
+  @override
+  String favoriteAddedMessage(String name) {
+    return '«$name» добавлено в избранное';
+  }
+
+  @override
+  String favoriteRemovedMessage(String name) {
+    return '«$name» удалено из избранного';
+  }
+
+  @override
+  String get favoriteSaveFailed =>
+      'Не удалось сохранить избранное. Повторите попытку.';
+
+  @override
+  String get favoritesEmptyTitle => 'Нет избранных приложений';
+
+  @override
+  String get favoritesEmptyDescription =>
+      'Добавляйте часто используемые приложения на странице приложения или через контекстное меню карточки.';
+
+  @override
+  String get searchFavoriteApps => 'Поиск избранных приложений...';
 }

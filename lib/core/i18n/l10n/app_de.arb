@@ -1679,5 +1679,28 @@
   "upgradeAllDepsConfirmTitle": "Abhängigkeiten aller Apps aktualisieren",
   "upgradeAllDepsConfirmMessage": "Prüft und aktualisiert gemeinsame Abhängigkeiten (z. B. Base und Runtime) aller installierten Linglong-Apps, während die App-Versionen selbst unverändert bleiben.\n\nHinweis: Das Aktualisieren gemeinsamer Abhängigkeiten kann andere Apps beeinflussen, die dieselbe Laufzeitumgebung nutzen. Fortfahren?",
   "upgradeAllDepsTaskName": "Abhängigkeiten aller installierten Apps",
-  "upgradeDepsActionLabel": "Abhängigkeits-Update"
+  "upgradeDepsActionLabel": "Abhängigkeits-Update",
+  "favoritesTab": "Favoriten",
+  "favoriteAdd": "Zu Favoriten hinzufügen",
+  "favoriteRemove": "Aus Favoriten entfernen",
+  "favoriteAddedMessage": "„{name}“ zu Favoriten hinzugefügt",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "„{name}“ aus Favoriten entfernt",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "Favoriten konnten nicht gespeichert werden. Bitte erneut versuchen.",
+  "favoritesEmptyTitle": "Noch keine Favoriten",
+  "favoritesEmptyDescription": "Füge häufig genutzte Apps über die Detailseite oder per Rechtsklick auf eine App-Karte hinzu.",
+  "searchFavoriteApps": "Favoriten durchsuchen..."
 }

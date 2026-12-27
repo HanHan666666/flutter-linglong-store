@@ -36,6 +36,8 @@ class AppDetailHeroHeader extends StatelessWidget {
     required this.onShare,
     this.onUpgradeDependencies,
     this.isUpgradeDependenciesEnabled = true,
+    this.isFavorite = false,
+    this.onToggleFavorite,
     this.description,
     this.category,
     this.developer,
@@ -112,6 +114,12 @@ class AppDetailHeroHeader extends StatelessWidget {
 
   /// 当前是否允许触发「仅更新依赖」。
   final bool isUpgradeDependenciesEnabled;
+
+  /// 当前应用是否已被本地收藏（#40）。
+  final bool isFavorite;
+
+  /// 收藏/取消收藏回调；为 null 时不展示收藏图标按钮。
+  final VoidCallback? onToggleFavorite;
 
   /// 安装飞行动画锚点沿用原有图标尺寸。
   static const double _iconSize = 96;
@@ -318,17 +326,26 @@ class AppDetailHeroHeader extends StatelessWidget {
       key: const Key('app-detail-hero-action-panel'),
       crossAxisAlignment: crossAxisAlignment,
       children: [
-        KeyedSubtree(
-          key: const Key('app-detail-hero-primary-action'),
-          child: InstallButton(
-            appName: app.name,
-            state: buttonState,
-            progress: progress,
-            downloadSpeed: downloadSpeed,
-            onPressed: onPrimaryPressed,
-            onCancel: onCancel,
-            size: ButtonSize.hero,
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (onToggleFavorite != null) ...[
+              _buildFavoriteButton(context),
+              const SizedBox(width: 8),
+            ],
+            KeyedSubtree(
+              key: const Key('app-detail-hero-primary-action'),
+              child: InstallButton(
+                appName: app.name,
+                state: buttonState,
+                progress: progress,
+                downloadSpeed: downloadSpeed,
+                onPressed: onPrimaryPressed,
+                onCancel: onCancel,
+                size: ButtonSize.hero,
+              ),
+            ),
+          ],
         ),
         if (showInstalledActions) ...[
           const SizedBox(height: 8),
@@ -343,6 +360,24 @@ class AppDetailHeroHeader extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+
+  /// 构建详情页头部的本地收藏切换按钮（未安装与已安装态均可用，#40）。
+  Widget _buildFavoriteButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+    final label = isFavorite ? l10n.favoriteRemove : l10n.favoriteAdd;
+    return A11yIconButton(
+      key: const Key('app_detail_favorite_button'),
+      icon: Icon(
+        isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+        size: 22,
+        color: isFavorite ? colorScheme.primary : colorScheme.onSurfaceVariant,
+      ),
+      tooltip: label,
+      semanticsLabel: label,
+      onTap: onToggleFavorite!,
     );
   }
 

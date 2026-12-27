@@ -1679,5 +1679,28 @@
   "upgradeAllDepsConfirmTitle": "更新全部應用的相依項目",
   "upgradeAllDepsConfirmMessage": "將檢查並更新本機所有已安裝玲瓏應用的 Base、Runtime 等共用相依項目，同時保留各應用本體版本不變。\n\n注意：共用相依項目更新可能會影響依賴同一執行環境的其他應用。是否繼續？",
   "upgradeAllDepsTaskName": "全部已安裝應用的相依項目",
-  "upgradeDepsActionLabel": "相依項目更新"
+  "upgradeDepsActionLabel": "相依項目更新",
+  "favoritesTab": "收藏",
+  "favoriteAdd": "加入收藏",
+  "favoriteRemove": "取消收藏",
+  "favoriteAddedMessage": "已收藏「{name}」",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "已取消收藏「{name}」",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "儲存收藏狀態失敗，請稍後重試",
+  "favoritesEmptyTitle": "暫無收藏應用",
+  "favoritesEmptyDescription": "在應用詳情頁或右鍵應用卡片即可將常用應用加入收藏",
+  "searchFavoriteApps": "搜尋收藏的應用..."
 }

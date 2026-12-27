@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_desktop_context_menu/flutter_desktop_context_menu.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../core/accessibility/accessibility.dart';
 import '../../core/config/theme.dart';
 import '../../core/i18n/l10n/app_localizations.dart';
+import '../../application/providers/favorite_apps_provider.dart';
+import '../../core/utils/app_notification_helpers.dart';
 import '../../domain/models/install_task.dart';
+import '../../domain/models/installed_app.dart';
 import 'app_anchored_menu.dart';
 import 'app_icon.dart';
 import 'install_button.dart';
@@ -94,6 +99,62 @@ class _AppCardState extends State<AppCard> {
     widget.onPrimaryPressed?.call(_iconKey);
   }
 
+  /// 右键唤起原生上下文菜单（按需读取收藏状态，避免为每张卡片增加常驻订阅，#40）。
+  Future<void> _showContextMenu(Offset position) async {
+    if (widget.appId.trim().isEmpty) {
+      return;
+    }
+    ProviderContainer? container;
+    try {
+      container = ProviderScope.containerOf(context, listen: false);
+    } catch (_) {
+      return;
+    }
+    final isFavorite = container.read(isFavoriteAppProvider(widget.appId));
+    final l10n = AppLocalizations.of(context)!;
+    final menu = Menu(
+      items: [
+        MenuItem(
+          label: isFavorite ? l10n.favoriteRemove : l10n.favoriteAdd,
+          onClick: (_) async {
+            final result = await container!
+                .read(favoriteAppsProvider.notifier)
+                .toggleFavorite(
+                  InstalledApp(
+                    appId: widget.appId,
+                    name: widget.name,
+                    version: '',
+                    description: widget.description,
+                    icon: widget.iconUrl,
+                  ),
+                );
+            if (!mounted) return;
+            final currentL10n = AppLocalizations.of(context)!;
+            switch (result) {
+              case FavoriteToggleResult.added:
+                showAppNotification(
+                  context,
+                  currentL10n.favoriteAddedMessage(widget.name),
+                );
+              case FavoriteToggleResult.removed:
+                showAppNotification(
+                  context,
+                  currentL10n.favoriteRemovedMessage(widget.name),
+                );
+              case FavoriteToggleResult.failed:
+                showAppError(context, currentL10n.favoriteSaveFailed);
+            }
+          },
+        ),
+      ],
+    );
+    await popUpContextMenu(
+      menu,
+      position: position + const Offset(4, 4),
+      placement: Placement.bottomRight,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.isLoading) {
@@ -101,7 +162,14 @@ class _AppCardState extends State<AppCard> {
     }
 
     final l10n = AppLocalizations.of(context)!;
-    if (widget.type == AppCardType.grid) return _buildGridCard(context, l10n);
+    if (widget.type == AppCardType.grid) {
+      return GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onSecondaryTapUp: (details) =>
+            _showContextMenu(details.globalPosition),
+        child: _buildGridCard(context, l10n),
+      );
+    }
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardRadius = AppRadius.mdRadius;
     // hover 边框是品牌蓝的半透明弱高亮，按 docs/48 §7.6 改为对
@@ -112,7 +180,10 @@ class _AppCardState extends State<AppCard> {
           ).colorScheme.primary.withValues(alpha: isDark ? 0.34 : 0.18)
         : context.appColors.cardBorder;
 
-    return MouseRegion(
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onSecondaryTapUp: (details) => _showContextMenu(details.globalPosition),
+      child: MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       // 不向 A11yCard 重复传 onTap，由内层单层 InkWell 统一承接点击与圆角水波，
@@ -180,6 +251,7 @@ class _AppCardState extends State<AppCard> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

@@ -2910,4 +2910,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get upgradeDepsActionLabel => 'تحديث التبعيات';
+
+  @override
+  String get favoritesTab => 'المفضلة';
+
+  @override
+  String get favoriteAdd => 'إضافة إلى المفضلة';
+
+  @override
+  String get favoriteRemove => 'إزالة من المفضلة';
+
+  @override
+  String favoriteAddedMessage(String name) {
+    return 'تمت إضافة «$name» إلى المفضلة';
+  }
+
+  @override
+  String favoriteRemovedMessage(String name) {
+    return 'تمت إزالة «$name» من المفضلة';
+  }
+
+  @override
+  String get favoriteSaveFailed =>
+      'تعذّر حفظ حالة المفضلة، يرجى المحاولة لاحقًا.';
+
+  @override
+  String get favoritesEmptyTitle => 'لا توجد تطبيقات مفضلة بعد';
+
+  @override
+  String get favoritesEmptyDescription =>
+      'يمكنك إضافة التطبيقات الشائعة إلى المفضلة من صفحة التفاصيل أو بالنقر بزر الفأرة الأيمن على البطاقة.';
+
+  @override
+  String get searchFavoriteApps => 'ابحث في التطبيقات المفضلة...';
 }

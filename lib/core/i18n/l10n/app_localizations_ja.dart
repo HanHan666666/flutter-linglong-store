@@ -2649,4 +2649,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get upgradeDepsActionLabel => '依存関係の更新';
+
+  @override
+  String get favoritesTab => 'お気に入り';
+
+  @override
+  String get favoriteAdd => 'お気に入りに追加';
+
+  @override
+  String get favoriteRemove => 'お気に入りから削除';
+
+  @override
+  String favoriteAddedMessage(String name) {
+    return '「$name」をお気に入りに追加しました';
+  }
+
+  @override
+  String favoriteRemovedMessage(String name) {
+    return '「$name」をお気に入りから削除しました';
+  }
+
+  @override
+  String get favoriteSaveFailed => 'お気に入りの保存に失敗しました。後ほど再試行してください。';
+
+  @override
+  String get favoritesEmptyTitle => 'お気に入りアプリはありません';
+
+  @override
+  String get favoritesEmptyDescription => 'アプリ詳細ページまたはカード右クリックからよく使うアプリを登録できます';
+
+  @override
+  String get searchFavoriteApps => 'お気に入りアプリを検索...';
 }

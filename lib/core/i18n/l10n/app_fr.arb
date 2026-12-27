@@ -1679,5 +1679,28 @@
   "upgradeAllDepsConfirmTitle": "Mettre à jour les dépendances de toutes les applis",
   "upgradeAllDepsConfirmMessage": "Vérifie et met à jour les dépendances partagées (Base, Runtime, etc.) de toutes les applications Linglong installées tout en conservant la version actuelle de chaque application.\n\nRemarque : la mise à jour des dépendances partagées peut affecter d'autres applications utilisant le même environnement. Continuer ?",
   "upgradeAllDepsTaskName": "Dépendances de toutes les applis installées",
-  "upgradeDepsActionLabel": "Mise à jour des dépendances"
+  "upgradeDepsActionLabel": "Mise à jour des dépendances",
+  "favoritesTab": "Favoris",
+  "favoriteAdd": "Ajouter aux favoris",
+  "favoriteRemove": "Retirer des favoris",
+  "favoriteAddedMessage": "« {name} » ajouté aux favoris",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "« {name} » retiré des favoris",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "Impossible d'enregistrer les favoris. Veuillez réessayer.",
+  "favoritesEmptyTitle": "Aucune application favorite",
+  "favoritesEmptyDescription": "Ajoutez vos applications habituelles depuis leur page de détails ou via le clic droit sur une carte.",
+  "searchFavoriteApps": "Rechercher dans les favoris..."
 }

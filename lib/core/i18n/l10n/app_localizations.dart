@@ -4723,6 +4723,60 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'依赖更新'**
   String get upgradeDepsActionLabel;
+
+  /// No description provided for @favoritesTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'收藏'**
+  String get favoritesTab;
+
+  /// No description provided for @favoriteAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'收藏'**
+  String get favoriteAdd;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消收藏'**
+  String get favoriteRemove;
+
+  /// No description provided for @favoriteAddedMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'已收藏「{name}」'**
+  String favoriteAddedMessage(String name);
+
+  /// No description provided for @favoriteRemovedMessage.
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消收藏「{name}」'**
+  String favoriteRemovedMessage(String name);
+
+  /// No description provided for @favoriteSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存收藏状态失败，请稍后重试'**
+  String get favoriteSaveFailed;
+
+  /// No description provided for @favoritesEmptyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无收藏应用'**
+  String get favoritesEmptyTitle;
+
+  /// No description provided for @favoritesEmptyDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在应用详情页或右键应用卡片即可将常用应用加入收藏'**
+  String get favoritesEmptyDescription;
+
+  /// No description provided for @searchFavoriteApps.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索收藏的应用...'**
+  String get searchFavoriteApps;
 }
 
 class _AppLocalizationsDelegate

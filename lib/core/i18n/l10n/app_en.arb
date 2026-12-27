@@ -1445,5 +1445,28 @@
   "upgradeAllDepsConfirmTitle": "Update all app dependencies",
   "upgradeAllDepsConfirmMessage": "This will check and update shared dependencies (such as Base and Runtime) for all installed Linglong apps while keeping each app's own version unchanged.\n\nNote: Updating shared dependencies may affect other apps using the same runtime. Continue?",
   "upgradeAllDepsTaskName": "Dependencies of all installed apps",
-  "upgradeDepsActionLabel": "Dependency update"
+  "upgradeDepsActionLabel": "Dependency update",
+  "favoritesTab": "Favorites",
+  "favoriteAdd": "Add to favorites",
+  "favoriteRemove": "Remove from favorites",
+  "favoriteAddedMessage": "Added \"{name}\" to favorites",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "Removed \"{name}\" from favorites",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "Failed to save favorites. Please try again.",
+  "favoritesEmptyTitle": "No favorite apps yet",
+  "favoritesEmptyDescription": "Favorite frequently used apps from their details page or by right-clicking an app card.",
+  "searchFavoriteApps": "Search favorite apps..."
 }

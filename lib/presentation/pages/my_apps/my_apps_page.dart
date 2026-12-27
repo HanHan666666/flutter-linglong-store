@@ -17,8 +17,9 @@ import '../../helpers/app_uninstall_flow.dart';
 import '../../widgets/app_card_actions.dart';
 import '../../widgets/linglong_process_panel.dart';
 import '../../widgets/widgets.dart';
+import 'favorite_apps_panel.dart';
 
-enum _MyAppsTab { app, process }
+enum _MyAppsTab { app, favorites, process }
 
 /// 我的应用页
 class MyAppsPage extends ConsumerStatefulWidget {
@@ -137,23 +138,25 @@ class _MyAppsPageState extends ConsumerState<MyAppsPage>
       children: [
         _buildHeader(context),
         Expanded(
-          child: _activeTab == _MyAppsTab.app
-              ? Column(
-                  children: [
-                    // 只渲染当前激活的 Tab，避免两个复杂子树同时挂载时触发
-                    // 重复 GlobalKey 和生命周期断言。
-                    _buildSearchBar(context),
-                    Expanded(
-                      child: _buildAppsContent(
-                        context,
-                        state,
-                        filteredApps,
-                        cardStateIndex,
-                      ),
-                    ),
-                  ],
-                )
-              : const LinglongProcessPanel(),
+          child: switch (_activeTab) {
+            _MyAppsTab.app => Column(
+              children: [
+                // 只渲染当前激活的 Tab，避免多个复杂子树同时挂载时触发
+                // 重复 GlobalKey 和生命周期断言。
+                _buildSearchBar(context),
+                Expanded(
+                  child: _buildAppsContent(
+                    context,
+                    state,
+                    filteredApps,
+                    cardStateIndex,
+                  ),
+                ),
+              ],
+            ),
+            _MyAppsTab.favorites => const FavoriteAppsPanel(),
+            _MyAppsTab.process => const LinglongProcessPanel(),
+          },
         ),
       ],
     );
@@ -174,6 +177,13 @@ class _MyAppsPageState extends ConsumerState<MyAppsPage>
               isActive: _activeTab == _MyAppsTab.app,
               onTap: () => _setActiveTab(_MyAppsTab.app),
             ),
+          ),
+          const SizedBox(width: 24),
+          _TabTitle(
+            key: const Key('my-apps-favorites-tab'),
+            label: l10n.favoritesTab,
+            isActive: _activeTab == _MyAppsTab.favorites,
+            onTap: () => _setActiveTab(_MyAppsTab.favorites),
           ),
           const SizedBox(width: 24),
           _TabTitle(
@@ -317,6 +327,7 @@ class _TabTitle extends StatelessWidget {
     required this.label,
     required this.isActive,
     required this.onTap,
+    super.key,
   });
 
   final String label;

@@ -1679,5 +1679,28 @@
   "upgradeAllDepsConfirmTitle": "すべてのアプリの依存関係を更新",
   "upgradeAllDepsConfirmMessage": "インストール済みのすべての Linglong アプリについて、アプリ本体のバージョンを保ったまま Base や Runtime などの共有依存関係を確認・更新します。\n\n注意：共有依存関係の更新は、同じランタイムを使用する他のアプリに影響する場合があります。続行しますか？",
   "upgradeAllDepsTaskName": "すべてのインストール済みアプリの依存関係",
-  "upgradeDepsActionLabel": "依存関係の更新"
+  "upgradeDepsActionLabel": "依存関係の更新",
+  "favoritesTab": "お気に入り",
+  "favoriteAdd": "お気に入りに追加",
+  "favoriteRemove": "お気に入りから削除",
+  "favoriteAddedMessage": "「{name}」をお気に入りに追加しました",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "「{name}」をお気に入りから削除しました",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "お気に入りの保存に失敗しました。後ほど再試行してください。",
+  "favoritesEmptyTitle": "お気に入りアプリはありません",
+  "favoritesEmptyDescription": "アプリ詳細ページまたはカード右クリックからよく使うアプリを登録できます",
+  "searchFavoriteApps": "お気に入りアプリを検索..."
 }

@@ -1430,5 +1430,28 @@
   "upgradeAllDepsConfirmTitle": "Обновить зависимости всех приложений",
   "upgradeAllDepsConfirmMessage": "Будут проверены и обновлены общие зависимости (Base, Runtime и т. д.) для всех установленных приложений Linglong без изменения версий самих приложений.\n\nПримечание: обновление общих зависимостей может повлиять на другие приложения, использующие ту же среду выполнения. Продолжить?",
   "upgradeAllDepsTaskName": "Зависимости всех установленных приложений",
-  "upgradeDepsActionLabel": "Обновление зависимостей"
+  "upgradeDepsActionLabel": "Обновление зависимостей",
+  "favoritesTab": "Избранное",
+  "favoriteAdd": "В избранное",
+  "favoriteRemove": "Удалить из избранного",
+  "favoriteAddedMessage": "«{name}» добавлено в избранное",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "«{name}» удалено из избранного",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "Не удалось сохранить избранное. Повторите попытку.",
+  "favoritesEmptyTitle": "Нет избранных приложений",
+  "favoritesEmptyDescription": "Добавляйте часто используемые приложения на странице приложения или через контекстное меню карточки.",
+  "searchFavoriteApps": "Поиск избранных приложений..."
 }

@@ -1697,5 +1697,28 @@
   "upgradeAllDepsConfirmTitle": "تحديث تبعيات جميع التطبيقات",
   "upgradeAllDepsConfirmMessage": "سيتم فحص وتحديث التبعيات المشتركة (مثل Base وRuntime) لجميع تطبيقات Linglong المثبّتة مع الإبقاء على إصدار كل تطبيق كما هو.\n\nملاحظة: قد يؤثر تحديث التبعيات المشتركة على تطبيقات أخرى تستخدم بيئة التشغيل نفسها. هل تريد المتابعة؟",
   "upgradeAllDepsTaskName": "تبعيات جميع التطبيقات المثبّتة",
-  "upgradeDepsActionLabel": "تحديث التبعيات"
+  "upgradeDepsActionLabel": "تحديث التبعيات",
+  "favoritesTab": "المفضلة",
+  "favoriteAdd": "إضافة إلى المفضلة",
+  "favoriteRemove": "إزالة من المفضلة",
+  "favoriteAddedMessage": "تمت إضافة «{name}» إلى المفضلة",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "تمت إزالة «{name}» من المفضلة",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "تعذّر حفظ حالة المفضلة، يرجى المحاولة لاحقًا.",
+  "favoritesEmptyTitle": "لا توجد تطبيقات مفضلة بعد",
+  "favoritesEmptyDescription": "يمكنك إضافة التطبيقات الشائعة إلى المفضلة من صفحة التفاصيل أو بالنقر بزر الفأرة الأيمن على البطاقة.",
+  "searchFavoriteApps": "ابحث في التطبيقات المفضلة..."
 }

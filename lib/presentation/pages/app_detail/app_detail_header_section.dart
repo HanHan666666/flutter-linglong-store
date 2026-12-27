@@ -36,6 +36,8 @@ class AppDetailHeaderSection extends StatelessWidget {
     required this.onShare,
     this.onUpgradeDependencies,
     this.isUpgradeDependenciesEnabled = true,
+    this.isFavorite = false,
+    this.onToggleFavorite,
     super.key,
   });
 
@@ -94,6 +96,12 @@ class AppDetailHeaderSection extends StatelessWidget {
   /// 当前是否允许触发「仅更新依赖」。
   final bool isUpgradeDependenciesEnabled;
 
+  /// 当前应用是否已收藏（#40）。
+  final bool isFavorite;
+
+  /// 收藏/取消收藏回调。
+  final VoidCallback? onToggleFavorite;
+
   @override
   Widget build(BuildContext context) {
     return AppDetailHeroHeader(
@@ -120,6 +128,8 @@ class AppDetailHeaderSection extends StatelessWidget {
       onShare: onShare,
       onUpgradeDependencies: onUpgradeDependencies,
       isUpgradeDependenciesEnabled: isUpgradeDependenciesEnabled,
+      isFavorite: isFavorite,
+      onToggleFavorite: onToggleFavorite,
     );
   }
 }

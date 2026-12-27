@@ -1472,5 +1472,28 @@
   "upgradeAllDepsConfirmTitle": "Actualizar dependencias de todas las apps",
   "upgradeAllDepsConfirmMessage": "Comprobará y actualizará las dependencias compartidas (como Base y Runtime) de todas las aplicaciones Linglong instaladas manteniendo intacta la versión de cada aplicación.\n\nNota: Actualizar dependencias compartidas puede afectar a otras aplicaciones que usen el mismo entorno. ¿Continuar?",
   "upgradeAllDepsTaskName": "Dependencias de todas las apps instaladas",
-  "upgradeDepsActionLabel": "Actualización de dependencias"
+  "upgradeDepsActionLabel": "Actualización de dependencias",
+  "favoritesTab": "Favoritos",
+  "favoriteAdd": "Añadir a favoritos",
+  "favoriteRemove": "Quitar de favoritos",
+  "favoriteAddedMessage": "Se añadió «{name}» a favoritos",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "Se quitó «{name}» de favoritos",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "No se pudieron guardar los favoritos. Inténtalo de nuevo.",
+  "favoritesEmptyTitle": "Aún no hay apps favoritas",
+  "favoritesEmptyDescription": "Añade tus apps frecuentes desde su página de detalles o haciendo clic derecho en su tarjeta.",
+  "searchFavoriteApps": "Buscar apps favoritas..."
 }

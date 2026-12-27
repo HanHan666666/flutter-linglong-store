@@ -2772,4 +2772,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get upgradeDepsActionLabel => 'Actualización de dependencias';
+
+  @override
+  String get favoritesTab => 'Favoritos';
+
+  @override
+  String get favoriteAdd => 'Añadir a favoritos';
+
+  @override
+  String get favoriteRemove => 'Quitar de favoritos';
+
+  @override
+  String favoriteAddedMessage(String name) {
+    return 'Se añadió «$name» a favoritos';
+  }
+
+  @override
+  String favoriteRemovedMessage(String name) {
+    return 'Se quitó «$name» de favoritos';
+  }
+
+  @override
+  String get favoriteSaveFailed =>
+      'No se pudieron guardar los favoritos. Inténtalo de nuevo.';
+
+  @override
+  String get favoritesEmptyTitle => 'Aún no hay apps favoritas';
+
+  @override
+  String get favoritesEmptyDescription =>
+      'Añade tus apps frecuentes desde su página de detalles o haciendo clic derecho en su tarjeta.';
+
+  @override
+  String get searchFavoriteApps => 'Buscar apps favoritas...';
 }

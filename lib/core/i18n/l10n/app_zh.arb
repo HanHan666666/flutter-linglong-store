@@ -1744,5 +1744,28 @@
   "upgradeAllDepsConfirmTitle": "更新全部应用的依赖",
   "upgradeAllDepsConfirmMessage": "将检查并更新本机所有已安装玲珑应用的 Base、Runtime 等共享依赖，同时保留各应用本体版本不变。\n\n注意：共享依赖更新可能会影响依赖同一运行环境的其他应用。是否继续？",
   "upgradeAllDepsTaskName": "全部已安装应用的依赖",
-  "upgradeDepsActionLabel": "依赖更新"
+  "upgradeDepsActionLabel": "依赖更新",
+  "favoritesTab": "收藏",
+  "favoriteAdd": "收藏",
+  "favoriteRemove": "取消收藏",
+  "favoriteAddedMessage": "已收藏「{name}」",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "已取消收藏「{name}」",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "保存收藏状态失败，请稍后重试",
+  "favoritesEmptyTitle": "暂无收藏应用",
+  "favoritesEmptyDescription": "在应用详情页或右键应用卡片即可将常用应用加入收藏",
+  "searchFavoriteApps": "搜索收藏的应用..."
 }

@@ -1679,5 +1679,28 @@
   "upgradeAllDepsConfirmTitle": "모든 앱 의존성 업데이트",
   "upgradeAllDepsConfirmMessage": "설치된 모든 Linglong 앱의 본체 버전은 유지한 채 Base 및 Runtime 등 공유 의존성을 확인하고 업데이트합니다.\n\n참고: 공유 의존성 업데이트는 같은 런타임을 사용하는 다른 앱에 영향을 줄 수 있습니다. 계속하시겠습니까?",
   "upgradeAllDepsTaskName": "설치된 모든 앱의 의존성",
-  "upgradeDepsActionLabel": "의존성 업데이트"
+  "upgradeDepsActionLabel": "의존성 업데이트",
+  "favoritesTab": "즐겨찾기",
+  "favoriteAdd": "즐겨찾기 추가",
+  "favoriteRemove": "즐겨찾기 해제",
+  "favoriteAddedMessage": "\"{name}\"을(를) 즐겨찾기에 추가했습니다",
+  "@favoriteAddedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteRemovedMessage": "\"{name}\"을(를) 즐겨찾기에서 제거했습니다",
+  "@favoriteRemovedMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteSaveFailed": "즐겨찾기 저장에 실패했습니다. 다시 시도해 주세요.",
+  "favoritesEmptyTitle": "즐겨찾기한 앱이 없습니다",
+  "favoritesEmptyDescription": "앱 상세 페이지나 앱 카드 우클릭 메뉴에서 자주 쓰는 앱을 추가할 수 있습니다",
+  "searchFavoriteApps": "즐겨찾기 앱 검색..."
 }

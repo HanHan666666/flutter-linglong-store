@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../application/providers/app_detail_provider.dart';
 import '../../../application/providers/app_operation_queue_provider.dart';
+import '../../../application/providers/favorite_apps_provider.dart';
 import '../../../application/providers/installed_apps_provider.dart';
 import '../../../application/providers/linglong_cli_capabilities_provider.dart';
 import '../../widgets/install_to_download_flyout.dart';
@@ -20,6 +21,7 @@ import '../../../application/providers/network_speed_provider.dart';
 import '../../../application/providers/update_apps_provider.dart';
 import '../../../core/config/routes.dart';
 import '../../../core/i18n/l10n/app_localizations.dart';
+import '../../../core/utils/app_notification_helpers.dart';
 import '../../../domain/models/install_button_state.dart';
 import '../../../domain/models/install_task.dart';
 import '../../../domain/models/installed_app.dart';
@@ -295,6 +297,30 @@ class _AppDetailPageState extends ConsumerState<AppDetailPage> {
               : null,
           isUpgradeDependenciesEnabled:
               installTask == null || installTask.isCompleted,
+          isFavorite: ref.watch(isFavoriteAppProvider(app.appId)),
+          onToggleFavorite: () async {
+            final result = await ref
+                .read(favoriteAppsProvider.notifier)
+                .toggleFavorite(
+                  app.copyWith(
+                    description:
+                        detailState.appDetail?.description ?? app.description,
+                  ),
+                );
+            if (!context.mounted) return;
+            final l10n = AppLocalizations.of(context)!;
+            switch (result) {
+              case FavoriteToggleResult.added:
+                showAppNotification(context, l10n.favoriteAddedMessage(app.name));
+              case FavoriteToggleResult.removed:
+                showAppNotification(
+                  context,
+                  l10n.favoriteRemovedMessage(app.name),
+                );
+              case FavoriteToggleResult.failed:
+                showAppError(context, l10n.favoriteSaveFailed);
+            }
+          },
         ),
         if (detailState.screenshots.isNotEmpty) ...[
           AppDetailScreenshotsSection(

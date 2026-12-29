@@ -26,7 +26,7 @@ Version: @VERSION@
 # Copr 构建遵循 Fedora 惯例携带 %{?dist}，便于同仓库多发行版并存。
 Release: 1%{?dist}
 Summary: @SUMMARY@
-License: MIT
+License: LicenseRef-MITNC-1.0
 URL: @PROJECT_URL@
 # Source0 指向本仓库 release 发布的自包含源码归档（含预渲染元数据），
 # 由渲染器按本次发版号填充具体 URL。

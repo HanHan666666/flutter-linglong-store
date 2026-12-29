@@ -4,7 +4,7 @@
 
 # 玲珑应用商店社区版 (Linyaps App Store)
 
-**面向 Linux 桌面的现代化如意玲珑（Linyaps / Linglong）开源应用商店**
+**面向 Linux 桌面的现代化如意玲珑（Linyaps / Linglong）应用商店**
 
 基于 Flutter 构建，聚合 6,800+ 如意玲珑应用，提供流畅的应用发现、一键安装、批量更新、本地管理与空间依赖分析体验，原生支持 `amd64` / `arm64` / `loong64` 架构及主流 Linux 发行版。
 
@@ -15,7 +15,7 @@
 [![CI](https://github.com/HanHan666666/flutter-linglong-store/actions/workflows/ci.yml/badge.svg)](https://github.com/HanHan666666/flutter-linglong-store/actions/workflows/ci.yml)
 [![Platform](https://img.shields.io/badge/Linux-amd64%20%7C%20arm64%20%7C%20loong64-FCC624.svg?logo=linux&logoColor=black)](https://github.com/HanHan666666/flutter-linglong-store/releases/latest)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B.svg?logo=flutter)](https://flutter.dev)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 <br />
 
@@ -31,7 +31,7 @@
 
 ## 这是什么项目？
 
-**玲珑应用商店社区版**（Linyaps App Store Community Edition）是由 deepin 社区 **[Linyaps Simple Store SIG](https://linyaps.org.cn/linyaps-store-sig)** 维护的第三方开源 Linux 桌面应用商店，专为 **[如意玲珑（Linyaps / Linglong）](https://linyaps.org.cn/)** 跨发行版沙箱应用生态打造。
+**玲珑应用商店社区版**（Linyaps App Store Community Edition）是由 deepin 社区 **[Linyaps Simple Store SIG](https://linyaps.org.cn/linyaps-store-sig)** 维护的第三方 Linux 桌面应用商店，专为 **[如意玲珑（Linyaps / Linglong）](https://linyaps.org.cn/)** 跨发行版沙箱应用生态打造。
 
 无论你使用的是 **deepin、UOS、Debian、Ubuntu、Fedora、Arch Linux** 还是其他支持如意玲珑的 Linux 发行版，都可以通过本应用以图形化方式轻松浏览、搜索、安装、更新、卸载和管理数千款 Linux 桌面应用，无需记忆复杂的 `ll-cli` 命令行参数。
 
@@ -194,4 +194,4 @@ bash build/scripts/package-source-archive.sh --version <version>
 
 ## 许可证
 
-本项目基于 **[MIT 许可证](LICENSE)** 开源。
+本项目采用 **[MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE)**，源码公开。第 2 条列出了针对 Anthropic 及其关联方的限制。

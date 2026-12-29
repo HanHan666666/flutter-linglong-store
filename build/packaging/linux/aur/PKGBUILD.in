@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc="Community store for browsing and installing Linyaps applications"
 arch=(@AUR_ARCH_VALUES@)
 url="@PROJECT_URL@"
-license=('MIT')
+license=('LicenseRef-MITNC-1.0')
 depends=(
   'atk'
   'bash'

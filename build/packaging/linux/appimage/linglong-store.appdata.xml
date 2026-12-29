@@ -4,7 +4,7 @@
 @LOCALIZED_APPSTREAM_NAME@
 @LOCALIZED_APPSTREAM_SUMMARY@
   <metadata_license>MIT</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>LicenseRef-MITNC-1.0</project_license>
   <launchable type="desktop-id">@LAUNCHABLE_DESKTOP_ID@</launchable>
   <description>
 @LOCALIZED_APPSTREAM_DESCRIPTION@

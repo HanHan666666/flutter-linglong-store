@@ -2,7 +2,7 @@ Name: @PACKAGE_NAME@
 Version: @VERSION@
 Release: @RELEASE@
 Summary: @SUMMARY@
-License: MIT
+License: LicenseRef-MITNC-1.0
 URL: @PROJECT_URL@
 BuildArch: @RPM_ARCH@
 AutoReqProv: no

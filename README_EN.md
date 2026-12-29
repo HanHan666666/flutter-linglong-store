@@ -4,7 +4,7 @@
 
 # Linyaps App Store Community Edition
 
-**A modern, fast, open-source Linux desktop app store for Linyaps (Linglong) packages**
+**A modern, fast Linux desktop app store for Linyaps (Linglong) packages**
 
 Built with Flutter for Linux desktops. Discover 6,800+ Linyaps apps, install, batch-update, uninstall with private data cleanup, and manage local apps, favorites, and disk dependencies — natively supporting `amd64`, `arm64`, and `loong64` across major Linux distributions.
 
@@ -15,7 +15,7 @@ Built with Flutter for Linux desktops. Discover 6,800+ Linyaps apps, install, ba
 [![CI](https://github.com/HanHan666666/flutter-linglong-store/actions/workflows/ci.yml/badge.svg)](https://github.com/HanHan666666/flutter-linglong-store/actions/workflows/ci.yml)
 [![Platform](https://img.shields.io/badge/Linux-amd64%20%7C%20arm64%20%7C%20loong64-FCC624.svg?logo=linux&logoColor=black)](https://github.com/HanHan666666/flutter-linglong-store/releases/latest)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B.svg?logo=flutter)](https://flutter.dev)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 <br />
 
@@ -31,7 +31,7 @@ Built with Flutter for Linux desktops. Discover 6,800+ Linyaps apps, install, ba
 
 ## What is Linyaps App Store?
 
-**Linyaps App Store Community Edition** (玲珑应用商店社区版) is a community-driven, open-source Linux desktop software center built by the deepin **[Linyaps Simple Store SIG](https://linyaps.org.cn/linyaps-store-sig)** for the **[Linyaps (Linglong)](https://linyaps.org.cn/)** cross-distro sandboxed application ecosystem.
+**Linyaps App Store Community Edition** (玲珑应用商店社区版) is a community-driven Linux desktop software center built by the deepin **[Linyaps Simple Store SIG](https://linyaps.org.cn/linyaps-store-sig)** for the **[Linyaps (Linglong)](https://linyaps.org.cn/)** cross-distro sandboxed application ecosystem.
 
 Whether you run **deepin, UOS, Debian, Ubuntu, Fedora, Arch Linux**, or another Linux distribution with Linyaps support, this app gives you a clean, responsive graphical storefront to browse, install, update, and manage thousands of Linux desktop applications without touching `ll-cli` commands.
 
@@ -194,4 +194,4 @@ Contributions of all kinds — bug reports, feature ideas, translations, documen
 
 ## License
 
-Licensed under the **[MIT License](LICENSE)**.
+This project is source-available under the **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)**. See Section 2 for restrictions on Anthropic and its affiliates.

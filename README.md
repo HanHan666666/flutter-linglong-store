@@ -17,6 +17,8 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B.svg?logo=flutter)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
+[在 Trendshift 查看项目](https://trendshift.io/repositories/437083)
+
 <br />
 
 <picture>

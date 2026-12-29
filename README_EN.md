@@ -17,6 +17,8 @@ Built with Flutter for Linux desktops. Discover 6,800+ Linyaps apps, install, ba
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B.svg?logo=flutter)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
+[View on Trendshift](https://trendshift.io/repositories/437083)
+
 <br />
 
 <picture>

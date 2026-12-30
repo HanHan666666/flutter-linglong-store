@@ -96,7 +96,10 @@
 | **deepin / UOS / Debian / Ubuntu** | 从 [GitHub Releases](https://github.com/HanHan666666/flutter-linglong-store/releases/latest) 下载 `.deb` 包安装 | `amd64` / `arm64` / `loong64` |
 | **Fedora / RHEL / openSUSE** | 下载 `.rpm` 包安装，或通过 [Fedora Copr 源码构建](docs/44-copr-source-build-design.md) | `x86_64` / `aarch64` |
 | **Arch Linux / Manjaro** | AUR 安装：`paru -S linglong-store-bin` 或 `yay -S linglong-store-bin` | `x86_64` / `aarch64` |
-| **通用 Linux 发行版** | 下载 `.AppImage`（赋予执行权限后直接运行）或 `.tar.gz` 便携包 | `amd64` / `arm64` / `loong64` |
+| **通用 Linux 发行版（AppImage）** | 下载 `.AppImage`，赋予执行权限后直接运行 | `amd64` / `arm64` |
+| **通用 Linux 发行版（便携包）** | 下载 `.tar.gz` 便携包 | `amd64` / `arm64` / `loong64` |
+
+**第三方社区打包**：Gentoo 用户可参考 [Gentoo-deepinDE DDE overlay](https://github.com/Gentoo-deepinDE/dde-overlay) 中的 `app-containers/linglong-store`。该社区提供 v3.7.0 的源码构建配方（`~amd64`，测试标记），由第三方维护，非本项目官方发行包。
 
 ### Nightly 版（每日构建）
 

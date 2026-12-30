@@ -96,7 +96,10 @@ Latest version: [![GitHub Release](https://img.shields.io/github/v/release/HanHa
 | **Debian / Ubuntu / deepin / UOS** | Download `.deb` from [GitHub Releases](https://github.com/HanHan666666/flutter-linglong-store/releases/latest) | `amd64` / `arm64` / `loong64` |
 | **Fedora / RHEL / openSUSE** | Download `.rpm` or build from source via [Fedora Copr](docs/44-copr-source-build-design.md) | `x86_64` / `aarch64` |
 | **Arch Linux / Manjaro** | AUR: `paru -S linglong-store-bin` or `yay -S linglong-store-bin` | `x86_64` / `aarch64` |
-| **Any Linux Distribution** | Download `.AppImage` (`chmod +x` and run) or portable `.tar.gz` bundle | `amd64` / `arm64` / `loong64` |
+| **Any Linux Distribution (AppImage)** | Download `.AppImage` (`chmod +x` and run) | `amd64` / `arm64` |
+| **Any Linux Distribution (portable bundle)** | Download the portable `.tar.gz` bundle | `amd64` / `arm64` / `loong64` |
+
+**Third-party community packaging**: Gentoo users can find `app-containers/linglong-store` in the [Gentoo-deepinDE DDE overlay](https://github.com/Gentoo-deepinDE/dde-overlay). The community provides a source-build recipe for v3.7.0 (`~amd64`, testing keyword). This package is maintained by a third party, not an official release of this project.
 
 ### Nightly Build (Daily)
 

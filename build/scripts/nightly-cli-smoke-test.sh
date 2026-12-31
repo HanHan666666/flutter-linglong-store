@@ -251,7 +251,18 @@ git -C "$NOTES_FIXTURE_REPO" config user.email "nightly-smoke@example.com"
 printf 'initial\n' > "$NOTES_FIXTURE_REPO/notes.txt"
 git -C "$NOTES_FIXTURE_REPO" add notes.txt
 git -C "$NOTES_FIXTURE_REPO" commit -m "feat: initial nightly baseline" >/dev/null 2>&1
-git -C "$NOTES_FIXTURE_REPO" tag v3.0.0
+git -C "$NOTES_FIXTURE_REPO" tag v3.6.0
+
+# 模拟正式版提交从第二父节点合入，第一父链上只有旧版标签。
+main_branch="$(git -C "$NOTES_FIXTURE_REPO" branch --show-current)"
+git -C "$NOTES_FIXTURE_REPO" checkout -qb release
+git -C "$NOTES_FIXTURE_REPO" commit --allow-empty -qm "chore: release 3.7.0"
+git -C "$NOTES_FIXTURE_REPO" tag -a v3.7.0 -m "3.7.0"
+git -C "$NOTES_FIXTURE_REPO" commit --allow-empty -qm "chore: unrelated release"
+git -C "$NOTES_FIXTURE_REPO" tag v4.0.0
+git -C "$NOTES_FIXTURE_REPO" checkout -q "$main_branch"
+git -C "$NOTES_FIXTURE_REPO" merge -q --no-ff v3.7.0 -m "merge: sync release"
+git -C "$NOTES_FIXTURE_REPO" tag v3.8.0-rc.1
 printf 'current\n' >> "$NOTES_FIXTURE_REPO/notes.txt"
 git -C "$NOTES_FIXTURE_REPO" commit -am "fix: improve nightly details" >/dev/null 2>&1
 current_source_commit="$(git -C "$NOTES_FIXTURE_REPO" rev-parse HEAD)"
@@ -283,7 +294,13 @@ assert_file_contains "$NOTES_OUTPUT_WITH_HISTORY" "Nightly version label: $night
 assert_file_contains "$NOTES_OUTPUT_WITH_HISTORY" "- Architecture: amd64, arm64"
 assert_file_contains "$NOTES_OUTPUT_WITH_HISTORY" "## Download"
 assert_file_contains "$NOTES_OUTPUT_WITH_HISTORY" "## Requirements"
-assert_file_contains "$FAKE_PI_ARGS_PATH" "起点：v3.0.0"
+assert_file_contains "$FAKE_PI_ARGS_PATH" "起点：v3.7.0"
+assert_file_contains "$FAKE_PI_ARGS_PATH" "v3.7.0..$current_source_commit"
+assert_file_contains "$FAKE_PI_ARGS_PATH" "fix: improve nightly details"
+if grep -Fq 'chore: release 3.7.0' "$FAKE_PI_ARGS_PATH"; then
+  echo "Nightly included the stable release commit." >&2
+  exit 1
+fi
 assert_file_contains "$FAKE_PI_ARGS_PATH" "类型：nightly"
 assert_file_contains "$FAKE_PI_ARGS_PATH" "deepseek-flash"
 if grep -Eq '^--(no-tools|tools|exclude-tools|no-builtin-tools)$' "$FAKE_PI_ARGS_PATH"; then
@@ -319,6 +336,20 @@ if (
   exit 1
 fi
 test ! -e "$TMP_ROOT/failed-nightly-notes.md"
+
+# 源码与正式版相同时不调用模型，避免空范围生成旧版说明。
+(
+  cd "$NOTES_FIXTURE_REPO"
+  git tag v3.8.0
+  DEEPSEEK_API_KEY=test-key LINGLONG_PI_EXECUTABLE="$FAKE_PI_PATH" \
+    bash "$ROOT_DIR/build/scripts/generate-nightly-release-notes.sh" \
+      --nightly-label "$nightly_label" \
+      --nightly-date "$nightly_date" \
+      --source-commit "$current_source_commit" \
+      --output "$TMP_ROOT/empty-nightly-notes.md"
+  assert_file_contains "$TMP_ROOT/empty-nightly-notes.md" "自 v3.8.0 正式版发布后暂无新增变更"
+)
+
 
 mkdir -p "$NIGHTLY_ASSET_FIXTURE_DIR"
 

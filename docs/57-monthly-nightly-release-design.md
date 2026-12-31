@@ -20,7 +20,7 @@ Nightly 仍在北京时间每天 03:00 检查默认分支。`master` 的每次 p
 | 存在 | HEAD 已更新 | 构建、签名、更新同一 Release |
 | 存在 | 较旧的运行晚于较新的运行结束 | 拒绝旧运行覆盖当月已发布的新源码 |
 
-Nightly 说明总是从当前源码可达的最近正式版 tag 累计到当次提交，不以昨天的 Nightly 为起点。每次发布保留 `Nightly source commit`、`Nightly source date` 与 `Nightly version label` 元数据，供同月跳过判断与 Loong64 补传校验。
+Nightly 说明总是从当前源码可达的最高正式版标签（严格匹配 `v主版本.次版本.修订号`）累计到当次提交，不以昨天的 Nightly 为起点。查找时遍历所有父节点，包含从其他分支合入的正式版。脚本向 Pi 提供 `正式版标签..源码提交` 和范围内的提交摘要，排除正式版本身及其历史。源码与正式版相同时直接显示暂无新增变更。每次发布保留 `Nightly source commit`、`Nightly source date` 与 `Nightly version label` 元数据，供同月跳过判断与 Loong64 补传校验。
 
 ## 发布事务与失败边界
 

@@ -47,9 +47,15 @@ fi
 
 mkdir -p "$(dirname "$output_path")"
 
-# 月度 Release 反复覆盖说明，因此起点固定为当前 HEAD 可达的最近正式版，展示累计变化。
-stable_baseline="$(git -C "$PWD" describe \
-  --tags --abbrev=0 --first-parent --match 'v[0-9]*.[0-9]*.[0-9]*' HEAD)"
+# 正式版可能从合并提交的第二父节点进入主线。只在已合入的完整版本标签中
+# 选择最高版本，排除其他分支、预发布版和按月滚动的 Nightly 标签。
+stable_baseline="$(git tag --merged "$source_commit" --sort=-version:refname --list 'v*' |
+  awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/ && !found { print; found=1 }')"
+if [[ -z "$stable_baseline" ]]; then
+  echo "No stable release tag reachable from $source_commit." >&2
+  exit 1
+fi
+
 changelog_content="$({
   LINGLONG_CHANGELOG_CONTEXT_KIND=nightly \
   LINGLONG_RELEASE_TOOL_ROOT="$PWD" \

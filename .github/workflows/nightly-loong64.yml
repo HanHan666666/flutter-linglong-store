@@ -213,24 +213,33 @@ jobs:
           rm -rf .loong64-build-helpers
 
       - name: Build Loong64 bundle and Debian package
+        env:
+          NIGHTLY_LABEL: ${{ needs.prepare-loong64-nightly.outputs.nightly_label }}
+          BASE_VERSION: ${{ needs.prepare-loong64-nightly.outputs.base_version }}
         run: |
+          # 手动补传的历史源码会无条件追加 +1，只能传入旧的纯数字版本。
+          build_version="$BASE_VERSION"
+          if grep -q '^nightly_stable_tag()' build/scripts/lib/nightly-release-tag.sh; then
+            build_version="$NIGHTLY_LABEL"
+          fi
+          echo "LOONG_BUILD_VERSION=$build_version" >> "$GITHUB_ENV"
           # The helper script runs the actual build inside a linux/loong64
           # container so this workflow stays asynchronous and isolated.
           bash build/scripts/build-loong64-in-container.sh \
-            --version "${{ needs.prepare-loong64-nightly.outputs.base_version }}" \
+            --version "$build_version" \
             --channel nightly
 
       - name: Stage Loong64 nightly assets
         run: |
-          source_dir="build/out/linux/${{ needs.prepare-loong64-nightly.outputs.base_version }}/loong64"
+          source_dir="build/out/linux/${LOONG_BUILD_VERSION}/loong64"
           output_dir="build/out/nightly/${{ needs.prepare-loong64-nightly.outputs.nightly_label }}/loong64"
           mkdir -p "$output_dir"
 
           cp \
-            "$source_dir/linglong-store-${{ needs.prepare-loong64-nightly.outputs.base_version }}-linux-loong64.tar.gz" \
+            "$source_dir/linglong-store-${LOONG_BUILD_VERSION}-linux-loong64.tar.gz" \
             "$output_dir/${{ needs.prepare-loong64-nightly.outputs.loong_tarball_name }}"
           cp \
-            "$source_dir/linglong-store_${{ needs.prepare-loong64-nightly.outputs.base_version }}_loong64.deb" \
+            "$source_dir/linglong-store_${LOONG_BUILD_VERSION}_loong64.deb" \
             "$output_dir/${{ needs.prepare-loong64-nightly.outputs.loong_deb_name }}"
 
       - name: Import GPG key for Loong64 nightly tarball

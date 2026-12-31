@@ -7,15 +7,29 @@ Nightly 仍在北京时间每天 03:00 检查默认分支。`master` 的每次 p
 ## 版本身份
 
 - `nightly_date` 使用 `Asia/Shanghai` 的 `YYYYMMDD`。
-- GitHub tag 使用 `nightly-YYYYMM`。同月所有成功构建共用它，跨月创建新 tag。
-- 展示标签及资产文件名仍使用 `<base_version>-nightly.<YYYYMMDD>+<short_sha>`，保证下载文件及 AUR `pkgver` 能区分源码版本。
+- GitHub tag 使用 `nightly-YYYYMM`。同月所有成功构建共用它，跨月有新提交时创建新 tag。
+- 版本号和更新日志共用源码可达的最高正式版标签。只将修订号加一，直到下个正式版发布。例如 `v3.7.0` 之后的每日构建均以 `3.7.1-nightly` 开头。缺少正式版标签时中止。正式版仍由 `resolveReleaseVersion` 拒绝与最新正式版相同或更低的输入。
+- 展示标签及资产文件名使用 `<base_version>-nightly.<YYYYMMDD>+<short_sha>`，保证下载文件及 AUR `pkgver` 能区分源码版本。
 - `build/scripts/lib/nightly-release-tag.sh` 是 GitHub 元数据、AUR 渲染和校验的 tag 规则入口。手动恢复已有日版 AUR 时，`LINGLONG_NIGHTLY_RELEASE_TAG` 只允许指定与版本标签同一天的日 tag，或同一个月的月 tag。
+
+各架构使用主工作流生成的同一标签，异步补包不重新计算日期。以 `3.7.1-nightly.20261231+abcdef1` 为例：
+
+| 位置 | Nightly | 对应正式版 |
+| --- | --- | --- |
+| 应用版本 | `3.7.1-nightly.20261231+abcdef1` | `3.7.1` |
+| Flutter 构建副本 | `3.7.1-nightly.20261231+1` | `3.7.1+1` |
+| DEB | `3.7.1~nightly.20261231` | `3.7.1` |
+| RPM | `3.7.1-0.nightly.20261231` | `3.7.1-1` |
+| AUR 独立包 | `3.7.1_nightly.20261231.abcdef1` | `3.7.1` |
+
+SHA 用于定位源码。应用、DEB 和 RPM 以日期区分每日构建，同日重建不提高版本优先级。
 
 ## 每日状态转换
 
 | 当前月 Release | 源码状态 | 行为 |
 | --- | --- | --- |
-| 不存在 | 任意，包括与上月相同 | 构建、签名并创建本月 Release |
+| 不存在 | 与最近月版相同 | 跳过构建，不创建空月份的 Release |
+| 不存在 | 无历史月版或源码已变化 | 构建、签名并创建本月 Release |
 | 存在 | `Nightly source commit` 与当前 HEAD 相同 | 首次执行跳过；重跑或手动请求可以复用资产补发 AUR |
 | 存在 | HEAD 已更新 | 构建、签名、更新同一 Release |
 | 存在 | 较旧的运行晚于较新的运行结束 | 拒绝旧运行覆盖当月已发布的新源码 |
@@ -30,7 +44,7 @@ Nightly 说明总是从当前源码可达的最高正式版标签（严格匹配
 
 ## AUR 与历史兼容
 
-Nightly AUR 每次成功发布后更新 checksum、签名 URL 和 `pkgver`；URL 的 tag 来自当次月度 Release。手动 `aur_release_tag` 可复用现有日版资产，AUR 渲染、离线校验和发布必须共享这一显式 tag。未显式指定历史 tag 时，不能因为同一 SHA 出现在旧日版或上月快照而误复用旧资产。
+Nightly AUR 每次成功发布后更新 checksum、签名 URL 和 `pkgver`；URL 的 tag 来自当次月度 Release。手动 `aur_release_tag` 可复用现有日版资产，AUR 渲染、离线校验和发布必须共享这一显式 tag。跨月去重只查询最近的月版，忽略旧日版。手动恢复 AUR 使用原发布标签和原资产。
 
 ## 验证
 

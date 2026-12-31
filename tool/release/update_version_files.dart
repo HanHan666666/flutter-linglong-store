@@ -10,11 +10,13 @@ final Map<String, VersionFileUpdater> _releaseVersionFileUpdaters =
     });
 
 String updatePubspecVersion(String input, String version) {
-  return _replaceVersionLine(input, 'version: $version+1');
+  // Flutter 使用数字构建号，源码 SHA 只保留在应用版本和发布标签里。
+  final name = version.split('+').first;
+  return _replaceVersionLine(input, 'version: $name+1');
 }
 
 String updateLinuxPubspecVersion(String input, String version) {
-  return _replaceVersionLine(input, 'version: $version+1');
+  return updatePubspecVersion(input, version);
 }
 
 String updateAppConfigVersion(String input, String version) {

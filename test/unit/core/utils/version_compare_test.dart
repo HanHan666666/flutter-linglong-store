@@ -5,6 +5,20 @@ import 'package:linglong_store/core/utils/version_compare.dart';
 void main() {
   group('VersionCompare', () {
     group('compare', () {
+      test('orders Nightly between releases and ignores the source SHA', () {
+        const snapshot = '3.7.1-nightly.20261231+abcdef1';
+        expect(VersionCompare.compare('3.7.0', snapshot), lessThan(0));
+        expect(VersionCompare.compare(snapshot, '3.7.1'), lessThan(0));
+        expect(
+          VersionCompare.compare(snapshot, '3.7.1-nightly.20270101+1234567'),
+          lessThan(0),
+        );
+        expect(
+          VersionCompare.compare(snapshot, '3.7.1-nightly.20261231+1234567'),
+          0,
+        );
+      });
+
       test('should return 0 for equal versions', () {
         expect(VersionCompare.compare('1.0.0', '1.0.0'), equals(0));
         expect(VersionCompare.compare('2.5.3', '2.5.3'), equals(0));

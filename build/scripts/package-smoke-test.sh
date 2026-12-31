@@ -85,6 +85,12 @@ verify_nightly_packaged_metadata() {
     inspect_root="$(mktemp -d "${TMPDIR:-/tmp}/linglong-nightly-package.XXXXXX")"
     trap 'rm -rf "$inspect_root"' EXIT
 
+    # 从包头确认安装器看见的是正式版之前的快照版本。
+    if [[ "$RELEASE_VERSION" == *-nightly.* ]]; then
+      local expected_version="${RELEASE_VERSION%%+*}"
+      expected_version="${expected_version/-nightly./~nightly.}"
+      test "$(dpkg-deb -f "$deb_artifact_path" Version)" = "$expected_version"
+    fi
     dpkg-deb -x "$deb_artifact_path" "$inspect_root/deb"
 
     # package-deb 保留当次 ARB 渲染结果；逐字节比较可以验证

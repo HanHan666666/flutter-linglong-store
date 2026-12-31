@@ -67,7 +67,30 @@ assert_metadata_family_differs() {
   fi
 }
 
-metadata_output="$(bash "$ROOT_DIR/build/scripts/resolve-nightly-metadata.sh")"
+# PR 检出可能没有标签，独立构造正式版、预发布版和跨月快照。
+versions="$TMP_ROOT/versions"
+mkdir -p "$versions/build/scripts/lib"
+cp "$ROOT_DIR/build/scripts/resolve-nightly-metadata.sh" "$versions/build/scripts/"
+cp "$ROOT_DIR/build/scripts/lib/nightly-release-tag.sh" "$versions/build/scripts/lib/"
+git -C "$versions" init -q
+echo "version: 3.7.0+1" > "$versions/pubspec.yaml"
+git -C "$versions" config user.name 'Nightly Smoke'
+git -C "$versions" config user.email 'nightly@example.com'
+git -C "$versions" commit -qm 'stable' --allow-empty
+git -C "$versions" tag v3.6.9
+git -C "$versions" tag v3.7.0
+git -C "$versions" tag v3.8.0-rc.1
+git -C "$versions" tag nightly-202510
+git -C "$versions" tag nightly-20251129
+metadata_output="$(bash "$versions/build/scripts/resolve-nightly-metadata.sh")"
+grep -Fxq 'base_version=3.7.1' <<< "$metadata_output"
+grep -Fxq 'lookup_tag=nightly-202510' <<< "$metadata_output"
+git -C "$versions" commit -qm 'next snapshot' --allow-empty
+metadata_output="$(bash "$versions/build/scripts/resolve-nightly-metadata.sh")"
+grep -Fxq 'base_version=3.7.1' <<< "$metadata_output"
+git -C "$versions" tag v3.7.1
+next_metadata="$(bash "$versions/build/scripts/resolve-nightly-metadata.sh")"
+grep -Fxq 'base_version=3.7.2' <<< "$next_metadata"
 base_version=""
 nightly_date=""
 nightly_label=""
@@ -99,14 +122,14 @@ current_nightly_aur_version="$(bash "$ROOT_DIR/build/scripts/normalize-nightly-a
   "$nightly_label")"
 
 mkdir -p "$FAKE_SOURCE_DIR"
-touch "$FAKE_SOURCE_DIR/linglong-store-${base_version}-linux-amd64.tar.gz"
-touch "$FAKE_SOURCE_DIR/linglong-store_${base_version}_amd64.deb"
-touch "$FAKE_SOURCE_DIR/linglong-store-${base_version}-1.x86_64.rpm"
-touch "$FAKE_SOURCE_DIR/linglong-store-${base_version}-amd64.AppImage"
-touch "$FAKE_SOURCE_DIR/linglong-store-${base_version}-linux-arm64.tar.gz"
-touch "$FAKE_SOURCE_DIR/linglong-store_${base_version}_arm64.deb"
-touch "$FAKE_SOURCE_DIR/linglong-store-${base_version}-1.aarch64.rpm"
-touch "$FAKE_SOURCE_DIR/linglong-store-${base_version}-arm64.AppImage"
+touch "$FAKE_SOURCE_DIR/linglong-store-${nightly_label}-linux-amd64.tar.gz"
+touch "$FAKE_SOURCE_DIR/linglong-store_${nightly_label}_amd64.deb"
+touch "$FAKE_SOURCE_DIR/linglong-store-${nightly_label}-1.x86_64.rpm"
+touch "$FAKE_SOURCE_DIR/linglong-store-${nightly_label}-amd64.AppImage"
+touch "$FAKE_SOURCE_DIR/linglong-store-${nightly_label}-linux-arm64.tar.gz"
+touch "$FAKE_SOURCE_DIR/linglong-store_${nightly_label}_arm64.deb"
+touch "$FAKE_SOURCE_DIR/linglong-store-${nightly_label}-1.aarch64.rpm"
+touch "$FAKE_SOURCE_DIR/linglong-store-${nightly_label}-arm64.AppImage"
 
 bash "$ROOT_DIR/build/scripts/render-packaging-templates.sh" \
   --inner \
@@ -148,6 +171,15 @@ bash "$ROOT_DIR/build/scripts/render-packaging-templates.sh" \
   --sha256-sig-amd64 deadbeef \
   --sha256-sig-arm64 deadbeef \
   --gpg-key-id TESTKEY
+
+# 对照包内元数据，确保上一正式版 < Nightly < 同目标正式版。
+grep -Fxq "Version: $base_version" "$STABLE_AUR_OUTPUT_DIR/deb/control"
+grep -Fxq 'Release: 1' "$STABLE_AUR_OUTPUT_DIR/rpm/linglong-store.spec"
+grep -Fxq "Version: $base_version~nightly.$nightly_date" "$RENDER_OUTPUT_DIR/deb/control"
+grep -Fxq "Version: $base_version" "$RENDER_OUTPUT_DIR/rpm/linglong-store.spec"
+grep -Fxq "Release: 0.nightly.$nightly_date" "$RENDER_OUTPUT_DIR/rpm/linglong-store.spec"
+dpkg --compare-versions 3.7.0 lt "$base_version~nightly.$nightly_date"
+dpkg --compare-versions "$base_version~nightly.$nightly_date" lt "$base_version"
 
 test -f "$NIGHTLY_AUR_OUTPUT_DIR/aur/PKGBUILD"
 assert_no_template_placeholders "$NIGHTLY_AUR_OUTPUT_DIR/aur/PKGBUILD"
@@ -217,7 +249,7 @@ grep -Fq "<launchable type=\"desktop-id\">$CANONICAL_DESKTOP_ID</launchable>" \
   "$RENDER_OUTPUT_DIR/appimage/linglong-store.appdata.xml"
 
 bash "$ROOT_DIR/build/scripts/prepare-nightly-assets.sh" \
-  --base-version "$base_version" \
+  --base-version "$nightly_label" \
   --nightly-label "$nightly_label" \
   --arch amd64 \
   --source-dir "$FAKE_SOURCE_DIR" \
@@ -229,7 +261,7 @@ test -f "$OUTPUT_DIR/linglong-store-${nightly_label}-x86_64.rpm"
 test -f "$OUTPUT_DIR/linglong-store-${nightly_label}-amd64.AppImage"
 
 bash "$ROOT_DIR/build/scripts/prepare-nightly-assets.sh" \
-  --base-version "$base_version" \
+  --base-version "$nightly_label" \
   --nightly-label "$nightly_label" \
   --arch arm64 \
   --source-dir "$FAKE_SOURCE_DIR" \

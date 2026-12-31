@@ -159,6 +159,9 @@ require_aur_prerequisites() {
   fi
 }
 
+# 包内版本必须严格低于同一补丁号的正式版，日期取自主构建，补包不重新读时钟。
+deb_version="$release_version"
+rpm_version="$release_version"
 case "$channel" in
   stable)
     if [[ "$has_any_aur_inputs" == "true" ]]; then
@@ -173,7 +176,7 @@ case "$channel" in
     fi
     ;;
   nightly)
-    # Nightly only changes the visible metadata; layout and executable stay stable.
+    # Nightly 与正式版共用安装路径。
     package_summary_text="Linyaps Store Community Edition Nightly"
     aur_pkgname="linglong-store-nightly-bin"
     # Nightly reuses the stable install paths, so both the concrete stable
@@ -192,7 +195,10 @@ case "$channel" in
       should_render_aur="true"
     fi
 
-    if [[ "$release_version" =~ -nightly\.([0-9]{8})\+[0-9A-Fa-f]+$ ]]; then
+    if [[ "$release_version" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-nightly\.([0-9]{8})\+[0-9A-Fa-f]+$ ]]; then
+      rpm_version="${BASH_REMATCH[1]}"
+      deb_version="$rpm_version~nightly.${BASH_REMATCH[2]}"
+      release_number="0.nightly.${BASH_REMATCH[2]}"
       # AUR pkgver cannot preserve the nightly prerelease separators verbatim.
       aur_pkgver="$(bash "$ROOT_DIR/build/scripts/normalize-nightly-aur-version.sh" "$release_version")"
       # AUR 源地址与 GitHub 发布 tag 使用同一规则，手动恢复历史日版时可显式覆盖。
@@ -226,6 +232,7 @@ compat_desktop_file_entries="${compat_desktop_file_entries%$'\n'}"
 render_file() {
   local input_path="$1"
   local output_path="$2"
+  local template_version="${3:-$release_version}"
   local content
 
   mkdir -p "$(dirname "$output_path")"
@@ -239,7 +246,7 @@ render_file() {
   content="${content//@COMPAT_DESKTOP_FILE_ENTRIES@/$compat_desktop_file_entries}"
   content="${content//@WM_CLASS@/$wm_class}"
   content="${content//@LAUNCHABLE_DESKTOP_ID@/$launchable_desktop_id}"
-  content="${content//@VERSION@/$release_version}"
+  content="${content//@VERSION@/$template_version}"
   content="${content//@DEB_ARCH@/$deb_arch}"
   content="${content//@RPM_ARCH@/$rpm_arch}"
   content="${content//@INSTALLED_SIZE_KB@/$installed_size_kb}"
@@ -267,11 +274,11 @@ done
 
 render_file \
   "$ROOT_DIR/build/packaging/linux/deb/control.in" \
-  "$output_dir/deb/control"
+  "$output_dir/deb/control" "$deb_version"
 
 render_file \
   "$ROOT_DIR/build/packaging/linux/rpm/linglong-store.spec.in" \
-  "$output_dir/rpm/linglong-store.spec"
+  "$output_dir/rpm/linglong-store.spec" "$rpm_version"
 
 # Copr 源码构建 spec（stable 专用）：Source0 指向随 release 发布的自包含
 # 源码归档，产物将被上传为 linglong-store-<version>.copr.spec 附件。

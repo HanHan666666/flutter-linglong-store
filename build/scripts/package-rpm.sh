@@ -136,4 +136,19 @@ rpmbuild -bb \
   --target "$rpm_arch" \
   "$rpmbuild_root/SPECS/linglong-store.spec"
 
-cp "$rpmbuild_root/RPMS/$rpm_arch/linglong-store-${release_version}-1.${rpm_arch}.rpm" "$artifact_path"
+# rpmbuild 按包内 Version/Release 命名，上传暂存路径仍沿用构建标签。
+rpm_files=("$rpmbuild_root/RPMS/$rpm_arch"/linglong-store-[0-9]*."$rpm_arch".rpm)
+if [[ ${#rpm_files[@]} -ne 1 || ! -f "${rpm_files[0]}" ]]; then
+  echo "Expected one linglong-store RPM for $rpm_arch." >&2
+  exit 1
+fi
+# 在带 RPM 工具的构建容器内直接核对包头，避免文件名掩盖版本回退。
+if [[ "$channel" == "nightly" && "$release_version" == *-nightly.* ]]; then
+  expected="${release_version/-nightly./-0.nightly.}"
+  actual="$(rpm -qp --qf '%{VERSION}-%{RELEASE}' "${rpm_files[0]}")"
+  if [[ "$actual" != "${expected%%+*}" ]]; then
+    echo "Unexpected Nightly RPM version: $actual (expected ${expected%%+*})" >&2
+    exit 1
+  fi
+fi
+cp "${rpm_files[0]}" "$artifact_path"

@@ -38,3 +38,15 @@ nightly_release_tag_for_label() {
 
   printf '%s\n' "$requested_tag"
 }
+
+# 版本与更新日志共用最高可达正式版，包含第二父节点合入的标签，排除 RC。
+nightly_stable_tag() {
+  local repo="$1" ref="$2" tag
+  tag="$(git -C "$repo" tag --merged "$ref" --sort=-version:refname --list 'v*' |
+    awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/ && !found { print; found=1 }')" || return 1
+  if [[ -z "$tag" ]]; then
+    echo "No stable release tag reachable from $ref." >&2
+    return 1
+  fi
+  printf '%s\n' "$tag"
+}

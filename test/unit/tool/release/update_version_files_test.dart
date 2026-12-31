@@ -6,6 +6,21 @@ import '../../../../tool/release/update_version_files.dart';
 
 void main() {
   group('update version file helpers', () {
+    test('keeps a single numeric Flutter build number for Nightly', () {
+      const label = '3.7.1-nightly.20261231+abcdef1';
+      const original = 'version: 3.7.0+1';
+      const expected = 'version: 3.7.1-nightly.20261231+1\n';
+      expect(updatePubspecVersion(original, label), expected);
+      expect(updateLinuxPubspecVersion(original, label), expected);
+      expect(
+        updateAppConfigVersion(
+          "static const String appVersion = '3.7.0';",
+          label,
+        ),
+        contains(label),
+      );
+    });
+
     test('rewrites pubspec files as exact release-version snapshots', () {
       final pubspec = File(
         'test/fixtures/release/sample_pubspec.yaml',

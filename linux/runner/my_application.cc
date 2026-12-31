@@ -53,15 +53,15 @@ constexpr char kRendererDecisionCpuFallback[] = "cpuFallback";
 constexpr char kRendererDecisionDefault[] = "default";
 constexpr char kRendererConfigDirectoryName[] = "startup";
 constexpr char kRendererConfigFileName[] = "renderer_preferences.ini";
-// 仅 Intel、AMD 与高通（Qualcomm）CPU 允许默认走 GPU 加速，其余 CPU
+// Intel、AMD、高通（Qualcomm）和 Apple CPU 默认走 GPU 加速，其余 CPU
 // 统一自动回退到软件渲染，降低非主流 GPU/驱动栈下的黑屏和花屏风险。
 constexpr const char* kCpuVendorWhitelist[] = {"GenuineIntel", "AuthenticAMD",
-                                               "Qualcomm"};
+                                               "Qualcomm", "Apple"};
 constexpr const char* kCpuModelWhitelistHints[] = {
-    "Intel", "AMD", "Qualcomm", "Snapdragon", "Oryon", "Kryo"};
-// ARM64 Linux /proc/cpuinfo 常缺省 vendor_id 与 model name，高通芯片通过
-// ARM 架构规范中的 CPU implementer 0x51 识别。
-constexpr const char* kCpuImplementerWhitelist[] = {"0x51"};
+    "Intel", "AMD", "Qualcomm", "Snapdragon", "Oryon", "Kryo", "Apple M"};
+// ARM64 Linux /proc/cpuinfo 常缺省 vendor_id 与 model name，因此通过
+// CPU implementer 识别高通（0x51）和 Apple（0x61），无需逐代列举型号。
+constexpr const char* kCpuImplementerWhitelist[] = {"0x51", "0x61"};
 // 限制 Mesa llvmpipe 软件光栅线程数，避免多核设备上按核数拉起 24+ 线程
 // 造成数 GB 虚拟地址与大量 glibc arena 碎片。
 constexpr char kLlvmpipeMaxThreads[] = "4";

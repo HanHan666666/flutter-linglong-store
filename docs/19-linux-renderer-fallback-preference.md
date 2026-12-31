@@ -2,11 +2,11 @@
 
 ## 背景
 
-部分非 Intel / AMD / Qualcomm（高通）CPU 设备在 Flutter Linux 默认 GPU 渲染路径下存在黑屏风险。为了降低首次启动失败率，需要在启动期自动为非白名单 CPU 切换到软件渲染，同时保留用户手动关闭软件渲染的选择权。
+部分非 Intel / AMD / Qualcomm（高通）/ Apple CPU 设备在 Flutter Linux 默认 GPU 渲染路径下存在黑屏风险。为了降低首次启动失败率，需要在启动期自动为非白名单 CPU 切换到软件渲染，同时保留用户手动关闭软件渲染的选择权。
 
 ## 目标
 
-- 非 Intel / AMD / Qualcomm（高通）CPU 默认启用 `FLUTTER_LINUX_RENDERER=software`。
+- 非 Intel / AMD / Qualcomm（高通）/ Apple CPU 默认启用 `FLUTTER_LINUX_RENDERER=software`。
 - 设置页提供软件渲染开关，但生效时机必须明确为“下次启动”。
 - 如果用户通过环境变量显式设置渲染模式，则环境变量优先，设置页只能展示实际状态，不能与当前会话状态冲突。
 - 用户关闭软件渲染时，在非白名单 CPU 上弹出风险提示，明确可能黑屏，并提供可复制的数据目录删除命令。
@@ -75,10 +75,16 @@ Linux runner 在完成启动决策后，通过原生 channel 向 Dart 暴露：
 
 ## CPU 白名单
 
-Linux runner 内以集中常量表定义白名单，默认仅包含：
+Linux runner 从 `/proc/cpuinfo` 读取以下字段，任一匹配即可默认走硬件渲染路径。
 
-- `GenuineIntel`
-- `AuthenticAMD`
+| 厂商 | vendor_id | CPU implementer | 型号关键词 |
+| --- | --- | --- | --- |
+| Intel | GenuineIntel | — | Intel |
+| AMD | AuthenticAMD | — | AMD |
+| Qualcomm | Qualcomm | 0x51 | Qualcomm、Snapdragon、Oryon、Kryo |
+| Apple | Apple | 0x61 | Apple M |
+
+ARM64 设备可能只提供 `CPU implementer`。Apple 芯片按厂商标识识别，无需逐代添加 M 系列型号。实际 GPU 加速取决于系统驱动。
 
 要求：
 

@@ -76,7 +76,8 @@ String _replaceAppVersionConstant(String input, String version) {
 }
 
 String _normalizeTrailingNewline(String input) {
-  return input.replaceFirst(RegExp(r'\n+$'), '\n');
+  // 单行版本快照可能没有末尾换行，统一补齐或收敛为一个。
+  return input.replaceFirst(RegExp(r'\n*$'), '\n');
 }
 
 String _resolvePath(String rootPath, String relativePath) {

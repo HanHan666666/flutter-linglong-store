@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:clock/clock.dart';
 
 /// 安装状态机状态
 ///
@@ -26,9 +27,7 @@ enum InstallStateMachineState {
 /// 管理安装任务的状态流转，包含超时检测
 /// 参考：rust-linglong-store/src-tauri/src/services/install/state_machine.rs
 class InstallStateMachine {
-  InstallStateMachine({
-    this.progressTimeoutSecs = 360,
-  });
+  InstallStateMachine({this.progressTimeoutSecs = 360});
 
   /// 进度超时时间（秒）
   final int progressTimeoutSecs;
@@ -54,7 +53,7 @@ class InstallStateMachine {
   /// 启动状态机
   void start() {
     _state = InstallStateMachineState.waiting;
-    _lastProgressAt = DateTime.now();
+    _lastProgressAt = clock.now();
     _lastPercentage = 0.0;
     _startTimeoutCheck();
   }
@@ -68,7 +67,7 @@ class InstallStateMachine {
 
     // Installing 状态下更新进度
     if (_state == InstallStateMachineState.installing) {
-      _lastProgressAt = DateTime.now();
+      _lastProgressAt = clock.now();
       _lastPercentage = percentage;
     }
   }
@@ -77,7 +76,7 @@ class InstallStateMachine {
   void onMessage() {
     if (_state == InstallStateMachineState.waiting ||
         _state == InstallStateMachineState.installing) {
-      _lastProgressAt = DateTime.now();
+      _lastProgressAt = clock.now();
     }
   }
 
@@ -110,7 +109,7 @@ class InstallStateMachine {
       return false;
     }
 
-    final now = DateTime.now();
+    final now = clock.now();
     final elapsed = now.difference(_lastProgressAt!).inSeconds;
 
     return elapsed >= progressTimeoutSecs;
@@ -118,7 +117,7 @@ class InstallStateMachine {
 
   /// 刷新时间戳
   void touch() {
-    _lastProgressAt = DateTime.now();
+    _lastProgressAt = clock.now();
   }
 
   /// 重置状态机

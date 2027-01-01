@@ -31,6 +31,60 @@ void main() {
   });
 
   group('InstallQueue cancel handling', () {
+    testWidgets('超时后仍占位，迟到的退出只放行下一项一次', (tester) async {
+      final repo = _ControllableLinglongCliRepository();
+      final container = await _createTestContainer(repo);
+      try {
+        for (final id in ['org.a', 'org.b']) {
+          container
+              .read(appOperationQueueControllerProvider)
+              .enqueueAppOperation(
+                EnqueueAppOperationParams(
+                  kind: InstallTaskKind.install,
+                  appId: id,
+                  appName: id,
+                ),
+              );
+        }
+        await tester.pump();
+        expect(repo.startedApps, ['org.a']);
+        repo.emitInstallProgress(
+          'org.a',
+          const InstallProgress(
+            appId: 'org.a',
+            status: InstallStatus.downloading,
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(minutes: 7));
+        await tester.pump(const Duration(seconds: 1));
+        expect(repo.startedApps, ['org.a']);
+        expect(repo.cancelOperationCallCount, 1);
+        expect(container.read(installQueueProvider).history, isEmpty);
+        repo.emitInstallProgress(
+          'org.a',
+          const InstallProgress(
+            appId: 'org.a',
+            status: InstallStatus.cancelled,
+          ),
+        );
+        await repo._installControllers['org.a']!.close();
+        await tester.pump(const Duration(seconds: 1));
+        expect(repo.startedApps, ['org.a', 'org.b']);
+        expect(
+          container.read(installQueueProvider).history.single.failure?.kind,
+          AppOperationFailureKind.timeout,
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(repo.startedApps, ['org.a', 'org.b']);
+      } finally {
+        container.dispose();
+        for (final stream in repo._installControllers.values) {
+          await stream.close();
+        }
+      }
+    });
+
     test('卸载确认时重新检查下载中的任务，退出后解除拦截', () async {
       final repo = _ControllableLinglongCliRepository();
       final container = await _createTestContainer(repo);

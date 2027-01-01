@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 
+import '../../core/logging/app_logger.dart';
 import '../../domain/models/install_progress.dart';
 import '../../domain/models/install_state_machine.dart';
 import '../../domain/models/install_task.dart';
@@ -85,6 +86,9 @@ class AppOperationTaskExecutor {
   /// 防止释放后继续接受旧流事件。
   bool _disposed = false;
 
+  /// 超时只请求停止，必须等传输结束才能提交失败并让出队列。
+  bool _timedOut = false;
+
   /// 记录 CLI 是否已经给出明确终态。
   bool _terminalObserved = false;
 
@@ -100,7 +104,7 @@ class AppOperationTaskExecutor {
     final stateMachine = InstallStateMachine();
     _stateMachine = stateMachine;
     stateMachine.start();
-    _startTimeoutCheck(onEvent);
+    _startTimeoutCheck();
 
     try {
       final progressStream = switch (_task.kind) {
@@ -127,6 +131,7 @@ class AppOperationTaskExecutor {
         if (_disposed) {
           break;
         }
+        if (_timedOut) continue;
         _updateStateMachine(progress);
         if (progress.status == InstallStatus.success ||
             progress.status == InstallStatus.failed ||
@@ -139,11 +144,11 @@ class AppOperationTaskExecutor {
         }
       }
 
-      if (!_disposed && !_terminalObserved) {
+      if (!_disposed && !_terminalObserved && !_timedOut) {
         onEvent(AppOperationStreamEndedEvent(_task.id));
       }
     } catch (error, stackTrace) {
-      if (!_disposed) {
+      if (!_disposed && !_timedOut) {
         _stateMachine?.onFailure();
         onEvent(
           AppOperationStreamFailedEvent(
@@ -154,6 +159,7 @@ class AppOperationTaskExecutor {
         );
       }
     } finally {
+      if (_timedOut && !_disposed) onEvent(AppOperationTimeoutEvent(_task.id));
       dispose();
     }
   }
@@ -190,7 +196,7 @@ class AppOperationTaskExecutor {
   }
 
   /// 启动与既有超时口径一致的周期检查。
-  void _startTimeoutCheck(AppOperationExecutionEventHandler onEvent) {
+  void _startTimeoutCheck() {
     final checkInterval = Duration(
       seconds: (_stateMachine?.progressTimeoutSecs ?? 360) ~/ 2,
     );
@@ -204,11 +210,22 @@ class AppOperationTaskExecutor {
       if (stateMachine?.state == InstallStateMachineState.failed ||
           stateMachine?.checkTimeout() == true) {
         _stateMachine?.onFailure();
-        _terminalObserved = true;
+        _timedOut = true;
         _timeoutCheckTimer?.cancel();
         _timeoutCheckTimer = null;
-        onEvent(AppOperationTimeoutEvent(_task.id));
+        unawaited(_cancelAfterTimeout());
       }
     });
+  }
+
+  /// 取消拒绝或异常均无法证明进程已退出，继续监听原流并保留手动取消入口。
+  Future<void> _cancelAfterTimeout() async {
+    try {
+      if (!await cancel()) {
+        AppLogger.warning('超时取消未受理，等待任务退出: $taskId');
+      }
+    } catch (error, stack) {
+      AppLogger.error('超时取消异常，等待任务退出: $taskId', error, stack);
+    }
   }
 }

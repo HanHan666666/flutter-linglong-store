@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +18,67 @@ import 'package:linglong_store/presentation/pages/search_list/search_list_page.d
 import '../../../mocks/mock_classes.mocks.dart';
 
 void main() {
+  testWidgets('复用搜索页切换关键词时只显示最后一次查询', (tester) async {
+    final api = MockAppApiService();
+    final first = Completer<HttpResponse<AppListResponse>>();
+    HttpResponse<AppListResponse> response(String name) => _buildSearchResponse(
+      [
+        AppListItemDTO(
+          appId: 'search.$name',
+          appName: name,
+          appVersion: '1.0.0',
+        ),
+      ],
+      currentPage: 1,
+      total: 1,
+      pages: 1,
+    );
+    when(api.getSearchAppList(any)).thenAnswer((invocation) async {
+      final request =
+          invocation.positionalArguments.single as SearchAppListRequest;
+      if (request.keyword == 'First') return first.future;
+      return response('Second');
+    });
+    final query = ValueNotifier('First');
+    addTearDown(query.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appApiServiceProvider.overrideWithValue(api),
+          applicationCardStateIndexProvider.overrideWithValue(
+            const ApplicationCardStateIndex(
+              installedVersionByAppId: {},
+              updateAppIds: {},
+              activeTasksByAppId: {},
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh'),
+          theme: AppTheme.lightTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ValueListenableBuilder(
+            valueListenable: query,
+            builder: (_, value, _) => SearchListPage(initialQuery: value),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    query.value = 'Second';
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Second'), findsOneWidget);
+    first.complete(response('First'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Second'), findsOneWidget);
+    expect(find.text('First'), findsNothing);
+    verify(api.getSearchAppList(any)).called(2);
+  });
+
   testWidgets(
     'search list page uses top header search as the only input entry',
     (tester) async {

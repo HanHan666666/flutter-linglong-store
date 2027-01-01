@@ -81,57 +81,25 @@ class Search extends _$Search {
     );
   }
 
-  /// 搜索应用（普通文本搜索模式）
-  Future<void> search(String query) async {
-    if (query.isEmpty) {
-      state = const SearchState(query: '', results: []);
+  /// 每次首屏查询（包括相同条件的刷新）和清空都会使旧请求失效。
+  int _generation = 0;
+
+  Future<void> search(String query) => _search(query: query);
+
+  Future<void> searchByTag(AppTag tag) => _search(tag: tag);
+
+  /// 关键词和标签共用首屏逻辑，防止切换模式后旧响应覆盖当前条件。
+  Future<void> _search({String query = '', AppTag? tag}) async {
+    if (query.isEmpty && tag == null) {
+      clear();
       return;
     }
-
-    // 设置加载状态，清除标签条件（文本与标签互斥）
+    final generation = ++_generation;
     state = SearchState(
       query: query,
-      results: const [],
-      isLoading: true,
-      currentPage: 1,
-      hasMore: true,
-    );
-
-    try {
-      final apiService = ref.read(appApiServiceProvider);
-
-      final response = await apiService.getSearchAppList(_buildRequest(1));
-
-      final results = mapAppListToRecommendApps(
-        response.data.data,
-        pageSize: 20,
-      );
-
-      state = state.copyWith(
-        isLoading: false,
-        results: results.items,
-        total: results.total,
-        currentPage: 1,
-        hasMore: results.hasMore,
-      );
-    } catch (e, s) {
-      AppLogger.error('搜索应用失败: $query', e, s);
-      state = state.copyWith(isLoading: false, error: presentAppError(e));
-    }
-  }
-
-  /// 按标签搜索应用（标签搜索模式）
-  ///
-  /// 标签模式与文本模式互斥：进入标签模式时清空 query，只发送 tagName+tagLan。
-  Future<void> searchByTag(AppTag tag) async {
-    // 设置加载状态，清除文本关键词，记录标签条件
-    state = SearchState(
-      query: '',
       tag: tag,
       results: const [],
       isLoading: true,
-      currentPage: 1,
-      hasMore: true,
     );
 
     try {
@@ -139,6 +107,7 @@ class Search extends _$Search {
 
       final response = await apiService.getSearchAppList(_buildRequest(1));
 
+      if (!ref.mounted || generation != _generation) return;
       final results = mapAppListToRecommendApps(
         response.data.data,
         pageSize: 20,
@@ -152,7 +121,8 @@ class Search extends _$Search {
         hasMore: results.hasMore,
       );
     } catch (e, s) {
-      AppLogger.error('按标签搜索应用失败: ${tag.name}', e, s);
+      if (!ref.mounted || generation != _generation) return;
+      AppLogger.error('搜索应用失败: ${tag?.name ?? query}', e, s);
       state = state.copyWith(isLoading: false, error: presentAppError(e));
     }
   }
@@ -160,7 +130,10 @@ class Search extends _$Search {
   /// 加载更多
   Future<void> loadMore() async {
     // 文本与标签模式都允许分页，只在没有有效条件时阻断
-    if (state.isLoadingMore || !state.hasMore || !state.hasCriteria) {
+    if (state.isLoading ||
+        state.isLoadingMore ||
+        !state.hasMore ||
+        !state.hasCriteria) {
       return;
     }
 
@@ -171,6 +144,7 @@ class Search extends _$Search {
       return;
     }
 
+    final generation = _generation;
     state = state.copyWith(isLoadingMore: true);
 
     try {
@@ -181,6 +155,7 @@ class Search extends _$Search {
         _buildRequest(nextPage),
       );
 
+      if (!ref.mounted || generation != _generation) return;
       final newResults = mapAppListToRecommendApps(
         response.data.data,
         pageSize: 20,
@@ -194,6 +169,7 @@ class Search extends _$Search {
         total: newResults.total,
       );
     } catch (e, s) {
+      if (!ref.mounted || generation != _generation) return;
       AppLogger.error('加载更多搜索结果失败', e, s);
       state = state.copyWith(isLoadingMore: false);
     }
@@ -201,6 +177,7 @@ class Search extends _$Search {
 
   /// 清空搜索
   void clear() {
+    _generation++;
     state = const SearchState(query: '', results: []);
   }
 

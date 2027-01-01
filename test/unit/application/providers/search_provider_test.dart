@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -155,6 +156,47 @@ void main() {
         expect(state.isLoading, isFalse);
       });
     });
+
+    for (final scenario in ['首屏', '分页', '失败', '清空']) {
+      test('旧搜索$scenario迟到时不能改写新状态', () async {
+        final api = MockAppApiService();
+        final lateResponse = Completer<HttpResponse<AppListResponse>>();
+        var call = 0;
+        when(api.getSearchAppList(any)).thenAnswer((_) async {
+          call++;
+          if (scenario == '分页' && call == 1) {
+            return _response(page: 1, pages: 2);
+          }
+          if (call == (scenario == '分页' ? 2 : 1)) return lateResponse.future;
+          return _response(page: 1, pages: 1);
+        });
+        final container = ProviderContainer(
+          overrides: [appApiServiceProvider.overrideWithValue(api)],
+        );
+        addTearDown(container.dispose);
+        container.listen(searchProvider, (_, _) {});
+        final notifier = container.read(searchProvider.notifier);
+        if (scenario == '分页') await notifier.search('A');
+        final old = scenario == '分页'
+            ? notifier.loadMore()
+            : notifier.search('A');
+        if (scenario == '清空') {
+          notifier.clear();
+        } else {
+          await notifier.searchByTag(
+            const AppTag(name: 'B', language: 'zh_CN'),
+          );
+        }
+        final expected = container.read(searchProvider);
+        if (scenario == '失败') {
+          lateResponse.completeError(StateError('过期错误'));
+        } else {
+          lateResponse.complete(_response(page: 2, pages: 5));
+        }
+        await old;
+        expect(container.read(searchProvider), expected);
+      });
+    }
 
     test('tag search and loadMore preserve tagName and tagLan', () async {
       // 标签搜索：首屏 + loadMore 都必须持续携带 tagName/tagLan，

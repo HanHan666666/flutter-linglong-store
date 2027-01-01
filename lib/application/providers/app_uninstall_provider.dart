@@ -33,8 +33,8 @@ AppUninstallService appUninstallService(Ref ref) {
     // 读取当前正在执行（非排队等待）的安装/更新任务
     readActiveInstallTask: () {
       final currentTask = ref.read(installQueueProvider).currentTask;
-      // 只有 isProcessing 的任务才触发拦截（pending/排队 任务不阻断）
-      if (currentTask == null || !currentTask.isProcessing) return null;
+      // 当前任务在准备、下载、安装时均占用通道，等待队列不参与互斥。
+      if (currentTask == null || currentTask.isCompleted) return null;
       final name = currentTask.appName.isNotEmpty
           ? currentTask.appName
           : currentTask.appId;

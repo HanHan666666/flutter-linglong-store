@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 
+import 'package:linglong_store/application/providers/app_uninstall_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:linglong_store/application/providers/application_dependency_providers.dart';
@@ -30,6 +31,49 @@ void main() {
   });
 
   group('InstallQueue cancel handling', () {
+    test('卸载确认时重新检查下载中的任务，退出后解除拦截', () async {
+      final repo = _ControllableLinglongCliRepository();
+      final container = await _createTestContainer(repo);
+      addTearDown(() async {
+        await repo.dispose();
+        container.dispose();
+      });
+      final service = container
+          .listen(appUninstallServiceProvider, (_, _) {})
+          .read();
+      expect(service.getActiveBlockingTask(), isNull);
+      container
+          .read(appOperationQueueControllerProvider)
+          .enqueueAppOperation(
+            const EnqueueAppOperationParams(
+              kind: InstallTaskKind.install,
+              appId: 'org.demo',
+              appName: 'Demo',
+            ),
+          );
+      await _waitForCondition(() => repo.startedApps.isNotEmpty);
+      expect(service.getActiveBlockingTask(), isNotNull);
+      repo.emitInstallProgress(
+        'org.demo',
+        const InstallProgress(
+          appId: 'org.demo',
+          status: InstallStatus.downloading,
+        ),
+      );
+      await _waitForCondition(
+        () =>
+            container.read(installQueueProvider).currentTask?.status ==
+            InstallStatus.downloading,
+      );
+      expect(service.getActiveBlockingTask(), isNotNull);
+      repo.emitInstallProgress(
+        'org.demo',
+        const InstallProgress(appId: 'org.demo', status: InstallStatus.success),
+      );
+      await _waitForFirstHistoryTask(container);
+      expect(service.getActiveBlockingTask(), isNull);
+    });
+
     test(
       'keeps current task active when system kill cancellation fails',
       () async {

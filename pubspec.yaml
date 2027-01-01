@@ -7,6 +7,8 @@ environment:
   sdk: '>=3.8.0 <4.0.0'
 
 dependencies:
+  clock: ^1.1.2
+  pub_semver: ^2.1.5
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -84,7 +86,6 @@ dev_dependencies:
   mockito: ^5.8.1
   # build_verify: ^3.1.0  # 暂时禁用 - 与 freezed/flutter_test 冲突
   alchemist: ^0.14.0
-  pub_semver: ^2.1.5
 
   # 集成测试
   patrol: ^4.9.0

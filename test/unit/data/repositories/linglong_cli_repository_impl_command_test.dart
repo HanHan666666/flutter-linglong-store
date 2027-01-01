@@ -262,6 +262,34 @@ void main() {
       },
     );
 
+    for (final code in [0, 1]) {
+      test('全部依赖更新直连无输出，退出码 $code', () async {
+        final executor = _RecordingCliExecutor();
+        final repo = LinglongCliRepositoryImpl.withExecutor(
+          execute: executor.execute,
+          executeWithProgressAndProcess:
+              (args, {processId, locale, onProcessCreated}) async* {
+                // 用隔离子进程模拟 ll-cli，避免执行真实的依赖更新。
+                final process = await Process.start('/bin/sh', [
+                  '-c',
+                  'exit $code',
+                ]);
+                onProcessCreated?.call(process);
+                await process.exitCode;
+              },
+          cancelWithSystemKill: executor.cancelWithSystemKill,
+        );
+        final result = await repo.upgradeAllDependencies().last;
+        expect(
+          result.status,
+          code == 0 ? InstallStatus.success : InstallStatus.failed,
+        );
+        if (code != 0) {
+          expect(result.failure?.diagnostic, contains('code $code'));
+        }
+      });
+    }
+
     test('updateApp uses upgrade command without version suffix', () async {
       final executor = _RecordingCliExecutor();
       final repository = LinglongCliRepositoryImpl.withExecutor(

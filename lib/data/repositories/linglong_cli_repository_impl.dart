@@ -457,7 +457,8 @@ class LinglongCliRepositoryImpl
       // 来源不可信（非包管理器形态）时以普通用户执行，不调用 ensureStarted，
       // 也不额外用 pkexec 包装，由上游 daemon 的 polkit 检查决定是否获准。
       // 两种来源的输出行继续走同一套 CliOutputParser 解析与安装前后复验。
-      int? helperExitCode;
+      int? processExitCode;
+      Future<int>? directExit;
       final Stream<String> lines;
       if (transport == _CliTaskTransport.privilegedHelper) {
         // async* 生成器：ensureStarted 与授权异常在流被监听时触发，
@@ -470,12 +471,14 @@ class LinglongCliRepositoryImpl
           version: kind == InstallTaskKind.install ? version : null,
           force: force,
           noAutoPrune: noAutoPrune,
-          onExited: (exitCode) => helperExitCode = exitCode,
+          onExited: (exitCode) => processExitCode = exitCode,
         );
       } else {
         lines = _executeWithProgressAndProcess(
           args,
           processId: processId,
+          // 复用执行器的真实进程，空输出不能作为成功依据。
+          onProcessCreated: (process) => directExit = process.exitCode,
         ).map((event) => event.line);
       }
 
@@ -616,6 +619,7 @@ class LinglongCliRepositoryImpl
         }
       }
 
+      processExitCode ??= await directExit;
       final cancelAccepted = _cancelFlags[processId] == true;
       if (isAllDeps) {
         if (cancelAccepted) {
@@ -644,9 +648,11 @@ class LinglongCliRepositoryImpl
           );
           return;
         }
-        if (helperExitCode != null && helperExitCode != 0) {
-          final diagnostic =
-              lastRawMessage ?? 'll-cli exited with code $helperExitCode';
+        if (processExitCode != null && processExitCode != 0) {
+          final diagnostic = [
+            ?lastRawMessage,
+            'll-cli exited with code $processExitCode',
+          ].join('\n');
           yield InstallProgress(
             appId: taskAppId,
             eventType: InstallProgressEventType.error,
@@ -691,9 +697,11 @@ class LinglongCliRepositoryImpl
           );
           return;
         }
-        if (helperExitCode != null && helperExitCode != 0) {
-          final diagnostic =
-              lastRawMessage ?? 'll-cli exited with code $helperExitCode';
+        if (processExitCode != null && processExitCode != 0) {
+          final diagnostic = [
+            ?lastRawMessage,
+            'll-cli exited with code $processExitCode',
+          ].join('\n');
           yield InstallProgress(
             appId: taskAppId,
             eventType: InstallProgressEventType.error,

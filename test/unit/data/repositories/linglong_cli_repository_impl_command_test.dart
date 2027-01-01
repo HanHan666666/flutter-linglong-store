@@ -262,6 +262,43 @@ void main() {
       },
     );
 
+    for (final after in [
+      '[]',
+      '[{"appId":"org.example.demo","name":"Demo","version":"2.0.0"}]',
+    ]) {
+      test('静默更新复查目标是否仍存在 $after', () async {
+        final executor = _RecordingCliExecutor()
+          ..progressEvents = []
+          ..executeOutputSequencesByCommand['list --json'] = [
+            const CliOutput(
+              stdout:
+                  '[{"appId":"org.example.demo","name":"Demo","version":"1.0.0"}]',
+              stderr: '',
+              exitCode: 0,
+            ),
+            CliOutput(stdout: after, stderr: '', exitCode: 0),
+          ];
+        final repo = LinglongCliRepositoryImpl.withExecutor(
+          execute: executor.execute,
+          executeWithProgressAndProcess: executor.executeWithProgressAndProcess,
+          cancelWithSystemKill: executor.cancelWithSystemKill,
+        );
+        final events = await repo.updateApp('org.example.demo').toList();
+        if (after == '[]') {
+          expect(
+            events.last.failure?.kind,
+            AppOperationFailureKind.resultUnconfirmed,
+          );
+          expect(
+            events.any((event) => event.status == InstallStatus.success),
+            isFalse,
+          );
+        } else {
+          expect(events.last.status, InstallStatus.success);
+        }
+      });
+    }
+
     for (final code in [0, 1]) {
       test('全部依赖更新直连无输出，退出码 $code', () async {
         final executor = _RecordingCliExecutor();

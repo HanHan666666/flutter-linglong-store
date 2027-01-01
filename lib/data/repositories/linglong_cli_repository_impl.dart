@@ -966,7 +966,7 @@ class LinglongCliRepositoryImpl
     final installedVersionsAfter = await _getInstalledVersionsForApp(appId);
 
     if (kind == InstallTaskKind.update) {
-      if (installedVersionsBefore == null) {
+      if (installedVersionsBefore == null || installedVersionsAfter.isEmpty) {
         return false;
       }
       return !_sameVersionSet(installedVersionsBefore, installedVersionsAfter);

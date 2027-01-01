@@ -62,6 +62,46 @@ void main() {
     expect(gateway.messages, hasLength(1));
   });
 
+  test('历史已清空时恢复批次仍只同步和通知一次', () async {
+    final gateway = _RecordingNotificationGateway();
+    final verifier = _RecordingConvergenceVerifier();
+    final batch = _completedBatchSnapshot.batches.single.copyWith(
+      taskIds: ['task-1', 'task-2'],
+      targets: [
+        _completedBatchSnapshot.batches.single.targets.single,
+        const AppOperationTargetSnapshot(
+          appId: 'org.second',
+          displayName: '第二应用',
+          expectedVersion: '3.0.0',
+        ),
+      ],
+      terminalStatuses: const {
+        'task-1': InstallStatus.success,
+        'task-2': InstallStatus.success,
+      },
+    );
+    final snapshot = _completedBatchSnapshot.copyWith(
+      history: [],
+      batches: [batch],
+    );
+    final container = _createContainer(
+      enableNotifications: true,
+      gateway: gateway,
+      verifier: verifier,
+      journal: MemoryAppOperationJournalRepository(snapshot),
+    );
+    addTearDown(container.dispose);
+    container.read(appOperationLifecycleCoordinatorProvider);
+    await _waitForOutboxToDrain(container);
+    expect(verifier.targets.single.map((t) => t.appId), [
+      'com.example.demo',
+      'org.second',
+    ]);
+    expect(gateway.messages.single.body, contains('示例应用'));
+    expect(gateway.messages.single.body, contains('第二应用'));
+    expect(container.read(installQueueProvider).history, isEmpty);
+  });
+
   test('关闭通知偏好时消费事件但不调用系统网关', () async {
     final gateway = _RecordingNotificationGateway();
     final container = _createContainer(
@@ -277,7 +317,9 @@ ProviderContainer _createSyncContainer({
   return ProviderContainer(
     overrides: [
       appOperationJournalRepositoryProvider.overrideWithValue(journal),
-      globalAppProvider.overrideWith(() => _TestGlobalApp(const GlobalAppState())),
+      globalAppProvider.overrideWith(
+        () => _TestGlobalApp(const GlobalAppState()),
+      ),
       installedAppsProvider.overrideWith(_TestInstalledApps.new),
       updateAppsProvider.overrideWith(_TestUpdateApps.new),
       systemNotificationGatewayProvider.overrideWithValue(
@@ -376,6 +418,7 @@ ProviderContainer _createContainer({
   required bool enableNotifications,
   required SystemNotificationGateway gateway,
   AppOperationJournalRepository? journal,
+  UpdateConvergenceVerifier? verifier,
   Locale locale = const Locale('zh'),
 }) {
   return ProviderContainer(
@@ -398,7 +441,9 @@ ProviderContainer _createContainer({
       systemNotificationGatewayProvider.overrideWithValue(gateway),
       // 通知验证不关注收敛确认耗时：重试间隔归零，避免拖慢 Outbox 消费。
       updateConvergenceVerifierProvider.overrideWith(
-        (ref) => UpdateConvergenceService(ref, retryDelay: Duration.zero),
+        (ref) =>
+            verifier ??
+            UpdateConvergenceService(ref, retryDelay: Duration.zero),
       ),
     ],
   );

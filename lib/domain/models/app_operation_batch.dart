@@ -72,6 +72,10 @@ sealed class AppOperationBatch with _$AppOperationBatch {
     /// 属于该批次的任务 ID，顺序与 [targets] 一致。
     required List<String> taskIds,
 
+    /// 独立于可删除的下载历史，只保留汇总和恢复所需的终态。
+    @Default(<String, InstallStatus>{})
+    Map<String, InstallStatus> terminalStatuses,
+
     /// 用户点击一键更新时冻结的目标列表。
     required List<AppOperationTargetSnapshot> targets,
 
@@ -156,13 +160,14 @@ class AppOperationBatchSummary {
     final interruptedTargets = <AppOperationTargetSnapshot>[];
 
     for (var index = 0; index < batch.taskIds.length; index++) {
-      final task = tasksById[batch.taskIds[index]];
-      if (task == null || !task.isCompleted) {
+      final id = batch.taskIds[index];
+      final status = batch.terminalStatuses[id] ?? tasksById[id]?.status;
+      if (status == null) {
         throw StateError('批次包含缺失或未完成任务');
       }
 
       final target = batch.targets[index];
-      switch (task.status) {
+      switch (status) {
         case InstallStatus.success:
           successfulTargets.add(target);
         case InstallStatus.failed:

@@ -19,11 +19,24 @@ class InstallQueueState {
   factory InstallQueueState.fromJournalSnapshot(
     AppOperationJournalSnapshot snapshot,
   ) {
+    // 旧 Journal 只在历史里保存终态，恢复时一次性补齐，之后允许任意删历史。
+    final historyById = {
+      for (final task in snapshot.history)
+        if (task.isCompleted) task.id: task.status,
+    };
     return InstallQueueState(
       queue: snapshot.pendingTasks,
       currentTask: snapshot.currentTask,
       history: snapshot.history,
-      batches: snapshot.batches,
+      batches: [
+        for (final batch in snapshot.batches)
+          batch.copyWith(
+            terminalStatuses: {
+              for (final id in batch.taskIds) id: ?historyById[id],
+              ...batch.terminalStatuses,
+            },
+          ),
+      ],
       outbox: snapshot.outbox,
     );
   }
@@ -94,11 +107,7 @@ class InstallQueueState {
   /// 返回当前状态中的全部任务记录。
   ///
   /// 任务 ID 在三个集合中互斥；该顺序仅用于按 ID 建索引，不参与 UI 排序。
-  List<InstallTask> get allTasks => [
-    ?currentTask,
-    ...queue,
-    ...history,
-  ];
+  List<InstallTask> get allTasks => [?currentTask, ...queue, ...history];
 
   /// 根据批次 ID 生成稳定摘要。
   AppOperationBatchSummary summarizeBatch(String batchId) {

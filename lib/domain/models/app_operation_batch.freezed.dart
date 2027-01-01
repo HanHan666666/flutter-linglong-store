@@ -19,7 +19,8 @@ mixin _$AppOperationBatch {
 /// 稳定批次 ID，同时作为通知替换 ID 的组成部分。
  String get id;/// 批次业务类型。
  AppOperationBatchKind get kind;/// 属于该批次的任务 ID，顺序与 [targets] 一致。
- List<String> get taskIds;/// 用户点击一键更新时冻结的目标列表。
+ List<String> get taskIds;/// 独立于可删除的下载历史，只保留汇总和恢复所需的终态。
+ Map<String, InstallStatus> get terminalStatuses;/// 用户点击一键更新时冻结的目标列表。
  List<AppOperationTargetSnapshot> get targets;/// 批次创建时间戳。
  int get createdAt;/// 批次完成时间戳。
  int? get finishedAt;/// 当前批次状态。
@@ -37,16 +38,16 @@ $AppOperationBatchCopyWith<AppOperationBatch> get copyWith => _$AppOperationBatc
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppOperationBatch&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other.taskIds, taskIds)&&const DeepCollectionEquality().equals(other.targets, targets)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.notificationState, notificationState) || other.notificationState == notificationState));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppOperationBatch&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other.taskIds, taskIds)&&const DeepCollectionEquality().equals(other.terminalStatuses, terminalStatuses)&&const DeepCollectionEquality().equals(other.targets, targets)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.notificationState, notificationState) || other.notificationState == notificationState));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,kind,const DeepCollectionEquality().hash(taskIds),const DeepCollectionEquality().hash(targets),createdAt,finishedAt,status,notificationState);
+int get hashCode => Object.hash(runtimeType,id,kind,const DeepCollectionEquality().hash(taskIds),const DeepCollectionEquality().hash(terminalStatuses),const DeepCollectionEquality().hash(targets),createdAt,finishedAt,status,notificationState);
 
 @override
 String toString() {
-  return 'AppOperationBatch(id: $id, kind: $kind, taskIds: $taskIds, targets: $targets, createdAt: $createdAt, finishedAt: $finishedAt, status: $status, notificationState: $notificationState)';
+  return 'AppOperationBatch(id: $id, kind: $kind, taskIds: $taskIds, terminalStatuses: $terminalStatuses, targets: $targets, createdAt: $createdAt, finishedAt: $finishedAt, status: $status, notificationState: $notificationState)';
 }
 
 
@@ -57,7 +58,7 @@ abstract mixin class $AppOperationBatchCopyWith<$Res>  {
   factory $AppOperationBatchCopyWith(AppOperationBatch value, $Res Function(AppOperationBatch) _then) = _$AppOperationBatchCopyWithImpl;
 @useResult
 $Res call({
- String id, AppOperationBatchKind kind, List<String> taskIds, List<AppOperationTargetSnapshot> targets, int createdAt, int? finishedAt, AppOperationBatchStatus status, AppOperationNotificationState notificationState
+ String id, AppOperationBatchKind kind, List<String> taskIds, Map<String, InstallStatus> terminalStatuses, List<AppOperationTargetSnapshot> targets, int createdAt, int? finishedAt, AppOperationBatchStatus status, AppOperationNotificationState notificationState
 });
 
 
@@ -74,12 +75,13 @@ class _$AppOperationBatchCopyWithImpl<$Res>
 
 /// Create a copy of AppOperationBatch
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? taskIds = null,Object? targets = null,Object? createdAt = null,Object? finishedAt = freezed,Object? status = null,Object? notificationState = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? taskIds = null,Object? terminalStatuses = null,Object? targets = null,Object? createdAt = null,Object? finishedAt = freezed,Object? status = null,Object? notificationState = null,}) {
   return _then(AppOperationBatch(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as AppOperationBatchKind,taskIds: null == taskIds ? _self.taskIds : taskIds // ignore: cast_nullable_to_non_nullable
-as List<String>,targets: null == targets ? _self.targets : targets // ignore: cast_nullable_to_non_nullable
+as List<String>,terminalStatuses: null == terminalStatuses ? _self.terminalStatuses : terminalStatuses // ignore: cast_nullable_to_non_nullable
+as Map<String, InstallStatus>,targets: null == targets ? _self.targets : targets // ignore: cast_nullable_to_non_nullable
 as List<AppOperationTargetSnapshot>,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as int,finishedAt: freezed == finishedAt ? _self.finishedAt : finishedAt // ignore: cast_nullable_to_non_nullable
 as int?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -166,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AppOperationBatchKind kind,  List<String> taskIds,  List<AppOperationTargetSnapshot> targets,  int createdAt,  int? finishedAt,  AppOperationBatchStatus status,  AppOperationNotificationState notificationState)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AppOperationBatchKind kind,  List<String> taskIds,  Map<String, InstallStatus> terminalStatuses,  List<AppOperationTargetSnapshot> targets,  int createdAt,  int? finishedAt,  AppOperationBatchStatus status,  AppOperationNotificationState notificationState)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppOperationBatch() when $default != null:
-return $default(_that.id,_that.kind,_that.taskIds,_that.targets,_that.createdAt,_that.finishedAt,_that.status,_that.notificationState);case _:
+return $default(_that.id,_that.kind,_that.taskIds,_that.terminalStatuses,_that.targets,_that.createdAt,_that.finishedAt,_that.status,_that.notificationState);case _:
   return orElse();
 
 }
@@ -187,10 +189,10 @@ return $default(_that.id,_that.kind,_that.taskIds,_that.targets,_that.createdAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AppOperationBatchKind kind,  List<String> taskIds,  List<AppOperationTargetSnapshot> targets,  int createdAt,  int? finishedAt,  AppOperationBatchStatus status,  AppOperationNotificationState notificationState)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AppOperationBatchKind kind,  List<String> taskIds,  Map<String, InstallStatus> terminalStatuses,  List<AppOperationTargetSnapshot> targets,  int createdAt,  int? finishedAt,  AppOperationBatchStatus status,  AppOperationNotificationState notificationState)  $default,) {final _that = this;
 switch (_that) {
 case _AppOperationBatch():
-return $default(_that.id,_that.kind,_that.taskIds,_that.targets,_that.createdAt,_that.finishedAt,_that.status,_that.notificationState);}
+return $default(_that.id,_that.kind,_that.taskIds,_that.terminalStatuses,_that.targets,_that.createdAt,_that.finishedAt,_that.status,_that.notificationState);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -204,10 +206,10 @@ return $default(_that.id,_that.kind,_that.taskIds,_that.targets,_that.createdAt,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AppOperationBatchKind kind,  List<String> taskIds,  List<AppOperationTargetSnapshot> targets,  int createdAt,  int? finishedAt,  AppOperationBatchStatus status,  AppOperationNotificationState notificationState)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AppOperationBatchKind kind,  List<String> taskIds,  Map<String, InstallStatus> terminalStatuses,  List<AppOperationTargetSnapshot> targets,  int createdAt,  int? finishedAt,  AppOperationBatchStatus status,  AppOperationNotificationState notificationState)?  $default,) {final _that = this;
 switch (_that) {
 case _AppOperationBatch() when $default != null:
-return $default(_that.id,_that.kind,_that.taskIds,_that.targets,_that.createdAt,_that.finishedAt,_that.status,_that.notificationState);case _:
+return $default(_that.id,_that.kind,_that.taskIds,_that.terminalStatuses,_that.targets,_that.createdAt,_that.finishedAt,_that.status,_that.notificationState);case _:
   return null;
 
 }
@@ -219,7 +221,7 @@ return $default(_that.id,_that.kind,_that.taskIds,_that.targets,_that.createdAt,
 @JsonSerializable()
 
 class _AppOperationBatch implements AppOperationBatch {
-  const _AppOperationBatch({required this.id, this.kind = AppOperationBatchKind.updateAll, required  List<String> taskIds, required  List<AppOperationTargetSnapshot> targets, required this.createdAt, this.finishedAt, this.status = AppOperationBatchStatus.active, this.notificationState = AppOperationNotificationState.notRequested}): _taskIds = taskIds,_targets = targets;
+  const _AppOperationBatch({required this.id, this.kind = AppOperationBatchKind.updateAll, required  List<String> taskIds,  Map<String, InstallStatus> terminalStatuses = const <String, InstallStatus>{}, required  List<AppOperationTargetSnapshot> targets, required this.createdAt, this.finishedAt, this.status = AppOperationBatchStatus.active, this.notificationState = AppOperationNotificationState.notRequested}): _taskIds = taskIds,_terminalStatuses = terminalStatuses,_targets = targets;
   factory _AppOperationBatch.fromJson(Map<String, dynamic> json) => _$AppOperationBatchFromJson(json);
 
 /// 稳定批次 ID，同时作为通知替换 ID 的组成部分。
@@ -233,6 +235,15 @@ class _AppOperationBatch implements AppOperationBatch {
   if (_taskIds is EqualUnmodifiableListView) return _taskIds;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_taskIds);
+}
+
+/// 独立于可删除的下载历史，只保留汇总和恢复所需的终态。
+ final  Map<String, InstallStatus> _terminalStatuses;
+/// 独立于可删除的下载历史，只保留汇总和恢复所需的终态。
+@override@JsonKey() Map<String, InstallStatus> get terminalStatuses {
+  if (_terminalStatuses is EqualUnmodifiableMapView) return _terminalStatuses;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_terminalStatuses);
 }
 
 /// 用户点击一键更新时冻结的目标列表。
@@ -266,16 +277,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppOperationBatch&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other._taskIds, _taskIds)&&const DeepCollectionEquality().equals(other._targets, _targets)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.notificationState, notificationState) || other.notificationState == notificationState));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppOperationBatch&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other._taskIds, _taskIds)&&const DeepCollectionEquality().equals(other._terminalStatuses, _terminalStatuses)&&const DeepCollectionEquality().equals(other._targets, _targets)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.finishedAt, finishedAt) || other.finishedAt == finishedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.notificationState, notificationState) || other.notificationState == notificationState));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,kind,const DeepCollectionEquality().hash(_taskIds),const DeepCollectionEquality().hash(_targets),createdAt,finishedAt,status,notificationState);
+int get hashCode => Object.hash(runtimeType,id,kind,const DeepCollectionEquality().hash(_taskIds),const DeepCollectionEquality().hash(_terminalStatuses),const DeepCollectionEquality().hash(_targets),createdAt,finishedAt,status,notificationState);
 
 @override
 String toString() {
-  return 'AppOperationBatch(id: $id, kind: $kind, taskIds: $taskIds, targets: $targets, createdAt: $createdAt, finishedAt: $finishedAt, status: $status, notificationState: $notificationState)';
+  return 'AppOperationBatch(id: $id, kind: $kind, taskIds: $taskIds, terminalStatuses: $terminalStatuses, targets: $targets, createdAt: $createdAt, finishedAt: $finishedAt, status: $status, notificationState: $notificationState)';
 }
 
 
@@ -286,7 +297,7 @@ abstract mixin class _$AppOperationBatchCopyWith<$Res> implements $AppOperationB
   factory _$AppOperationBatchCopyWith(_AppOperationBatch value, $Res Function(_AppOperationBatch) _then) = __$AppOperationBatchCopyWithImpl;
 @override @useResult
 $Res call({
- String id, AppOperationBatchKind kind, List<String> taskIds, List<AppOperationTargetSnapshot> targets, int createdAt, int? finishedAt, AppOperationBatchStatus status, AppOperationNotificationState notificationState
+ String id, AppOperationBatchKind kind, List<String> taskIds, Map<String, InstallStatus> terminalStatuses, List<AppOperationTargetSnapshot> targets, int createdAt, int? finishedAt, AppOperationBatchStatus status, AppOperationNotificationState notificationState
 });
 
 
@@ -303,12 +314,13 @@ class __$AppOperationBatchCopyWithImpl<$Res>
 
 /// Create a copy of AppOperationBatch
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? taskIds = null,Object? targets = null,Object? createdAt = null,Object? finishedAt = freezed,Object? status = null,Object? notificationState = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? taskIds = null,Object? terminalStatuses = null,Object? targets = null,Object? createdAt = null,Object? finishedAt = freezed,Object? status = null,Object? notificationState = null,}) {
   return _then(_AppOperationBatch(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as AppOperationBatchKind,taskIds: null == taskIds ? _self._taskIds : taskIds // ignore: cast_nullable_to_non_nullable
-as List<String>,targets: null == targets ? _self._targets : targets // ignore: cast_nullable_to_non_nullable
+as List<String>,terminalStatuses: null == terminalStatuses ? _self._terminalStatuses : terminalStatuses // ignore: cast_nullable_to_non_nullable
+as Map<String, InstallStatus>,targets: null == targets ? _self._targets : targets // ignore: cast_nullable_to_non_nullable
 as List<AppOperationTargetSnapshot>,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as int,finishedAt: freezed == finishedAt ? _self.finishedAt : finishedAt // ignore: cast_nullable_to_non_nullable
 as int?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable

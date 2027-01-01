@@ -27,6 +27,7 @@ import '../../../helpers/memory_app_operation_journal_repository.dart';
 class _FakeLinglongCliRepository implements LinglongCliRepository {
   int installCallCount = 0;
   int updateCallCount = 0;
+  Completer<void>? secondUpdate;
 
   /// 捕获执行前最终策略，用于验证恢复任务遭遇 CLI 降级。
   final firstInstallStrategy = Completer<bool>();
@@ -118,6 +119,7 @@ class _FakeLinglongCliRepository implements LinglongCliRepository {
     bool noAutoPrune = false,
   }) async* {
     updateCallCount += 1;
+    if (updateCallCount == 2) await secondUpdate?.future;
     for (final event in updateEvents) {
       yield event.copyWith(appId: appId);
     }
@@ -191,6 +193,60 @@ void main() {
 
   group('AppOperationQueueController', () {
     // Journal 中的保留策略不能绕过当前版本，执行前还需重新检查能力。
+    for (final clearAll in [true, false]) {
+      test('批次未完成时删除历史不破坏汇总 clearAll=$clearAll', () async {
+        final repo = _FakeLinglongCliRepository()
+          ..secondUpdate = Completer<void>();
+        final container = await _createTestContainer(repo);
+        addTearDown(container.dispose);
+        container
+            .read(appOperationQueueControllerProvider)
+            .enqueueBatchOperations([
+              for (final id in ['org.a', 'org.b'])
+                EnqueueAppOperationParams(
+                  kind: InstallTaskKind.update,
+                  appId: id,
+                  appName: id,
+                ),
+            ]);
+        Future<void> waitUntil(bool Function() ready) async {
+          for (var i = 0; i < 100 && !ready(); i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
+          expect(ready(), isTrue);
+        }
+
+        await waitUntil(() => repo.updateCallCount == 2);
+        final queue = container.read(installQueueProvider.notifier);
+        if (clearAll) {
+          queue.clearHistory();
+        } else {
+          queue.removeHistoryTask(
+            container.read(installQueueProvider).history.single.id,
+          );
+        }
+        repo.secondUpdate!.complete();
+        await waitUntil(
+          () => container.read(installQueueProvider).currentTask == null,
+        );
+        final state = container.read(installQueueProvider);
+        expect(state.history.single.appId, 'org.b');
+        expect(
+          state.outbox.where(
+            (e) => e.type == AppOperationEffectType.updateBatchCompleted,
+          ),
+          hasLength(1),
+        );
+        expect(
+          state
+              .summarizeBatch(state.batches.single.id)
+              .successfulTargets
+              .map((t) => t.appId),
+          ['org.a', 'org.b'],
+        );
+      });
+    }
+
     test('冻结为保留依赖的任务遇到旧版或未知 CLI 时不发送新参数', () async {
       for (final version in ['1.14.0', '1.13.0', 'unknown']) {
         final fake = _FakeLinglongCliRepository();

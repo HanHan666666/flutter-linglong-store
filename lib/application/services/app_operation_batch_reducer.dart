@@ -45,6 +45,7 @@ class AppOperationBatchReducer {
     return _completeBatchIfReady(
       state: nextState,
       batchId: batchId,
+      terminalTask: terminalTask,
       nowTimestamp: nowTimestamp,
     );
   }
@@ -110,6 +111,7 @@ class AppOperationBatchReducer {
   InstallQueueState _completeBatchIfReady({
     required InstallQueueState state,
     required String batchId,
+    required InstallTask terminalTask,
     required int nowTimestamp,
   }) {
     final batchIndex = state.batches.indexWhere((batch) => batch.id == batchId);
@@ -122,22 +124,26 @@ class AppOperationBatchReducer {
       return state;
     }
 
-    final tasksById = <String, InstallTask>{
-      for (final task in state.allTasks) task.id: task,
-    };
-    final isCompleted = batch.taskIds.every(
-      (taskId) => tasksById[taskId]?.isCompleted == true,
-    );
-    if (!isCompleted) {
+    if (!terminalTask.isCompleted || !batch.taskIds.contains(terminalTask.id)) {
       return state;
     }
+    // 与任务终态原子写入，清空历史不会影响后续完成判断或通知投递。
+    final statuses = {
+      ...batch.terminalStatuses,
+      terminalTask.id: terminalTask.status,
+    };
+    final batches = [...state.batches];
+    final updated = batch.copyWith(terminalStatuses: statuses);
+    if (!batch.taskIds.every(statuses.containsKey)) {
+      batches[batchIndex] = updated;
+      return state.copyWith(batches: batches);
+    }
 
-    final completedBatch = batch.copyWith(
+    final completedBatch = updated.copyWith(
       status: AppOperationBatchStatus.completed,
       finishedAt: nowTimestamp,
       notificationState: AppOperationNotificationState.pending,
     );
-    final batches = [...state.batches];
     batches[batchIndex] = completedBatch;
 
     final effectId = 'update-batch-completed-$batchId';

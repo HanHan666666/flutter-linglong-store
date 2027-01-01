@@ -14,6 +14,11 @@ _AppOperationBatch _$AppOperationBatchFromJson(
       $enumDecodeNullable(_$AppOperationBatchKindEnumMap, json['kind']) ??
       AppOperationBatchKind.updateAll,
   taskIds: (json['taskIds'] as List<dynamic>).map((e) => e as String).toList(),
+  terminalStatuses:
+      (json['terminalStatuses'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, $enumDecode(_$InstallStatusEnumMap, e)),
+      ) ??
+      const <String, InstallStatus>{},
   targets: (json['targets'] as List<dynamic>)
       .map(
         (e) => AppOperationTargetSnapshot.fromJson(e as Map<String, dynamic>),
@@ -37,6 +42,9 @@ Map<String, dynamic> _$AppOperationBatchToJson(_AppOperationBatch instance) =>
       'id': instance.id,
       'kind': _$AppOperationBatchKindEnumMap[instance.kind]!,
       'taskIds': instance.taskIds,
+      'terminalStatuses': instance.terminalStatuses.map(
+        (k, e) => MapEntry(k, _$InstallStatusEnumMap[e]!),
+      ),
       'targets': instance.targets,
       'createdAt': instance.createdAt,
       'finishedAt': instance.finishedAt,
@@ -47,6 +55,16 @@ Map<String, dynamic> _$AppOperationBatchToJson(_AppOperationBatch instance) =>
 
 const _$AppOperationBatchKindEnumMap = {
   AppOperationBatchKind.updateAll: 'updateAll',
+};
+
+const _$InstallStatusEnumMap = {
+  InstallStatus.pending: 'pending',
+  InstallStatus.downloading: 'downloading',
+  InstallStatus.installing: 'installing',
+  InstallStatus.success: 'success',
+  InstallStatus.failed: 'failed',
+  InstallStatus.cancelled: 'cancelled',
+  InstallStatus.interrupted: 'interrupted',
 };
 
 const _$AppOperationBatchStatusEnumMap = {

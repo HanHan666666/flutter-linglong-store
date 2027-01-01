@@ -310,19 +310,12 @@ class AppOperationLifecycleCoordinator {
       return const [];
     }
 
-    final tasksById = <String, InstallTask>{
-      for (final task in queueState.allTasks) task.id: task,
-    };
-
-    return batch.taskIds
-        .map((taskId) => tasksById[taskId])
-        .whereType<InstallTask>()
-        .where(
-          (task) => task.status == InstallStatus.success && task.isUpdateTask,
-        )
-        .map((task) => task.target)
-        .whereType<AppOperationTargetSnapshot>()
-        .where((target) => (target.expectedVersion ?? '').isNotEmpty)
-        .toList();
+    // 旧版批次的目标数量可能不完整，只同步能按原始顺序匹配的成功项。
+    return [
+      for (var i = 0; i < batch.taskIds.length && i < batch.targets.length; i++)
+        if (batch.terminalStatuses[batch.taskIds[i]] == InstallStatus.success &&
+            (batch.targets[i].expectedVersion ?? '').isNotEmpty)
+          batch.targets[i],
+    ];
   }
 }

@@ -1559,7 +1559,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Error al buscar actualizaciones. Por favor, verifique su conexión de red';
 
   @override
-  String get pruneServiceTitle => 'Limpiar Servicios Base Obsoletos';
+  String get pruneServiceTitle => '¿Eliminar los componentes sin uso?';
 
   @override
   String get pruneServiceMessage =>
@@ -1578,7 +1578,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pruneBaseServiceMessage =>
-      'Se ejecutará el comando ll-cli prune para eliminar todos los servicios base del sistema que ya no están siendo utilizados por ninguna aplicación.\n\nEsto liberará espacio en disco, pero es posible que se deban descargar elementos de nuevo si otras operaciones están en curso.';
+      'Se eliminarán los componentes que las aplicaciones ya no usan para liberar espacio en el disco.\n\nSi tienes varias versiones de una misma aplicación, es posible que solo quede una. Pulsa «Cancelar» para conservarlas todas.';
 
   @override
   String get clean => 'Limpiar';

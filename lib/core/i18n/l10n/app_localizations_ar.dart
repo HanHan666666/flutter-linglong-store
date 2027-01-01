@@ -1640,7 +1640,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'فشل التحقق من التحديثات، يرجى التحقق من اتصال الشبكة';
 
   @override
-  String get pruneServiceTitle => 'تنظيف الخدمات الأساسية المهجورة';
+  String get pruneServiceTitle => 'هل تريد إزالة المكوّنات غير المستخدمة؟';
 
   @override
   String get pruneServiceMessage =>
@@ -1658,7 +1658,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pruneBaseServiceMessage =>
-      'سيتم تنفيذ أمر ll-cli prune لإزالة جميع خدمات التشغيل الأساسية التي لم تعد أي تطبيق يعتمد عليها.\n\nبعد التنظيف يمكن توفير مساحة القرص، لكن قد تحتاج إلى إعادة التنزيل إذا كانت هناك عمليات أخرى قيد التنفيذ.';
+      'سيؤدي التنظيف إلى إزالة المكوّنات التي لم تعد التطبيقات تستخدمها لتوفير مساحة على القرص.\n\nإذا كانت لديك عدة إصدارات من التطبيق نفسه، فقد يبقى إصدار واحد فقط. اختر «إلغاء» للاحتفاظ بجميع الإصدارات.';
 
   @override
   String get clean => 'تنظيف';

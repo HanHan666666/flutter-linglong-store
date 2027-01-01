@@ -1480,7 +1480,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkUpdateNetworkError => '检查更新失败，请检查网络连接';
 
   @override
-  String get pruneServiceTitle => '清理废弃基础服务';
+  String get pruneServiceTitle => '要清理闲置组件吗？';
 
   @override
   String get pruneServiceMessage =>
@@ -1497,7 +1497,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pruneBaseServiceMessage =>
-      '将执行 ll-cli prune 命令，移除所有已不再被任何应用依赖的基础运行服务。\n\n清理后可节省磁盘空间，但如进行中有其他操作可能需要重新下载。';
+      '清理会删除应用不再使用的组件，释放磁盘空间。\n\n如果同一个应用装了多个版本，清理后可能只剩一个版本。想保留多个版本，请点「取消」。';
 
   @override
   String get clean => '清理';
@@ -4221,7 +4221,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get checkUpdateNetworkError => '檢查更新失敗，請檢查網路連線';
 
   @override
-  String get pruneServiceTitle => '清理廢棄基礎服務';
+  String get pruneServiceTitle => '要清理閒置元件嗎？';
 
   @override
   String get pruneServiceMessage =>
@@ -4238,7 +4238,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pruneBaseServiceMessage =>
-      '將執行 ll-cli prune 命令，移除所有已不再被任何應用依賴的基礎執行服務。\n\n清理後可節省磁碟空間，但如進行中有其他操作可能需要重新下載。';
+      '清理會刪除應用程式不再使用的元件，釋放磁碟空間。\n\n如果同一個應用程式裝了多個版本，清理後可能只剩一個版本。想保留多個版本，請點選「取消」。';
 
   @override
   String get clean => '清理';

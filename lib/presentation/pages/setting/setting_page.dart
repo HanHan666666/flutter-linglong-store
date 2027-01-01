@@ -727,9 +727,10 @@ class _SettingPageState extends ConsumerState<SettingPage> {
       return;
     }
     final l10n = AppLocalizations.of(context)!;
+    // 手动清理可能影响同一应用的其他版本，确认框使用独立于设置项的提示。
     final confirmed = await ConfirmDialog.show(
       context,
-      title: l10n.cleanDeprecatedServices,
+      title: l10n.pruneServiceTitle,
       message: l10n.pruneBaseServiceMessage,
       confirmText: l10n.clean,
       cancelText: l10n.cancel,

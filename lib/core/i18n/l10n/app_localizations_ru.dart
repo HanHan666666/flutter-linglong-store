@@ -1573,7 +1573,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Проверка обновлений не удалась, проверьте сетевое соединение';
 
   @override
-  String get pruneServiceTitle => 'Очистить устаревшие базовые службы';
+  String get pruneServiceTitle => 'Удалить неиспользуемые компоненты?';
 
   @override
   String get pruneServiceMessage =>
@@ -1592,7 +1592,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pruneBaseServiceMessage =>
-      'Выполнит обрезку ll-cli, чтобы удалить все неиспользуемые базовые службы времени выполнения.\n\n Это освобождает место на диске, но для текущих операций может потребоваться повторная загрузка.';
+      'Очистка освободит место на диске за счёт удаления компонентов, которые больше не нужны приложениям.\n\nЕсли установлено несколько версий одного приложения, может остаться только одна. Чтобы сохранить все версии, нажмите «Отмена».';
 
   @override
   String get clean => 'Очистить';

@@ -1576,7 +1576,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Updatesuche fehlgeschlagen. Bitte Netzwerkverbindung prüfen';
 
   @override
-  String get pruneServiceTitle => 'Veraltete Basisdienste bereinigen';
+  String get pruneServiceTitle => 'Ungenutzte Komponenten entfernen?';
 
   @override
   String get pruneServiceMessage =>
@@ -1595,7 +1595,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pruneBaseServiceMessage =>
-      'Der Befehl ll-cli prune wird ausgeführt und entfernt alle Basis-Laufzeitdienste, die von keiner App mehr benötigt werden.\n\nNach der Bereinigung wird Speicherplatz frei; laufen jedoch andere Vorgänge, kann ein erneuter Download nötig sein.';
+      'Die Bereinigung entfernt Komponenten, die Ihre Apps nicht mehr verwenden, und gibt Speicherplatz frei.\n\nWenn Sie mehrere Versionen einer App installiert haben, bleibt möglicherweise nur eine übrig. Wählen Sie „Abbrechen“, um alle Versionen zu behalten.';
 
   @override
   String get clean => 'Bereinigen';

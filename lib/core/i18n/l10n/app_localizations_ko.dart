@@ -1499,7 +1499,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get checkUpdateNetworkError => '업데이트 확인에 실패했습니다. 네트워크 연결을 확인하세요';
 
   @override
-  String get pruneServiceTitle => '폐기된 기반 서비스 정리';
+  String get pruneServiceTitle => '사용하지 않는 구성 요소를 삭제할까요?';
 
   @override
   String get pruneServiceMessage =>
@@ -1517,7 +1517,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pruneBaseServiceMessage =>
-      'll-cli prune 명령을 실행하여 어떤 앱에도 더 이상 의존되지 않는 기반 런타임 서비스를 모두 제거합니다.\n\n정리 후 디스크 공간을 절약할 수 있지만, 다른 작업이 진행 중이면 다시 다운로드해야 할 수 있습니다.';
+      '앱에서 더 이상 사용하지 않는 구성 요소를 삭제하여 디스크 공간을 확보합니다.\n\n같은 앱을 여러 버전 설치한 경우 한 버전만 남을 수 있습니다. 모든 버전을 유지하려면 ‘취소’를 누르세요.';
 
   @override
   String get clean => '정리';

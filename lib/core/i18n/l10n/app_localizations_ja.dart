@@ -1502,7 +1502,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get checkUpdateNetworkError => '更新のチェックに失敗しました。ネットワーク接続を確認してください';
 
   @override
-  String get pruneServiceTitle => '廃止された基盤サービスを整理';
+  String get pruneServiceTitle => '未使用のコンポーネントを削除しますか？';
 
   @override
   String get pruneServiceMessage =>
@@ -1520,7 +1520,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pruneBaseServiceMessage =>
-      'll-cli prune コマンドを実行し、どのアプリからも依存されなくなった基盤ランタイムサービスをすべて削除します。\n\n整理後はディスク領域を節約できますが、他の操作が進行中の場合は再ダウンロードが必要になることがあります。';
+      'アプリが使わなくなったコンポーネントを削除して、ディスクの空き容量を増やします。\n\n同じアプリの複数のバージョンがインストールされている場合、1 つしか残らないことがあります。すべて残すには「キャンセル」を選んでください。';
 
   @override
   String get clean => '整理';

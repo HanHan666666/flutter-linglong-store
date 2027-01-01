@@ -2792,7 +2792,7 @@ abstract class AppLocalizations {
   /// No description provided for @pruneServiceTitle.
   ///
   /// In zh, this message translates to:
-  /// **'清理废弃基础服务'**
+  /// **'要清理闲置组件吗？'**
   String get pruneServiceTitle;
 
   /// No description provided for @pruneServiceMessage.
@@ -2822,7 +2822,7 @@ abstract class AppLocalizations {
   /// No description provided for @pruneBaseServiceMessage.
   ///
   /// In zh, this message translates to:
-  /// **'将执行 ll-cli prune 命令，移除所有已不再被任何应用依赖的基础运行服务。\n\n清理后可节省磁盘空间，但如进行中有其他操作可能需要重新下载。'**
+  /// **'清理会删除应用不再使用的组件，释放磁盘空间。\n\n如果同一个应用装了多个版本，清理后可能只剩一个版本。想保留多个版本，请点「取消」。'**
   String get pruneBaseServiceMessage;
 
   /// No description provided for @clean.

@@ -1541,7 +1541,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Update check failed, please check network connection';
 
   @override
-  String get pruneServiceTitle => 'Clean Deprecated Base Services';
+  String get pruneServiceTitle => 'Remove unused components?';
 
   @override
   String get pruneServiceMessage =>
@@ -1559,7 +1559,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pruneBaseServiceMessage =>
-      'Will execute ll-cli prune to remove all unused base runtime services.\n\nThis frees up disk space, but ongoing operations may need to re-download.';
+      'This frees up disk space by removing components your apps no longer use.\n\nIf you have several versions of the same app installed, only one may remain. Select Cancel to keep them all.';
 
   @override
   String get clean => 'Clean';

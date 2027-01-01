@@ -1592,7 +1592,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Échec de la recherche de mises à jour. Vérifiez la connexion réseau';
 
   @override
-  String get pruneServiceTitle => 'Nettoyer les services de base obsolètes';
+  String get pruneServiceTitle => 'Supprimer les composants inutilisés ?';
 
   @override
   String get pruneServiceMessage =>
@@ -1611,7 +1611,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pruneBaseServiceMessage =>
-      'La commande ll-cli prune sera exécutée pour supprimer tous les services d\'exécution de base dont aucune application ne dépend plus.\n\nLe nettoyage libère de l\'espace disque, mais si d\'autres opérations sont en cours, un retéléchargement peut être nécessaire.';
+      'Le nettoyage libère de l’espace disque en supprimant les composants que vos applications n’utilisent plus.\n\nSi plusieurs versions d’une même application sont installées, il pourrait n’en rester qu’une. Cliquez sur « Annuler » pour toutes les conserver.';
 
   @override
   String get clean => 'Nettoyer';
